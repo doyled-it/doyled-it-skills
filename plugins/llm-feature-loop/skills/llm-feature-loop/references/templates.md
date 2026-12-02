@@ -21,10 +21,13 @@ Copy one block per step.
 ## Step scores
 
 Keep one table per round. Include the end-to-end baseline as its own round
-even if it has only one row. Give every failed case one first point of loss.
-Score a downstream step against the input it actually received so earlier
-losses do not count against it again. Where possible, replay with the expected
-input to see what would happen if upstream steps passed.
+even if it has only one row. Count each failed case once, at the first point of
+loss supported by the saved evidence. Use the Unknown row if the first loss
+cannot be located, as when only final outputs are available. Exclude those
+cases from named steps' first-loss counts. Score a downstream step against the
+input it actually received so earlier losses do not count against it again.
+Where possible, replay with the expected input to see what would happen if
+upstream steps passed.
 
 ```markdown
 ## Round <number or baseline> | <date> | <one change under test>
@@ -34,6 +37,7 @@ Cases and saved outputs: <paths>
 | Step | Owner | Cases | Pass rate | First point of loss count | Cost and time | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | <step> | <owner> | <scored cases> | <passed / scored> | <count and case IDs> | <calls, tokens, elapsed time> | <observed output or repeat-run variation> |
+| Unknown | N/A | N/A | N/A | <count and case IDs> | N/A | <missing evidence> |
 ```
 
 ## Tried-it log

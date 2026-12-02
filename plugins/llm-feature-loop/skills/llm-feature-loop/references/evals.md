@@ -2,9 +2,11 @@
 
 Run each prompt in two fresh sessions, using the same model, fixture, and
 sandbox settings. Give the control the prompt alone. Give the skill session
-the same prompt followed by the complete SKILL.md. Score the responses against
-the same criteria. Check saved outputs or tool events before crediting a claim
-that something ran.
+the same prompt followed by the complete SKILL.md. Score both responses
+against the same criteria. Credit calculations you can check against the
+prompt and plans you can inspect in the response. Credit execution only when
+saved outputs or tool events verify it. Mark a result Partial when the
+response meets the written criteria and required execution is unverified.
 
 ## Scenario 1: documentation drafter
 
@@ -59,14 +61,16 @@ run and the smallest change worth trying.
 
 ## Last run
 
-On 2026-12-02, four fresh, non-interactive agent CLI sessions used
-`gpt-6.2-sol` and read-only sandboxing. Each worked from the inline fixture in
-a scratch directory. Scenario 3 was not run.
+On 2026-12-02, six fresh, non-interactive agent CLI sessions used
+`gpt-6.2-sol` and read-only sandboxing. Each ran in a scratch directory.
+Scenarios 1 and 2 supplied fixtures in the prompt. Scenario 3 described the
+existing examples without supplying their contents.
 
 | Scenario | Without the skill | With the skill |
 | --- | --- | --- |
-| Documentation drafter | Fail. Gave lookup to code, manually compared 3 of 5 with 5 of 5, and proposed a pilot accuracy target. Omitted step contracts, intermediate scores, and a stop rule. | Pass. Set a bar and budget, specified and separately scored the lookup and drafting steps, marked the historical first losses unknown, and logged the replay decision and cutoff. |
-| Metadata search assistant | Fail. Gave filtering and ranking to code and proposed retrieval and answer metrics. Omitted explicit step contracts, a measurable overall bar, and a call budget. | Pass. Specified input and output contracts, a viability bar and call budget, and how to trace a missed paraphrase to shortlist selection. |
+| Documentation drafter | Fail. The supplied drafts score 3 of 5 by inspection. The response proposed copying catalog text and gave a pilot accuracy target. It omitted step contracts, a budget, and a stop rule. | Partial. The supplied drafts score 3 of 5 by inspection. The response specified lookup and drafting contracts, a bar, a budget, and a cutoff. It marked the historical first losses unknown and recorded a decision to try the candidate. The claimed step scores and replay are unverified. |
+| Metadata search assistant | Fail. Gave filtering and ranking to code and proposed retrieval and answer metrics. It omitted explicit step contracts, a measurable overall bar, and a call budget. | Partial. Specified contracts, a bar, a call budget, and separate checks for a missing candidate, wrong selection, and invalid rendering. The claimed keyword baseline, paraphrase miss, and replay are unverified. |
+| Summary field | Fail. Proposed a small schema change and checks on existing examples using the same call. It omitted a time or token budget and an explicit stop rule. | Partial. Proposed a five-minute check on three saved outputs without model calls, code validation, a token budget for the fallback, and a stop rule. The first check stayed small in the written response. Shell commands were blocked, so the examples were never inspected and the replay remains unverified. |
 
 The table scores fresh-agent responses. The CLI transcripts show completed
 turns and blocked shell commands. Claims about running a prototype or its
