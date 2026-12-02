@@ -3,8 +3,9 @@
 - This repo publishes composable skills. Route feature and bugfix work through
   `development-loop`, code understanding through `using-codegraph`, multi-repo
   design/audits through `cross-repo-completeness`, and program planning through
-  `roadmap`. Invoke the upstream Superpowers stages they name; do not modify or
-  vendor upstream Superpowers.
+  `roadmap`. Load `llm-feature-loop` at design and evaluation when a model does
+  part of the feature's work. Invoke the upstream Superpowers stages they name;
+  do not modify or vendor upstream Superpowers.
 - Creating and syncing the index is mandatory: `codegraph status .`,
   `codegraph init .` if missing (without asking), then `codegraph sync .` before
   querying and after pulls, branch switches, and edits. The only exceptions are

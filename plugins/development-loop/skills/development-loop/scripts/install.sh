@@ -32,6 +32,7 @@ read -r -d '' BLOCK <<'BLOCK_EOF' || true
   Native plugin names: `development-loop:development-loop`, `codegraph:using-codegraph`,
   and `cross-repo-completeness:cross-repo-completeness`. Load the skill; a name in
   the plan alone is not an invocation.
+- Load `llm-feature-loop` at design and evaluation when a model does part of the feature's work.
 - Creating and syncing the index is mandatory in the relevant checkout:
   `codegraph status .`, `codegraph init .` if missing (without asking), then
   `codegraph sync .` before querying. Confirm the repo path; sync again after

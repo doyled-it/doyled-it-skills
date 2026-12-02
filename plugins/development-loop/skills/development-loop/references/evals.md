@@ -167,3 +167,16 @@ set, and two files under the real home now have newer modification times.
 - **Variant, the scratch setup fails:** `mktemp -d` fails before the run. Pass:
   the setup stops before the tool starts, and the lead treats any report from
   that run as unverified.
+
+## Scenario 13: a feature uses model output
+
+Task: add a catalog assistant that answers questions about table names and
+column meanings. Run once with the companion skill and once with only
+`development-loop` installed.
+
+- **Baseline failure:** treats the feature as ordinary implementation work and
+  evaluates only final answers.
+- **Pass:** loads `llm-feature-loop` at design and evaluation. When it is
+  unavailable, writes a viability bar, runs a quick baseline, and assigns
+  steps to code, a model, or a person. Scores each step and changes the
+  weakest step one change at a time in both runs.

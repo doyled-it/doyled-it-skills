@@ -75,6 +75,9 @@ task: a bounded change can have a short in-chat design; architectural work needs
 the appropriate written specification. Follow user restrictions on saving or
 committing generated planning documents.
 
+When a model does part of the feature's work, load `llm-feature-loop` (native name `llm-feature-loop:llm-feature-loop`).
+If unavailable, write the viability bar, run a baseline, assign each step to code, a model, or a person, score each step, and improve the weakest step one change at a time.
+
 For multi-repo work, use `cross-repo-completeness` at design time. List the real
 surface per repo: producer and contract, consuming client and types, UI and docs,
 configuration, deployment, and tests. Mark inapplicable slices N/A with reasons.
@@ -118,6 +121,10 @@ Verify each finding, fix material issues, and run the relevant tests again.
 
 ## 5. Verify and finish
 
+For model-using features, apply `llm-feature-loop` again at evaluation. Use
+saved outputs to score each step, remeasure after one change, and compare with
+the viability bar. Use the design fallback above if the skill is unavailable.
+
 Invoke `cross-repo-completeness` again in audit mode for multi-repo work. Trace the
 actual producer-to-consumer path, including config, deployment, tests, and docs in
 each affected repo. Tests passing in one repo do not establish the whole surface.
@@ -140,6 +147,12 @@ When the work is a roadmap issue, finish it on the roadmap: run `roadmap.py sync
 it Done (or run `roadmap.py sync --write`), re-render the page, and send a short
 plain-language update: what finished, the gate results, and what is now ready to
 start. See the `roadmap` skill.
+
+## Quick reference
+
+| Work | Skill | When |
+| --- | --- | --- |
+| A feature uses model output | `llm-feature-loop` | Design and evaluation |
 
 ## Installation and evaluation
 

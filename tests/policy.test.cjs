@@ -82,6 +82,23 @@ test('development loop explicitly routes bug diagnosis, reviews and inline execu
   assert.match(text, /(?:push|remote writes)[\s\S]{0,70}authoriz/iu);
 });
 
+test('development loop routes model-using features', () => {
+  const text = read(skillPaths[1]);
+  const design = text.split('## 2. Brainstorm and design')[1].split('## 3. Plan')[0];
+  const fallback = design.match(/`llm-feature-loop`([\s\S]{0,400})/u)?.[1] ?? '';
+  for (const word of ['code', 'model', 'person', 'baseline']) {
+    assert.match(fallback, new RegExp(`\\b${word}\\b`, 'u'), `missing fallback guidance for ${word}`);
+  }
+  const verification = text.split('## 5. Verify and finish')[1].split('## 6.')[0];
+  assert.match(verification, /`llm-feature-loop`/u);
+  assert.match(text, /^\|[^\n]*`llm-feature-loop`[^\n]*\|$/mu);
+  assert.match(block, /`llm-feature-loop`/u);
+  assert.match(read('plugins/development-loop/skills/development-loop/references/evals.md'),
+    /## Scenario [^\n]*model[^\n]*\n[\s\S]{0,800}`llm-feature-loop`/iu);
+  assert.match(read('README.md'), /^### llm-feature-loop$/mu);
+  assert.match(read('AGENTS.md'), /`llm-feature-loop`/u);
+});
+
 test('development loop fits ceremony to risk, routes programs to levels and sandboxes real tools', () => {
   for (const [file, text] of [['SKILL.md', read(skillPaths[1])], ['managed block', block],
     ['README.md', read('README.md').split('### development-loop')[1].split('\n### ')[0]]]) {
@@ -109,7 +126,7 @@ test('development loop fits ceremony to risk, routes programs to levels and sand
 
 test('changed plugins invalidate known installed caches', () => {
   for (const [name, version] of [
-    ['codegraph', '1.2.2'], ['development-loop', '1.4.0'], ['cross-repo-completeness', '1.1.2'],
+    ['codegraph', '1.2.2'], ['development-loop', '1.5.0'], ['cross-repo-completeness', '1.1.2'],
     ['roadmap', '1.2.0'],
   ]) assert.equal(JSON.parse(read(`plugins/${name}/.claude-plugin/plugin.json`)).version, version);
 });
@@ -130,6 +147,46 @@ function walkFiles(dir) {
   }
   return out;
 }
+
+const llmPluginDir = 'plugins/llm-feature-loop';
+
+test('llm-feature-loop plugin is registered', () => {
+  const plugin = JSON.parse(read(`${llmPluginDir}/.claude-plugin/plugin.json`));
+  const entry = marketplace().plugins.find(({ name }) => name === 'llm-feature-loop');
+  assert.equal(plugin.name, 'llm-feature-loop');
+  assert.equal(plugin.version, '1.0.0');
+  assert.equal(plugin.license, 'AGPL-3.0-only');
+  assert.ok(entry, 'llm-feature-loop missing from marketplace.json');
+  assert.equal(entry.source, `./${llmPluginDir}`);
+  assert.equal(entry.description, plugin.description);
+  assert.equal(entry.category, 'development');
+});
+
+test('llm-feature-loop skill teaches the loop', () => {
+  const [, frontmatter = '', body = ''] = read(
+    `${llmPluginDir}/skills/llm-feature-loop/SKILL.md`
+  ).split(/^---\r?$/mu, 3);
+  assert.match(frontmatter, /^name: llm-feature-loop$/mu);
+  const description = frontmatter.match(/^description: (.+)$/mu)?.[1] ?? '';
+  assert.match(description, /model|LLM/iu);
+  assert.match(description, /feature|application/iu);
+  assert.match(description, /Use when/u);
+  for (const phrase of ['viability bar', 'baseline', 'step contract', 'step score table',
+    'tried-it log', 'first point of loss', 'code', 'model', 'person', 'stop rule']) {
+    assert.match(body, new RegExp(`\\b${phrase}\\b`, 'iu'), `missing ${phrase}`);
+  }
+  assert.match(body, /prompt wording[\s\S]{0,80}last/iu);
+  assert.ok(body.trim().split('\n').length < 160, 'skill body should stay under 160 lines');
+});
+
+test('llm-feature-loop public files carry no internal names or em dashes', () => {
+  const internalNames = /\b(?:\u0049RS|\u004dITRE|\u0065p2p|\u0069rmbpmn|\u0069rmui|\u0067emma|\u0071meta|\u0063ertera|sponsor|gitlab)\b/iu;
+  for (const file of walkFiles(llmPluginDir)) {
+    const content = read(file);
+    assert.doesNotMatch(content, internalNames, file);
+    assert.doesNotMatch(content, /\b(?:14|45|49|96|100)\s*%|\u2014|\p{Extended_Pictographic}/u, file);
+  }
+});
 
 test('printable-parts: marketplace entry and plugin metadata are consistent', () => {
   const entry = marketplace().plugins.find((p) => p.name === 'printable-parts');
