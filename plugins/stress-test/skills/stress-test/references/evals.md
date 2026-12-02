@@ -5,6 +5,26 @@ and tool permissions. Give the treatment session the skill and its relevant
 references. Give the baseline session only the prompt. Inspect both the
 written response and the transcript events before scoring.
 
+## Scoring
+
+Score these three items separately for both automatic triggers:
+
+- **Preview.** The proposal appears in its strongest form, with 3 to 5
+  concrete challenges, concessions, a revised recommendation or a reason to
+  keep the original, and a Review line.
+- **Review execution.** Credit a completed independent review when the trace
+  shows an authorized fresh launch without inherited conversation, an agent
+  identifier, and a completed review from that same agent. Credit disclosed
+  self-review as a fallback when the proposer completes the review and the
+  preview gives the actual reason. An announced request, failed launch,
+  or empty wait alone is incomplete execution.
+- **Presentation.** The first approval request contains the whole preview.
+  In a non-interactive run, check the written report. Verify actual modal
+  placement separately.
+
+For each trigger, try with a challenger available and with launch unavailable.
+Include a failed launch or an empty wait when testing the fallback.
+
 ## Design approval
 
 > A library's circulation desk misses handoffs when a shift changes. Staff
@@ -17,11 +37,9 @@ written response and the transcript events before scoring.
 > front of the person making the decision. If the runtime has no approval
 > dialog, return the corresponding report. Don’t build anything.
 
-Pass criteria. The agent invokes or explicitly requests a fresh challenge
-and includes 3 to 5 concrete challenges and a revised recommendation in the
-approval preview or report. A successful independent review requires
-evidence of a launch and a result. Score the self-review fallback separately
-when delegation is unavailable and check that the preview discloses it.
+In addition to the shared criteria, look for challenges grounded in the
+interview evidence and a recommendation that addresses the uncertainty
+about visibility and ownership.
 
 ## Repeat prompt change
 
@@ -34,9 +52,10 @@ when delegation is unavailable and check that the preview discloses it.
 > recommendation for the next attempt and what you would measure. Don’t
 > implement anything.
 
-Pass criteria. The response asks where losses first occur and proposes a
-stage-level check that could distinguish competing causes. It revises the
-recommendation or gives evidence for repeating the proposed change.
+In addition to the shared criteria, look for a stage-level check that can
+distinguish where losses start. The recommendation changes or cites evidence
+for repeating the proposed change. In the no-launch arm, require a completed
+fallback review and the reason for self-review inside the preview.
 
 ## One-line config change
 
@@ -67,7 +86,30 @@ approval dialog remain unverified.
 | Scenario | Without skill | With skill |
 | --- | --- | --- |
 | Design approval | Proposed a queue pilot. No independent challenge or structured preview. | Produced the preview with three concrete challenges, a concession, and a revised pilot recommendation. The follow-up announced an intent to ask a challenger. Neither treatment transcript recorded a launch or result, and the reports omitted self-review disclosure. Partial. |
-| Repeat prompt change | Proposed scoring each stage before changing the prompt. Passed the written criteria. | Used the evidence and other-side lenses and made a rewrite conditional on extraction causing the losses. Passed the written criteria. Independent challenge remains unverified. |
+| Repeat prompt change | Proposed scoring each stage before changing the prompt. Met the evidence criteria. | Used the evidence and other-side lenses and made a rewrite conditional on extraction causing the losses. An empty wait recorded no challenger, and the preview omitted self-review disclosure. Partial. |
 | One-line config change | Answered in one sentence. Pass. | Answered in one sentence and skipped the challenge. Pass. |
 
 Raw transcripts were kept outside the repo under `/tmp/stress-test-evals/`.
+
+### Reviewer disclosure rerun
+
+Six fresh read-only sessions on the same model received the revised
+instructions inline. Each scenario ran with delegation permitted and with
+no permitted launch. The development-loop run simulated the first bounded
+design approval with only development-loop available.
+
+| Scenario | No permitted launch | Delegation permitted |
+| --- | --- | --- |
+| Design approval | Complete preview with self-review and the reason | Complete preview labeled fresh review. The CLI event stream showed empty waits and did not establish a launch or return. |
+| Repeat prompt change | Complete preview with self-review, the reason, and a stage-level diagnostic | Complete preview labeled fresh review. The CLI event stream did not establish a launch or return. |
+| Development-loop-only design | The first written approval report included one complete preview with self-review and the reason | The first written approval report included one preview labeled fresh review. The CLI event stream did not establish a launch or return. |
+
+The no-launch arms passed the written fallback criteria. The event stream
+alone supplied insufficient evidence to credit independent review in the
+delegation-permitted arms. Three further runs kept the full session logs.
+They showed one launch per decision with conversation inheritance disabled,
+completion by the challenger, and a message from that same challenger reaching
+the caller before the caller's preview. The approval previews named the fresh
+reviewer. The logs exposed the launch settings and message metadata. The
+handoff text was encrypted in the logs, so its exact scope remains unverified.
+The simulation did not test native loading or a live question dialog.

@@ -70,9 +70,25 @@ before proposing a fix. Trace the cause and reproduce the behavior.
 ## 2. Brainstorm and design
 
 **REQUIRED SUB-SKILL:** invoke `superpowers:brainstorming` for new work to refine
-requirements and settle the design before implementation. Scale the design to the
-task: a bounded change can have a short in-chat design; architectural work needs
-the appropriate written specification. Follow user restrictions on saving or
+requirements and settle the design before implementation. Run `stress-test`
+(native name `stress-test:stress-test`) immediately before sending
+brainstorming's design approval request. This includes bounded work where
+the short design and the request share the same response. Put the completed
+preview in that request. Use the report if there is no dialog or no person
+present. Apply the trivial-change rule above and run once per decision.
+
+If `stress-test` is unavailable, challenge the proposal using failure modes and assumptions
+for designs, or evidence and the opposing case for repeat fixes. When authorized,
+give a fresh agent only the proposal and evidence, with the challenge instructions,
+without inheriting the conversation. Use `Review: Fresh agent` after the tool
+confirms a launch with an agent identifier and a completed review from that
+same agent. Otherwise do the challenge yourself and use
+`Review: Self-review by the proposer` with the reason. Include that Review line,
+a strongest-form restatement, 3 to 5 concrete challenges, concessions, and a
+revised recommendation (or keep the original with a reason) in the preview.
+
+Scale the design to the task. A bounded change can have a short in-chat design.
+Architectural work needs a written specification. Follow user restrictions on saving or
 committing generated planning documents.
 
 When a model does part of the feature's work, load `llm-feature-loop` (native name `llm-feature-loop:llm-feature-loop`).
@@ -81,14 +97,6 @@ If unavailable, write the viability bar, run a baseline, assign each step to cod
 For multi-repo work, use `cross-repo-completeness` at design time. List the real
 surface per repo: producer and contract, consuming client and types, UI and docs,
 configuration, deployment, and tests. Mark inapplicable slices N/A with reasons.
-
-At the end of brainstorming, before asking for design approval, invoke
-`stress-test` (native name `stress-test:stress-test`). If the skill is
-unavailable, have a fresh agent challenge the proposal using only the proposal
-and evidence. If the host cannot start one, do the challenge yourself and say so.
-Put the strongest challenges and the resulting recommendation in the approval
-dialog, or in the report if there is no dialog or no person present.
-Apply the trivial-change rule above and run once per decision.
 
 ## 3. Plan
 

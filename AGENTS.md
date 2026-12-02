@@ -9,7 +9,9 @@
 - Use `stress-test` through the development loop before design approval or
   proposing the same kind of fix a second time after a failed gate, review,
   or spike. Run it once per decision, including at model feature evaluation.
-  Apply the development loop's trivial-change rule.
+  Put the completed preview in the first approval request or report and
+  always record who reviewed the proposal. Apply the development loop's
+  trivial-change rule.
 - Creating and syncing the index is mandatory: `codegraph status .`,
   `codegraph init .` if missing (without asking), then `codegraph sync .` before
   querying and after pulls, branch switches, and edits. The only exceptions are

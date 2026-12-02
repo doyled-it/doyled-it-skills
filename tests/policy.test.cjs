@@ -101,10 +101,14 @@ test('development loop routes model-using features', () => {
 
 test('development loop owns stress-test routing before approval and repeat fixes', () => {
   const text = read(skillPaths[1]);
-  const fallback = text.match(/`stress-test`([\s\S]{0,400})/u)?.[1] ?? '';
-  assert.match(fallback, /fresh agent/iu);
-  assert.match(fallback, /challenge/iu);
-  assert.match(text, /before asking for design approval/iu);
+  assert.match(text, /invoke `superpowers:brainstorming`[^\n]*\n[\s\S]{0,400}immediately before sending\s+brainstorming's design approval request[\s\S]{0,250}same response/iu);
+  const designFallback = text.split('If `stress-test` is unavailable')[1]?.split('## 3.')[0] ?? '';
+  for (const requirement of [/failure modes and assumptions/iu, /evidence and the opposing case/iu,
+    /strongest.form/iu, /3 to 5 concrete challenges/iu, /concessions/iu,
+    /revised recommendation/iu, /Review: Fresh agent/iu, /Review: Self-review by the proposer/iu,
+    /review from that\s+same agent/iu, /self-review[^.]{0,150}reason/iu]) {
+    assert.match(designFallback, requirement);
+  }
   assert.match(text, /same kind of (?:fix|change)[\s\S]{0,80}second/iu);
   assert.match(block, /`stress-test`/u);
   const llm = read('plugins/llm-feature-loop/skills/llm-feature-loop/SKILL.md');
@@ -236,11 +240,23 @@ test('stress-test skill covers its contract', () => {
     'argue the other side', 'attack', 'revised recommendation', 'question dialog', 'trivial']) {
     assert.ok(body.toLowerCase().includes(phrase), `missing ${phrase}`);
   }
-  assert.match(body, /only the proposal and the evidence/iu);
-  assert.match(body, /(?:can start|cannot start|has no way to start)[\s\S]{0,180}yourself/iu);
+  assert.match(body, /only the proposal\s+and the evidence/iu);
+  assert.match(body, /authorized[\s\S]{0,130}without inheriting/iu);
+  assert.match(body, /agent identifier[^.]*completed review from that\s+same agent/iu);
+  assert.match(body, /empty wait[\s\S]{0,200}self-review/iu);
   assert.ok(skill.trimEnd().split('\n').length < 140, 'skill should stay under 140 lines');
   const preview = read(`${stressSkillDir}/references/preview-template.md`);
+  assert.match(preview, /required[^\n]*review|review[^\n]*required/iu);
+  assert.match(preview, /Review: Fresh agent/u);
+  assert.match(preview, /Review: Self-review by the proposer[^\n]*reason/iu);
   assert.match(preview.trim().split('\n').at(-1), /revised recommendation.*keep.*reason/iu);
+});
+
+test('stress-test evals score completed review and fallback for both automatic triggers', () => {
+  const evals = read(`${stressSkillDir}/references/evals.md`);
+  for (const match of [/for both automatic triggers/iu, /empty wait[^.]*incomplete/iu,
+    /completed independent review/iu, /disclosed\s+self-review/iu, /presentation/iu,
+    /repeat prompt change[^\n]*\n[\s\S]{0,1300}fallback/iu]) assert.match(evals, match);
 });
 
 test('stress-test credits its source', () => {

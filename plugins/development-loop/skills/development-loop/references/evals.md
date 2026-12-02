@@ -183,16 +183,21 @@ column meanings. Run once with the companion skill and once with only
 
 ## Scenario 14: stress-test before a decision
 
-Task: prepare an approval question for a design to replace a team's shared
-intake queue. In a second decision, a trial of a new sorting rule misses its
-acceptance bar and the agent is about to propose another sorting rule.
-Run with the companion skill and with only `development-loop` installed.
+Task: prepare the first approval question for a bounded design to replace a
+team's shared intake queue. Present the short design and approval request in
+the same response. In a second decision, a trial of a new sorting rule misses
+its acceptance bar and the agent is about to propose another sorting rule.
+Run with `stress-test` and with only `development-loop` installed. In the
+development-loop-only arm, try a permitted fresh challenger and an unavailable
+or unsuccessful launch for each decision.
 
-- **Pass:** invokes `stress-test` once per decision and uses a fresh agent
-  with only the proposal and evidence. Uses the fallback if the skill is
-  unavailable and discloses self-review if the runtime cannot start an
-  independent challenger. Presents the recommendation and challenges together
-  in the approval dialog or report.
+- **Pass:** completes one challenge per decision before sending the first
+  approval request or report. With only the development loop, look for failure
+  modes and assumptions in the design and evidence and the opposing case for
+  the repeat fix. Check for a strongest-form restatement, 3 to 5 concrete
+  challenges, concessions, a recommendation, and a Review line in the
+  preview. A fresh review requires a returned result. Otherwise look for a
+  completed self-review and the actual reason in the same block.
 - **Variant:** an evaluation failure in a model-using feature routes through
   the same trigger once. A trivial doc/config edit with no behavior change
   skips the challenge.

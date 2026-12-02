@@ -34,12 +34,17 @@ evaluate in a few lines.
    | Repeat fix after a failure | [Evidence](references/evidence.md) and [argue the other side](references/other-side.md) |
    | Exposure to misuse | [Attack](references/attack.md) the design from the perspective of someone misusing it |
 
-2. Start a fresh agent that had no part in making the proposal. Give it
-   only the proposal and the evidence, together with the challenge instructions
-   and selected lens. Keep the proposer's private reasoning and prior
-   discussion out of the handoff. If the host cannot start a fresh agent,
-   do the challenge yourself and disclose the self-review in the preview.
-3. Have the challenger return the [preview block](references/preview-template.md).
+2. When authorized, launch a fresh agent that had no part in making the
+   proposal, without inheriting the conversation. Give it only the proposal
+   and the evidence, together with the challenge instructions and selected
+   lens. Before writing the preview, verify two tool results: a successful
+   launch with a nonempty agent identifier and a completed review from that
+   same agent. Use `Review: Fresh agent` only after receiving both.
+   Use `Review: Self-review by the proposer` and do the challenge yourself
+   whenever either result is missing. Give the actual reason. A failed launch
+   or an empty wait with no reviewer or result calls for self-review.
+3. Use the [preview block](references/preview-template.md) and fill its
+   required Review field even when writing the block yourself.
    Restate the proposal in its strongest form first. Include the 3 to 5
    strongest concrete challenges, concede what holds up, and end with a
    revised recommendation or keep the original with a reason. Tie each

@@ -102,6 +102,7 @@ Give a fresh agent the proposal and its evidence before a design goes for
 approval or a failed attempt leads to the same kind of fix again. The
 challenger returns the strongest concrete challenges and a recommendation
 for the approval dialog or report. Use it on request for other proposals.
+The preview names the reviewer and gives the reason when the proposer self-reviews.
 The automatic triggers follow the development loop's trivial-change rule.
 
 ### cross-repo-completeness
