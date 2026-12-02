@@ -131,6 +131,46 @@ function walkFiles(dir) {
   return out;
 }
 
+const llmPluginDir = 'plugins/llm-feature-loop';
+
+test('llm-feature-loop plugin is registered', () => {
+  const plugin = JSON.parse(read(`${llmPluginDir}/.claude-plugin/plugin.json`));
+  const entry = marketplace().plugins.find(({ name }) => name === 'llm-feature-loop');
+  assert.equal(plugin.name, 'llm-feature-loop');
+  assert.equal(plugin.version, '1.0.0');
+  assert.equal(plugin.license, 'AGPL-3.0-only');
+  assert.ok(entry, 'llm-feature-loop missing from marketplace.json');
+  assert.equal(entry.source, `./${llmPluginDir}`);
+  assert.equal(entry.description, plugin.description);
+  assert.equal(entry.category, 'development');
+});
+
+test('llm-feature-loop skill teaches the loop', { skip: 'Skill lands in the next commit' }, () => {
+  const [, frontmatter = '', body = ''] = read(
+    `${llmPluginDir}/skills/llm-feature-loop/SKILL.md`
+  ).split(/^---\r?$/mu, 3);
+  assert.match(frontmatter, /^name: llm-feature-loop$/mu);
+  const description = frontmatter.match(/^description: (.+)$/mu)?.[1] ?? '';
+  assert.match(description, /model|LLM/iu);
+  assert.match(description, /feature|application/iu);
+  assert.match(description, /Use when/u);
+  for (const phrase of ['viability bar', 'baseline', 'step contract', 'step score table',
+    'tried-it log', 'first point of loss', 'code', 'model', 'person', 'stop rule']) {
+    assert.match(body, new RegExp(`\\b${phrase}\\b`, 'iu'), `missing ${phrase}`);
+  }
+  assert.match(body, /prompt wording[\s\S]{0,80}last/iu);
+  assert.ok(body.trim().split('\n').length < 160, 'skill body should stay under 160 lines');
+});
+
+test('llm-feature-loop public files carry no internal names or em dashes', () => {
+  const internalNames = /\b(?:\u0049RS|\u004dITRE|\u0065p2p|\u0069rmbpmn|\u0069rmui|\u0067emma|\u0071meta|\u0063ertera|sponsor|gitlab)\b/iu;
+  for (const file of walkFiles(llmPluginDir)) {
+    const content = read(file);
+    assert.doesNotMatch(content, internalNames, file);
+    assert.doesNotMatch(content, /\b(?:14|45|49|96|100)\s*%|\u2014|\p{Extended_Pictographic}/u, file);
+  }
+});
+
 test('printable-parts: marketplace entry and plugin metadata are consistent', () => {
   const entry = marketplace().plugins.find((p) => p.name === 'printable-parts');
   assert.ok(entry, 'printable-parts missing from marketplace.json');
