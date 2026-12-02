@@ -145,7 +145,7 @@ test('llm-feature-loop plugin is registered', () => {
   assert.equal(entry.category, 'development');
 });
 
-test('llm-feature-loop skill teaches the loop', { skip: 'Skill lands in the next commit' }, () => {
+test('llm-feature-loop skill teaches the loop', () => {
   const [, frontmatter = '', body = ''] = read(
     `${llmPluginDir}/skills/llm-feature-loop/SKILL.md`
   ).split(/^---\r?$/mu, 3);
