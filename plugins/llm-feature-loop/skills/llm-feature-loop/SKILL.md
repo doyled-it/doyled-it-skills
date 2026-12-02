@@ -49,6 +49,8 @@ the feature during design and evaluation.
 5. **Change the step responsible for the most losses.** Test one change at a
    time using the order below. Re-score and inspect the outputs. The weak spot
    can move to a different step after a successful change.
+   Follow the `development-loop` repeat-fix trigger for `stress-test` once per decision.
+   Give the challenger the evidence for which step failed and the proposed change.
 6. **Stop at the viability bar or the spike's stop rule.** Keep each round's
    scores and record what you tried and what you kept, including failed ideas.
 

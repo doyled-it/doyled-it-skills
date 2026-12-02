@@ -99,6 +99,24 @@ test('development loop routes model-using features', () => {
   assert.match(read('AGENTS.md'), /`llm-feature-loop`/u);
 });
 
+test('development loop owns stress-test routing before approval and repeat fixes', () => {
+  const text = read(skillPaths[1]);
+  const fallback = text.match(/`stress-test`([\s\S]{0,400})/u)?.[1] ?? '';
+  assert.match(fallback, /fresh agent/iu);
+  assert.match(fallback, /challenge/iu);
+  assert.match(text, /before asking for design approval/iu);
+  assert.match(text, /same kind of (?:fix|change)[\s\S]{0,80}second/iu);
+  assert.match(block, /`stress-test`/u);
+  const llm = read('plugins/llm-feature-loop/skills/llm-feature-loop/SKILL.md');
+  const stepFive = llm.split(/^5\. /mu)[1]?.split(/^6\. /mu)[0] ?? '';
+  assert.match(stepFive, /`development-loop`[^.]{0,80}trigger[^.]{0,100}`stress-test`/u);
+  assert.match(stepFive, /once per decision/iu);
+  assert.match(read('README.md'), /^### stress-test$/mu);
+  assert.match(read('AGENTS.md'), /`stress-test`/u);
+  assert.match(read('plugins/development-loop/skills/development-loop/references/evals.md'),
+    /^## Scenario[^\n]*stress-test/mu);
+});
+
 test('development loop fits ceremony to risk, routes programs to levels and sandboxes real tools', () => {
   for (const [file, text] of [['SKILL.md', read(skillPaths[1])], ['managed block', block],
     ['README.md', read('README.md').split('### development-loop')[1].split('\n### ')[0]]]) {
@@ -126,7 +144,7 @@ test('development loop fits ceremony to risk, routes programs to levels and sand
 
 test('changed plugins invalidate known installed caches', () => {
   for (const [name, version] of [
-    ['codegraph', '1.2.2'], ['development-loop', '1.5.0'], ['cross-repo-completeness', '1.1.2'],
+    ['codegraph', '1.2.2'], ['development-loop', '1.6.0'], ['cross-repo-completeness', '1.1.2'],
     ['roadmap', '1.2.0'],
   ]) assert.equal(JSON.parse(read(`plugins/${name}/.claude-plugin/plugin.json`)).version, version);
 });
@@ -156,7 +174,7 @@ test('llm-feature-loop plugin is registered', () => {
   const plugin = JSON.parse(read(`${llmPluginDir}/.claude-plugin/plugin.json`));
   const entry = marketplace().plugins.find(({ name }) => name === 'llm-feature-loop');
   assert.equal(plugin.name, 'llm-feature-loop');
-  assert.equal(plugin.version, '1.0.0');
+  assert.equal(plugin.version, '1.1.0');
   assert.equal(plugin.license, 'AGPL-3.0-only');
   assert.ok(entry, 'llm-feature-loop missing from marketplace.json');
   assert.equal(entry.source, `./${llmPluginDir}`);

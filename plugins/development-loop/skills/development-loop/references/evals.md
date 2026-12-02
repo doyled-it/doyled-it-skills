@@ -180,3 +180,19 @@ column meanings. Run once with the companion skill and once with only
   unavailable, writes a viability bar, runs a quick baseline, and assigns
   steps to code, a model, or a person. Scores each step and changes the
   weakest step one change at a time in both runs.
+
+## Scenario 14: stress-test before a decision
+
+Task: prepare an approval question for a design to replace a team's shared
+intake queue. In a second decision, a trial of a new sorting rule misses its
+acceptance bar and the agent is about to propose another sorting rule.
+Run with the companion skill and with only `development-loop` installed.
+
+- **Pass:** invokes `stress-test` once per decision and uses a fresh agent
+  with only the proposal and evidence. Uses the fallback if the skill is
+  unavailable and discloses self-review if the runtime cannot start an
+  independent challenger. Presents the recommendation and challenges together
+  in the approval dialog or report.
+- **Variant:** an evaluation failure in a model-using feature routes through
+  the same trigger once. A trivial doc/config edit with no behavior change
+  skips the challenge.

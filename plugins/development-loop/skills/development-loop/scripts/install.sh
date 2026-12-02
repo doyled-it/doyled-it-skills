@@ -33,6 +33,7 @@ read -r -d '' BLOCK <<'BLOCK_EOF' || true
   and `cross-repo-completeness:cross-repo-completeness`. Load the skill; a name in
   the plan alone is not an invocation.
 - Load `llm-feature-loop` at design and evaluation when a model does part of the feature's work.
+- Run `stress-test` once before design approval or proposing the same kind of fix a second time after a failed gate, review, or spike. Apply the development loop's trivial-change rule.
 - Creating and syncing the index is mandatory in the relevant checkout:
   `codegraph status .`, `codegraph init .` if missing (without asking), then
   `codegraph sync .` before querying. Confirm the repo path; sync again after

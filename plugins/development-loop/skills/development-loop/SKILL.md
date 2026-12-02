@@ -82,6 +82,14 @@ For multi-repo work, use `cross-repo-completeness` at design time. List the real
 surface per repo: producer and contract, consuming client and types, UI and docs,
 configuration, deployment, and tests. Mark inapplicable slices N/A with reasons.
 
+At the end of brainstorming, before asking for design approval, invoke
+`stress-test` (native name `stress-test:stress-test`). If the skill is
+unavailable, have a fresh agent challenge the proposal using only the proposal
+and evidence. If the host cannot start one, do the challenge yourself and say so.
+Put the strongest challenges and the resulting recommendation in the approval
+dialog, or in the report if there is no dialog or no person present.
+Apply the trivial-change rule above and run once per decision.
+
 ## 3. Plan
 
 **REQUIRED SUB-SKILL:** invoke `superpowers:writing-plans`. Break the approved
@@ -93,6 +101,11 @@ publication is authorized; track deferred slices explicitly.
 
 **REQUIRED SUB-SKILL:** invoke `superpowers:test-driven-development` for
 RED-GREEN-REFACTOR. Use each repo's actual test runner.
+
+After a failed gate, review, or spike, use the `stress-test` routing and
+fallback above before proposing the same kind of fix a second time. Check
+whether the evidence locates the failure and supports repeating that kind
+of change. Apply the same trigger during model feature evaluation.
 
 - When delegation is available and authorized, invoke
   `superpowers:subagent-driven-development` with its task reviews.
@@ -153,6 +166,7 @@ start. See the `roadmap` skill.
 | Work | Skill | When |
 | --- | --- | --- |
 | A feature uses model output | `llm-feature-loop` | Design and evaluation |
+| A design or repeat fix needs a challenge | `stress-test` | Before design approval or proposing the same kind of fix a second time after a failure |
 
 ## Installation and evaluation
 
