@@ -149,6 +149,8 @@ function walkFiles(dir) {
 }
 
 const llmPluginDir = 'plugins/llm-feature-loop';
+const stressPluginDir = 'plugins/stress-test';
+const stressSkillDir = `${stressPluginDir}/skills/stress-test`;
 
 test('llm-feature-loop plugin is registered', () => {
   const plugin = JSON.parse(read(`${llmPluginDir}/.claude-plugin/plugin.json`));
@@ -179,13 +181,59 @@ test('llm-feature-loop skill teaches the loop', () => {
   assert.ok(body.trim().split('\n').length < 160, 'skill body should stay under 160 lines');
 });
 
-test('llm-feature-loop public files carry no internal names or em dashes', () => {
+function assertPublicPluginFiles(pluginDir) {
   const internalNames = /\b(?:\u0049RS|\u004dITRE|\u0065p2p|\u0069rmbpmn|\u0069rmui|\u0067emma|\u0071meta|\u0063ertera|sponsor|gitlab)\b/iu;
-  for (const file of walkFiles(llmPluginDir)) {
+  for (const file of walkFiles(pluginDir)) {
     const content = read(file);
     assert.doesNotMatch(content, internalNames, file);
     assert.doesNotMatch(content, /\b(?:14|45|49|96|100)\s*%|\u2014|\p{Extended_Pictographic}/u, file);
   }
+}
+
+test('llm-feature-loop public files carry no internal names or em dashes', () => {
+  assertPublicPluginFiles(llmPluginDir);
+});
+
+test('stress-test plugin is registered', () => {
+  const plugin = JSON.parse(read(`${stressPluginDir}/.claude-plugin/plugin.json`));
+  const entry = marketplace().plugins.find(({ name }) => name === 'stress-test');
+  assert.equal(plugin.name, 'stress-test');
+  assert.equal(plugin.version, '1.0.0');
+  assert.equal(plugin.license, 'AGPL-3.0-only');
+  assert.ok(entry, 'stress-test missing from marketplace.json');
+  assert.equal(entry.source, `./${stressPluginDir}`);
+  assert.equal(entry.description, plugin.description);
+  assert.equal(entry.category, 'development');
+});
+
+test('stress-test skill covers its contract', () => {
+  const skill = read(`${stressSkillDir}/SKILL.md`);
+  const [, frontmatter = '', body = ''] = skill.split(/^---\r?$/mu, 3);
+  assert.match(frontmatter, /^name: stress-test$/mu);
+  assert.match(frontmatter, /^description: Use when.*(?:challenge|stress-test|poke holes)/miu);
+  assert.match(body, /before (?:asking for |recommending )?(?:a )?design/iu);
+  assert.match(body, /same kind of (?:fix|change)/iu);
+  assert.match(body, /pre-mortem|failure modes/iu);
+  for (const phrase of ['fresh agent', 'strongest form', 'assumptions', 'evidence',
+    'argue the other side', 'attack', 'revised recommendation', 'question dialog', 'trivial']) {
+    assert.ok(body.toLowerCase().includes(phrase), `missing ${phrase}`);
+  }
+  assert.match(body, /only the proposal and the evidence/iu);
+  assert.match(body, /(?:can start|cannot start|has no way to start)[\s\S]{0,180}yourself/iu);
+  assert.ok(skill.trimEnd().split('\n').length < 140, 'skill should stay under 140 lines');
+  const preview = read(`${stressSkillDir}/references/preview-template.md`);
+  assert.match(preview.trim().split('\n').at(-1), /revised recommendation.*keep.*reason/iu);
+});
+
+test('stress-test credits its source', () => {
+  assert.match(read(`${stressSkillDir}/SKILL.md`), /adapt.*the-fool/iu);
+  const notice = read(`${stressSkillDir}/references/NOTICE.md`);
+  assert.match(notice, /MIT License/u);
+  assert.match(notice, /the-fool/u);
+});
+
+test('stress-test public files carry no internal names or em dashes', () => {
+  assertPublicPluginFiles(stressPluginDir);
 });
 
 test('printable-parts: marketplace entry and plugin metadata are consistent', () => {
