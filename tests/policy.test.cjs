@@ -82,6 +82,23 @@ test('development loop explicitly routes bug diagnosis, reviews and inline execu
   assert.match(text, /(?:push|remote writes)[\s\S]{0,70}authoriz/iu);
 });
 
+test('development loop routes model-using features', () => {
+  const text = read(skillPaths[1]);
+  const design = text.split('## 2. Brainstorm and design')[1].split('## 3. Plan')[0];
+  const fallback = design.match(/`llm-feature-loop`([\s\S]{0,400})/u)?.[1] ?? '';
+  for (const word of ['code', 'model', 'person', 'baseline']) {
+    assert.match(fallback, new RegExp(`\\b${word}\\b`, 'u'), `missing fallback guidance for ${word}`);
+  }
+  const verification = text.split('## 5. Verify and finish')[1].split('## 6.')[0];
+  assert.match(verification, /`llm-feature-loop`/u);
+  assert.match(text, /^\|[^\n]*`llm-feature-loop`[^\n]*\|$/mu);
+  assert.match(block, /`llm-feature-loop`/u);
+  assert.match(read('plugins/development-loop/skills/development-loop/references/evals.md'),
+    /## Scenario [^\n]*model[^\n]*\n[\s\S]{0,800}`llm-feature-loop`/iu);
+  assert.match(read('README.md'), /^### llm-feature-loop$/mu);
+  assert.match(read('AGENTS.md'), /`llm-feature-loop`/u);
+});
+
 test('development loop fits ceremony to risk, routes programs to levels and sandboxes real tools', () => {
   for (const [file, text] of [['SKILL.md', read(skillPaths[1])], ['managed block', block],
     ['README.md', read('README.md').split('### development-loop')[1].split('\n### ')[0]]]) {
@@ -109,7 +126,7 @@ test('development loop fits ceremony to risk, routes programs to levels and sand
 
 test('changed plugins invalidate known installed caches', () => {
   for (const [name, version] of [
-    ['codegraph', '1.2.2'], ['development-loop', '1.4.0'], ['cross-repo-completeness', '1.1.2'],
+    ['codegraph', '1.2.2'], ['development-loop', '1.5.0'], ['cross-repo-completeness', '1.1.2'],
     ['roadmap', '1.2.0'],
   ]) assert.equal(JSON.parse(read(`plugins/${name}/.claude-plugin/plugin.json`)).version, version);
 });

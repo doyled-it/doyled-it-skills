@@ -46,8 +46,8 @@ writing-nonfiction skill).
 
 ## Development
 
-Four composable skills for writing code. **development-loop** is the orchestrator; it uses the
-next two and the upstream superpowers skills, and **roadmap** for program work.
+The **development-loop** skill coordinates feature work with the upstream
+Superpowers skills and the companion skills described below.
 
 ### development-loop
 
@@ -59,6 +59,8 @@ change's full cross-repo surface. Invoke **development-loop** explicitly; it rou
 understanding to **using-codegraph**, multi-repo design and finish to
 **cross-repo-completeness**, and the implementation stages to upstream Superpowers.
 It includes inline execution when delegation is unavailable or prohibited.
+When a model does part of the feature's work, it uses **llm-feature-loop**
+at design and evaluation.
 Its effort rule is to fit ceremony to risk: security, credentials, data migrations, user-facing UI
 and cross-repo or cross-epic interfaces keep fresh workers and the most capable
 reviewer, small or mechanical tasks are done by the lead or batched with targeted
@@ -82,6 +84,15 @@ project binding, and re-sync after pulls, branch switches, and edits. An index c
 empty or partial for unsupported file types; after querying, use direct inspection of
 unsupported source and report the coverage limit. Never invent graph results.
 Invoke **using-codegraph** for this sequence, including code-understanding questions.
+
+### llm-feature-loop
+
+Build or improve a feature that relies on a language model, such as a search
+assistant or a drafter that uses catalog data. Set a viability bar, run a quick
+baseline, and assign steps to code, a model, or a person. Score the saved
+outputs to find the first point of loss, then change the weakest step.
+Keep step contracts, round scores, and a tried-it log together in the
+project's working notes.
 
 ### cross-repo-completeness
 
@@ -240,6 +251,7 @@ For manual Claude Code installation, add both marketplaces and install the plugi
 /plugin install superpowers@superpowers-marketplace
 /plugin marketplace add doyled-it/claude-skills
 /plugin install development-loop@doyled-it-skills
+/plugin install llm-feature-loop@doyled-it-skills
 /plugin install codegraph@doyled-it-skills
 /plugin install cross-repo-completeness@doyled-it-skills
 /plugin install roadmap@doyled-it-skills
@@ -253,7 +265,8 @@ so its ten D&D skills load only in your game workspace, not in every session.
 Installing plugins exposes skills. Explicitly load the matching skill; mentioning a
 name in a plan is not an invocation. Native names are
 `development-loop:development-loop`, `codegraph:using-codegraph`,
-`cross-repo-completeness:cross-repo-completeness`, and `roadmap:roadmap`. Shared fallback installs expose
+`cross-repo-completeness:cross-repo-completeness`, `llm-feature-loop:llm-feature-loop`,
+and `roadmap:roadmap`. Shared fallback installs expose
 the bare skill names. Use the runtime's skill loader, or read the SKILL.md when no
 loader exists. Report unavailable skills and carry out the phase directly.
 
