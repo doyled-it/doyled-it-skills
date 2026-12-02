@@ -82,8 +82,9 @@ for designs, or evidence and the opposing case for repeat fixes. When authorized
 give a fresh agent only the proposal and evidence, with the challenge instructions,
 without inheriting the conversation. Use `Review: Fresh agent` after the tool
 confirms a launch with an agent identifier and a completed review from that
-same agent. Otherwise do the challenge yourself and use
-`Review: Self-review by the proposer` with the reason. Include that Review line,
+same agent. If no launch is permitted, the launch fails, or the agent returns no review,
+complete the challenge yourself and use `Review: Self-review by the proposer`
+with the actual reason. Include that Review line,
 a strongest-form restatement, 3 to 5 concrete challenges, concessions, and a
 revised recommendation (or keep the original with a reason) in the preview.
 

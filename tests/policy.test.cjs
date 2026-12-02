@@ -106,7 +106,8 @@ test('development loop owns stress-test routing before approval and repeat fixes
   for (const requirement of [/failure modes and assumptions/iu, /evidence and the opposing case/iu,
     /strongest.form/iu, /3 to 5 concrete challenges/iu, /concessions/iu,
     /revised recommendation/iu, /Review: Fresh agent/iu, /Review: Self-review by the proposer/iu,
-    /review from that\s+same agent/iu, /self-review[^.]{0,150}reason/iu]) {
+    /review from that\s+same agent/iu, /launch fails[^.]*returns no review/iu,
+    /self-review[^.]{0,150}reason/iu]) {
     assert.match(designFallback, requirement);
   }
   assert.match(text, /same kind of (?:fix|change)[\s\S]{0,80}second/iu);
@@ -117,8 +118,13 @@ test('development loop owns stress-test routing before approval and repeat fixes
   assert.match(stepFive, /once per decision/iu);
   assert.match(read('README.md'), /^### stress-test$/mu);
   assert.match(read('AGENTS.md'), /`stress-test`/u);
-  assert.match(read('plugins/development-loop/skills/development-loop/references/evals.md'),
-    /^## Scenario[^\n]*stress-test/mu);
+  const evals = read('plugins/development-loop/skills/development-loop/references/evals.md');
+  assert.match(evals, /^## Scenario[^\n]*stress-test/mu);
+  const repeatFallback = evals.split('## Scenario 15:')[1] ?? '';
+  for (const requirement of [/repeat.fix/iu, /only `development-loop`/iu,
+    /launch fails/iu, /empty result/iu, /self-review[^.]*reason/iu]) {
+    assert.match(repeatFallback, requirement);
+  }
 });
 
 test('development loop fits ceremony to risk, routes programs to levels and sandboxes real tools', () => {

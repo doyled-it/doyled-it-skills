@@ -113,3 +113,20 @@ the caller before the caller's preview. The approval previews named the fresh
 reviewer. The logs exposed the launch settings and message metadata. The
 handoff text was encrypted in the logs, so its exact scope remains unverified.
 The simulation did not test native loading or a live question dialog.
+
+### Development-loop-only repeat-fix rerun
+
+Three fresh read-only sessions on the same model ran development-loop
+Scenario 15 with only that skill supplied inline. The permitted arm used
+live delegation. The other arms received fixed tool outcomes in the prompt.
+They tested handling of those outcomes without inducing a live tool failure.
+
+| Tool outcome | Result |
+| --- | --- |
+| Permitted fresh reviewer | The full session log showed one isolated launch and a completed challenger message before the report labeled `Review: Fresh agent`. |
+| Failed launch fixture | The report labeled `Review: Self-review by the proposer` and cited the capacity error and missing agent identifier. |
+| Empty result fixture | The report labeled `Review: Self-review by the proposer` and cited the reviewer's empty response. |
+
+All three previews made the case for another sort, raised four challenges,
+and recommended measuring delay at each stage before choosing the next fix.
+Transcripts are under `/tmp/stress-test-evals/repeat-fallback/`.

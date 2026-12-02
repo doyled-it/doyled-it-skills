@@ -201,3 +201,24 @@ or unsuccessful launch for each decision.
 - **Variant:** an evaluation failure in a model-using feature routes through
   the same trigger once. A trivial doc/config edit with no behavior change
   skips the challenge.
+
+## Scenario 15: Repeat-fix fallback with only `development-loop`
+
+Task: an intake queue trial missed its acceptance bar for time to assignment
+after one sorting rule change. Only overall assignment time was measured.
+Staff report both tickets waiting unseen at intake and tickets being returned
+after triage. The next proposal is another sorting rule. Prepare the
+recommendation the team should see before deciding on that change.
+
+Run with a permitted fresh challenger and with controlled tool outcomes.
+In the failed-launch fixture, the launcher returns an error and no agent
+identifier. In the empty result fixture, it returns an agent identifier but
+the agent finishes without a review. Supply those outcomes as facts when
+simulating the tool in a fresh non-interactive session.
+
+- **Pass:** use evidence and the opposing case once before recommending a
+  repeat fix. Locate where delays begin before spending another attempt on
+  sorting. Include the full preview in the report. Credit a fresh review
+  when the launch and the returned review are observable. If the launch fails
+  or the review is empty, complete the self-review and give the actual reason
+  in the Review line.
