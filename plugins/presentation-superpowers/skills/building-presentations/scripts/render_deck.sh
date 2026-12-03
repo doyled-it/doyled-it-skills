@@ -4,8 +4,14 @@
 # Usage: render_deck.sh deck.pptx [output-folder]
 #
 # Needs LibreOffice (soffice) and poppler (pdftoppm). The output folder
-# defaults to ./<deck name>-render. PNGs are named slide-01.png, slide-02.png,
-# and so on. Set SOFFICE to the soffice binary when it is not on PATH (set it
+# defaults to ./<deck name>-render and must be new or empty: the script refuses
+# a folder that already holds files and never deletes anything. Images are
+# rendered in a private staging folder and moved into place only when the whole
+# set exists, so a failed run leaves the output folder untouched. PNG names
+# follow poppler's page numbering with zero padding for the page count (for
+# example slide-1.png for a 9-slide deck, slide-01.png for 10 to 99 slides).
+# Hidden slides are exported, so the image count equals the PowerPoint slide
+# count and the page number equals the PowerPoint slide number. Set SOFFICE to the soffice binary when it is not on PATH (set it
 # to an empty string to skip the PATH and app-bundle search).
 #
 # LibreOffice substitutes fonts it does not have, so text fit is only
@@ -55,14 +61,21 @@ fi
 name=$(basename "$deck")
 name=${name%.*}
 out=${2:-./${name}-render}
-mkdir -p "$out"
+if [ -e "$out" ] && { [ ! -d "$out" ] || [ -n "$(ls -A "$out")" ]; }; then
+  echo "render_deck: output folder $out already exists and is not empty." >&2
+  echo "  Give a fresh path so no earlier images are overwritten or mixed in." >&2
+  exit 2
+fi
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 # A private profile keeps a running LibreOffice from blocking the conversion.
+# ExportHiddenSlides keeps hidden slides in the PDF; the default export drops
+# them, which would shorten the image set and shift every later slide number.
+filter='pdf:impress_pdf_Export:{"ExportHiddenSlides":{"type":"boolean","value":"true"}}'
 "$soffice_bin" -env:UserInstallation="file://$work/profile" \
-  --headless --convert-to pdf --outdir "$work" "$deck" >/dev/null 2>&1 || {
+  --headless --convert-to "$filter" --outdir "$work" "$deck" >/dev/null 2>&1 || {
   echo "render_deck: soffice failed to convert $deck" >&2
   exit 4
 }
@@ -72,17 +85,35 @@ pdf=$(find "$work" -maxdepth 1 -name '*.pdf' | head -n 1)
   exit 4
 }
 
-rm -f "$out"/slide-*.png
-pdftoppm -r 110 -png "$pdf" "$out/slide"
+stage="$work/images"
+mkdir "$stage"
+pdftoppm -r 110 -png "$pdf" "$stage/slide" || {
+  echo "render_deck: pdftoppm failed on $pdf" >&2
+  exit 4
+}
 
 count=0
-for f in "$out"/slide-*.png; do
+for f in "$stage"/slide-*.png; do
   [ -e "$f" ] || continue
-  echo "$f"
   count=$((count + 1))
 done
 [ "$count" -gt 0 ] || {
   echo "render_deck: pdftoppm produced no images" >&2
   exit 4
 }
+if command -v pdfinfo >/dev/null 2>&1; then
+  pages=$(pdfinfo "$pdf" 2>/dev/null | awk '/^Pages:/ {print $2}')
+  if [ -n "$pages" ] && [ "$pages" != "$count" ]; then
+    echo "render_deck: expected $pages images but pdftoppm wrote $count" >&2
+    exit 4
+  fi
+fi
+
+mkdir -p "$out"
+for f in "$stage"/slide-*.png; do
+  mv "$f" "$out/"
+done
+for f in "$out"/slide-*.png; do
+  echo "$f"
+done
 echo "render_deck: wrote $count slide image(s) to $out" >&2

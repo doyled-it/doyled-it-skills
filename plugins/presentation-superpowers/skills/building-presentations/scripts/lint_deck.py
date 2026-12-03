@@ -64,10 +64,6 @@ CONFIG = {
         "value": 18,
         "source": "proposed: Ball says under 15 words (practitioner); Alley says about two lines",
     },
-    "title_min_words": {
-        "value": 4,
-        "source": "proposed: Ball (practitioner) treats very short titles as labels",
-    },
     "min_font_pt": {
         "value": 10,
         "source": "pptx skill caption floor (10 pt); no peer-reviewed size evidence",
@@ -106,11 +102,65 @@ CONFIG = {
     },
     "ai_cluster_hits": {
         "value": 3,
-        "source": "Wikipedia and Russell et al. 2025: clusters of word hits, not single hits, are the signal; 3 per slide or per 500 words proposed",
+        "source": "proposed: Wikipedia and Russell et al. 2025 say clusters of hits matter more than single hits but give no number",
     },
     "number_slide_min_numbers": {
+        "value": 1,
+        "source": (
+            "proposed: one numeric claim is enough to need a source line; source "
+            "lines, slide numbers, dates and page labels are not counted"
+        ),
+    },
+    "divider_max_words": {
+        "value": 10,
+        "source": "proposed: a divider slide carries almost no text beyond its title",
+    },
+    "divider_extra_words": {
+        "value": 2,
+        "source": "proposed: words allowed after 'Appendix' or 'Backup' in a divider title",
+    },
+    "slide_number_bottom_fraction": {
+        "value": 0.85,
+        "source": (
+            "proposed: a static digits-only box equal to its slide number and "
+            "this far down the slide is a page number, not data"
+        ),
+    },
+    "title_case_min_words": {
+        "value": 4,
+        "source": "proposed: smallest sample of non-initial words for a title-case call",
+    },
+    "title_colon_min_slides": {
+        "value": 4,
+        "source": "proposed: fewest content slides before the title-colon share is judged",
+    },
+    "title_colon_min_hits": {
+        "value": 2,
+        "source": "proposed: fewest 'Title: Subtitle' titles before the share is judged",
+    },
+    "bold_lead_min_hits": {
         "value": 3,
-        "source": "proposed: a slide with this many numeric tokens needs a source line",
+        "source": "proposed: fewest bold lead-ins before the share is judged",
+    },
+    "ai_cluster_window_words": {
+        "value": 500,
+        "source": "proposed: words per block over which the cluster threshold scales (Wikipedia and Russell et al. give no number)",
+    },
+    "bullet_min_per_slide": {
+        "value": 2,
+        "source": "proposed: fewest bullets for a slide to count as a bullet slide",
+    },
+    "bullet_cv_min_bullets": {
+        "value": 3,
+        "source": "proposed: fewest bullets on a slide before its length spread is measured",
+    },
+    "bullet_cv_min_slides": {
+        "value": 3,
+        "source": "proposed: fewest measurable slides before bullet-length uniformity is judged",
+    },
+    "bullet_cv_uniform_share": {
+        "value": 0.5,
+        "source": "proposed: share of measurable slides that must be uniform to warn",
     },
     "jargon_window_chars": {
         "value": 80,
@@ -192,11 +242,31 @@ GENERIC_TITLE = re.compile(
     r"^\s*(?:key takeaways?|conclusions?|summary|in summary|overview|agenda)\W*$",
     re.IGNORECASE,
 )
-DIVIDER_TITLE = re.compile(r"^(?:appendix|backup)(?:\s+[\w-]+){0,2}$", re.IGNORECASE)
-DIVIDER_MAX_WORDS = 10
+DIVIDER_START = re.compile(r"^(?:appendix|backup)\b", re.IGNORECASE)
 EM_DASH = re.compile("\u2014|(?<=\\s)\u2013(?=\\s)|(?<=\\s)--(?=\\s)")
-EMOJI = re.compile("[\U0001f300-\U0001faff\u2600-\u27bf]")
-SOURCE_LINE = re.compile(r"\bsources?\s*:", re.IGNORECASE)
+# Emoji only: pictographs in the emoji blocks, regional-indicator flag pairs, any
+# character forced to emoji presentation (U+FE0F), and a few common standalone
+# emoji. Plain symbols such as a monochrome check mark or star are left to the
+# visual review.
+EMOJI = re.compile(
+    "[\U0001f300-\U0001f64f\U0001f680-\U0001f6ff\U0001f900-\U0001f9ff"
+    "\U0001fa70-\U0001faff]"
+    "|[\U0001f1e6-\U0001f1ff]{2}"
+    "|\\S\ufe0f"
+    "|[\u2705\u274c\u274e\u2728\u2b50\u2b55\u26a1\u2757\u2753]"
+)
+# A source line starts a line, says "Source:" and names something after it.
+SOURCE_LINE = re.compile(r"^\s*sources?\s*:\s*\S", re.IGNORECASE | re.MULTILINE)
+NUMBER_TOKEN = re.compile(
+    r"^\W*\$?\d[\d,.]*(?:/\d[\d,.]*)?(?:%|x|k|m)?\W*$", re.IGNORECASE
+)
+NOT_A_CLAIM_LINE = re.compile(
+    r"^\s*(?:sources?\s*:.*"
+    r"|(?:slide|page)\s*\d+(?:\s*(?:of|/)\s*\d+)?"
+    r"|\d+\s*(?:of|/)\s*\d+"
+    r"|\d{4}-\d{2}-\d{2})\s*$",
+    re.IGNORECASE,
+)
 SMALL_WORDS = {
     "a", "an", "the", "of", "in", "on", "to", "for", "and", "or", "but", "with",
     "from", "by", "at", "vs", "as", "is", "are",
@@ -244,8 +314,13 @@ def iter_shapes(shapes):
             yield shape
 
 
-def is_chrome(shape) -> bool:
-    """Slide number, footer and date boxes are not content."""
+def is_chrome(shape, number: int, slide_height) -> bool:
+    """Slide number, footer and date boxes are not content.
+
+    Placeholders of those types and boxes holding a slide-number field are
+    chrome. A static digits-only box is chrome only when it equals its own slide
+    number and sits near the bottom; any other standalone value is data.
+    """
     if shape.is_placeholder:
         kind = shape.placeholder_format.type
         if kind in (
@@ -254,9 +329,14 @@ def is_chrome(shape) -> bool:
             PP_PLACEHOLDER.DATE,
         ):
             return True
-    return bool(
-        shape.has_text_frame and re.fullmatch(r"\d{1,3}", shape.text_frame.text.strip())
-    )
+    if not shape.has_text_frame:
+        return False
+    if shape._element.xpath('.//a:fld[@type="slidenum"]'):
+        return True
+    if shape.text_frame.text.strip() != str(number) or not slide_height:
+        return False
+    fraction = CONFIG["slide_number_bottom_fraction"]["value"]
+    return shape.top is not None and shape.top >= fraction * slide_height
 
 
 def word_list(text: str) -> list[str]:
@@ -281,7 +361,7 @@ def paragraph_is_bullet(paragraph, shape) -> bool:
     return paragraph.text.lstrip().startswith(("\u2022", "- ", "* "))
 
 
-def read_slide(slide, number: int) -> dict:
+def read_slide(slide, number: int, slide_height=None) -> dict:
     title_shape = slide.shapes.title
     title = None
     if title_shape is not None and title_shape.has_text_frame:
@@ -319,7 +399,7 @@ def read_slide(slide, number: int) -> dict:
     for shape in iter_shapes(slide.shapes):
         if getattr(shape, "has_chart", False) and shape.has_chart:
             has_chart = True
-        if is_chrome(shape):
+        if is_chrome(shape, number, slide_height):
             continue
         if getattr(shape, "has_table", False) and shape.has_table:
             has_table = True
@@ -336,7 +416,9 @@ def read_slide(slide, number: int) -> dict:
 
     notes = ""
     if slide.has_notes_slide:
-        notes = slide.notes_slide.notes_text_frame.text.strip()
+        # The notes body placeholder may be absent in a valid file.
+        frame = slide.notes_slide.notes_text_frame
+        notes = frame.text.strip() if frame is not None else ""
 
     visible = ((title + "\n") if title else "") + "\n".join(body_texts)
     return {
@@ -362,8 +444,9 @@ def classify(slides: list[dict]) -> None:
         is_divider = bool(
             title
             and ":" not in title
-            and DIVIDER_TITLE.match(title)
-            and slide["words"] <= DIVIDER_MAX_WORDS
+            and DIVIDER_START.match(title)
+            and len(word_list(title)) <= 1 + CONFIG["divider_extra_words"]["value"]
+            and slide["words"] <= CONFIG["divider_max_words"]["value"]
         )
         if is_divider:
             slide["section"] = "divider"
@@ -410,16 +493,13 @@ def has_verb(words: list[str]) -> bool:
 
 
 def looks_like_sentence(title: str) -> bool:
-    words = word_list(title)
-    if len(words) < CONFIG["title_min_words"]["value"]:
-        return False
-    return has_verb(words)
+    return has_verb(word_list(title))
 
 
 def is_title_case(title: str) -> bool:
     words = [w for w in title.split()[1:] if re.match(r"[A-Za-z]", w)]
     words = [w for w in words if w.lower() not in SMALL_WORDS and not w.isupper()]
-    if len(words) < 4:
+    if len(words) < CONFIG["title_case_min_words"]["value"]:
         return False
     capped = sum(1 for w in words if w[0].isupper())
     return capped / len(words) >= CONFIG["title_case_share_min"]["value"]
@@ -499,7 +579,11 @@ def check_text_tells(slide, source, text, allowed, out: Findings, errors_only=Fa
         words = len(word_list(text))
         needed = max(
             CONFIG["ai_cluster_hits"]["value"],
-            math.ceil(CONFIG["ai_cluster_hits"]["value"] * words / 500),
+            math.ceil(
+                CONFIG["ai_cluster_hits"]["value"]
+                * words
+                / CONFIG["ai_cluster_window_words"]["value"]
+            ),
         )
         listing = ", ".join(sorted({m.lower() for _, m in scoring}))
         if len(scoring) >= needed:
@@ -520,8 +604,10 @@ def defined_near(text: str, match: re.Match, window: int) -> bool:
     """Heuristic: does the text define the term at this match?
 
     A term counts as defined when it is followed within `window` characters by
-    a definition cue (a copula such as 'is' or 'means', a parenthetical gloss
-    with letters in it, or an appositive opening with a, an, the, i.e., which),
+    a definition cue (a verb such as 'means' or 'refers to', 'is' or 'are'
+    followed by a, an, the, short for, when, how or what so that a bare
+    "RVA is higher" does not count, a parenthetical gloss with letters in it,
+    or an appositive opening with a, an, the, i.e., which),
     when it appears in parentheses after at least two words (an expansion such
     as "Common Vulnerabilities and Exposures (CVE)"), or when a phrase such as
     "called X" or "short for X" introduces it. It is a heuristic and will miss
@@ -531,7 +617,8 @@ def defined_near(text: str, match: re.Match, window: int) -> bool:
     cue = re.match(
         r"\s*(?:\((?=[^)]*[A-Za-z]{3})[^)]*\)"
         r"|,\s*(?:a|an|the|i\.e\.|which|or|meaning)\b"
-        r"|(?:is|are|was|means|stands for|refers to|measures|denotes)\b)",
+        r"|(?:means|stands for|refers to|measures|denotes)\b"
+        r"|(?:is|are|was)\s+(?:a|an|the|short for|defined as|called|when|how|what|one)\b)",
         after,
         re.IGNORECASE,
     )
@@ -589,10 +676,11 @@ def check_slide(slide, fmt, allowed, out: Findings):
             "Give every slide a unique sentence title (screen readers navigate by it).",
         )  # fmt: skip
     if section == "divider":
-        # Dividers are exempt from density, notes and sentence checks.
-        for source, text in (("notes", slide["notes"]),):
-            if text:
-                check_text_tells(slide, source, text, allowed, out)
+        # Dividers are exempt from density, notes and sentence checks, but not
+        # from the dash, emoji, phrase and vocabulary checks on any text.
+        check_text_tells(slide, "visible text", slide["visible"], allowed, out)
+        if slide["notes"]:
+            check_text_tells(slide, "notes", slide["notes"], allowed, out)
         return
 
     if title:
@@ -626,8 +714,9 @@ def check_slide(slide, fmt, allowed, out: Findings):
         if section == "main" and not looks_like_sentence(title):
             out.add(
                 n, "title-not-sentence", "warning",
-                f"main-slide title '{title}' does not read as a sentence claim",
-                "Write the takeaway as a full sentence with a verb.",
+                f"main-slide title '{title}' has no recognizable verb (heuristic)",
+                "Write the takeaway as a sentence with a verb. The check uses a verb "
+                "list, so an unusual verb can trip it; confirm by eye.",
             )  # fmt: skip
     elif CLOSER_TITLE.match(slide["visible"].strip()):
         out.add(n, "closer-slide", "error", "closer slide", "Remove it.")
@@ -669,7 +758,14 @@ def check_slide(slide, fmt, allowed, out: Findings):
                 "Add the spoken story, the data source and the exact caveat to the notes.",
             )  # fmt: skip
 
-    numbers = sum(1 for w in word_list(slide["visible"]) if re.search(r"\d", w))
+    claim_lines = [
+        line
+        for line in slide["visible"].splitlines()
+        if not NOT_A_CLAIM_LINE.match(line)
+    ]
+    numbers = sum(
+        1 for line in claim_lines for w in word_list(line) if NUMBER_TOKEN.match(w)
+    )
     is_number_slide = (
         slide["has_chart"]
         or slide["has_table"]
@@ -713,7 +809,11 @@ def check_deck(slides, args, fmt, out: Findings):
     content = [s for s in slides if s["section"] != "divider" and s["title"]]
     colon = [s for s in content if re.match(r"^[^:]{3,40}:\s+\S", s["title"])]
     limit = CONFIG["title_colon_share_max"]["value"]
-    if len(content) >= 4 and len(colon) >= 2 and len(colon) / len(content) > limit:
+    if (
+        len(content) >= CONFIG["title_colon_min_slides"]["value"]
+        and len(colon) >= CONFIG["title_colon_min_hits"]["value"]
+        and len(colon) / len(content) > limit
+    ):
         out.add(
             None, "title-colon-share", "warning",
             f"{len(colon)} of {len(content)} titles use 'Title: Subtitle' form",
@@ -725,7 +825,10 @@ def check_deck(slides, args, fmt, out: Findings):
     ]
     bold = [p for p in paras if p["bold_lead"]]
     limit = CONFIG["bold_lead_share_max"]["value"]
-    if len(bold) >= 3 and len(bold) / len(paras) > limit:
+    if (
+        len(bold) >= CONFIG["bold_lead_min_hits"]["value"]
+        and len(bold) / len(paras) > limit
+    ):
         out.add(
             None, "bold-lead-in-share", "warning",
             f"{len(bold)} of {len(paras)} body paragraphs open with a bold label and colon",
@@ -737,7 +840,7 @@ def check_deck(slides, args, fmt, out: Findings):
         if s["section"] == "divider":
             continue
         bullets = [p for p in s["body_paragraphs"] if p["bullet"]]
-        if len(bullets) >= 2:
+        if len(bullets) >= CONFIG["bullet_min_per_slide"]["value"]:
             counts.append((len(bullets), [p["words"] for p in bullets]))
     if len(counts) >= CONFIG["bullet_uniform_min_slides"]["value"]:
         tally = Counter(c for c, _ in counts)
@@ -753,12 +856,15 @@ def check_deck(slides, args, fmt, out: Findings):
             )  # fmt: skip
     cv_slides = []
     for _, lengths in counts:
-        if len(lengths) >= 3:
+        if len(lengths) >= CONFIG["bullet_cv_min_bullets"]["value"]:
             mean = statistics.fmean(lengths)
             cv = statistics.pstdev(lengths) / mean if mean else 0
             cv_slides.append(cv)
     uniform = [cv for cv in cv_slides if cv < CONFIG["bullet_length_cv_min"]["value"]]
-    if len(cv_slides) >= 3 and len(uniform) / len(cv_slides) > 0.5:
+    if (
+        len(cv_slides) >= CONFIG["bullet_cv_min_slides"]["value"]
+        and len(uniform) / len(cv_slides) > CONFIG["bullet_cv_uniform_share"]["value"]
+    ):
         out.add(
             None, "bullet-length-uniform", "warning",
             f"{len(uniform)} of {len(cv_slides)} slides have near-identical bullet lengths",
@@ -830,7 +936,9 @@ def main(argv=None) -> int:
     args = parse_args(argv)
     try:
         prs = Presentation(str(args.deck))
-        slides = [read_slide(s, i) for i, s in enumerate(prs.slides, 1)]
+        slides = [
+            read_slide(s, i, prs.slide_height) for i, s in enumerate(prs.slides, 1)
+        ]
         terms = load_terms(args.jargon) if args.jargon else []
     except Exception as exc:  # noqa: BLE001  any unreadable deck or terms file
         print(f"lint_deck: cannot read {args.deck}: {exc}", file=sys.stderr)

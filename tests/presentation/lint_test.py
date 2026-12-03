@@ -31,6 +31,16 @@ PROSE = ROOT / "plugins/nonfiction-superpowers/skills/writing-human-prose/SKILL.
 EM_DASH = chr(0x2014)
 EN_DASH = chr(0x2013)
 
+
+def _on_path(tool):
+    return any(
+        os.access(os.path.join(d, tool), os.X_OK)
+        for d in os.environ.get("PATH", "").split(":")
+    )
+
+
+HAVE_RENDER_TOOLS = _on_path("soffice") and _on_path("pdftoppm")
+
 LAYOUT_TITLE_BODY = 1
 LAYOUT_SECTION = 2
 LAYOUT_TITLE_ONLY = 5
@@ -92,9 +102,10 @@ def add_chart(slide):
     )
 
 
-def add_textbox(slide, text):
-    box = slide.shapes.add_textbox(Inches(1), Inches(6), Inches(8), Inches(0.5))
+def add_textbox(slide, text, top_in=6.0):
+    box = slide.shapes.add_textbox(Inches(1), Inches(top_in), Inches(8), Inches(0.5))
     box.text_frame.text = text
+    return box
 
 
 MAIN_TITLES = [
@@ -394,7 +405,7 @@ class TestDensity(LintCase):
     def test_slide_number_box_is_not_counted(self):
         prs = Presentation()
         slide = add_slide(prs, "The model reads every file in the project", ["Short."])
-        add_textbox(slide, "7")
+        add_textbox(slide, "1", top_in=6.9)
         _rc, report, _ = self.lint(prs)
         self.assertEqual(report["slides"][0]["words"], 8 + 1)
 
@@ -686,6 +697,167 @@ class TestJargon(LintCase):
         self.assertEqual(self.codes(report, "error").count("jargon-undefined"), 2)
 
 
+class TestReviewRoundOne(LintCase):
+    """Regressions from the first independent review."""
+
+    def test_missing_notes_placeholder_is_a_finding_not_a_crash(self):
+        def deck():
+            prs = clean_deck()
+            notes = prs.slides[1].notes_slide
+            placeholder = notes.notes_placeholder
+            placeholder._element.getparent().remove(placeholder._element)
+            return prs
+
+        rc, report, proc = self.lint(deck(), "--format", "projected", name="p.pptx")
+        self.assertEqual(rc, 1, proc.stderr)
+        hits = [f for f in report["findings"] if f["code"] == "notes-missing"]
+        self.assertEqual([f["slide"] for f in hits], [2])
+        self.assertEqual(hits[0]["severity"], "error")
+        rc2, report2, _ = self.lint(deck(), "--format", "read-ahead", name="r.pptx")
+        self.assertEqual(rc2, 0)
+        self.assertIn("notes-missing", self.codes(report2, "warning"))
+
+    def test_visible_divider_text_is_checked_for_dashes_and_banned_words(self):
+        prs = clean_deck()
+        divider = prs.slides[4]
+        self.assertEqual(divider.shapes.title.text_frame.text, "Appendix")
+        add_textbox(divider, "Backup " + EM_DASH + " we leverage it", top_in=3)
+        rc, report, _ = self.lint(prs, "--main-slides", "4")
+        self.assertEqual(rc, 1)
+        self.assertEqual(report["slides"][4]["section"], "divider")
+        self.assertIn("em-dash", self.codes(report, "error", slide=5))
+        self.assertIn("ai-banned-word", self.codes(report, "error", slide=5))
+
+    def test_standalone_value_is_counted_and_needs_a_source(self):
+        prs = Presentation()
+        slide = add_slide(prs, "The model reads every file in the project", ["Short."])
+        add_textbox(slide, "8", top_in=3)
+        _rc, report, _ = self.lint(prs)
+        self.assertEqual(report["slides"][0]["words"], 8 + 1 + 1)
+        self.assertIn("source-line-missing", self.codes(report, "warning"))
+
+    def test_single_percentage_needs_a_source(self):
+        prs = Presentation()
+        add_slide(
+            prs,
+            "The model reads every file in the project",
+            ["It reached 62% accuracy."],
+        )
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("source-line-missing", self.codes(report, "warning"))
+
+    def test_bare_or_inline_source_label_is_not_a_source_line(self):
+        for label in ["Source:", "Source:   ", "Figures (Source: run 14) are final"]:
+            with self.subTest(label=label):
+                prs = Presentation()
+                slide = add_slide(
+                    prs,
+                    "The model reads every file in the project",
+                    ["It reached 62% accuracy."],
+                )
+                add_textbox(slide, label)
+                _rc, report, _ = self.lint(prs)
+                self.assertIn("source-line-missing", self.codes(report, "warning"))
+
+    def test_named_source_line_satisfies_the_check(self):
+        prs = Presentation()
+        slide = add_slide(
+            prs,
+            "The model reads every file in the project",
+            ["It reached 62% accuracy."],
+        )
+        add_textbox(slide, "Source: benchmark run 14, scored per program")
+        _rc, report, _ = self.lint(prs)
+        self.assertNotIn("source-line-missing", self.codes(report))
+
+    def test_slide_number_field_is_chrome(self):
+        from lxml import etree
+        from pptx.oxml.ns import qn
+
+        prs = Presentation()
+        slide = add_slide(prs, "The model reads every file in the project", ["Short."])
+        box = add_textbox(slide, "", top_in=3)
+        para = box.text_frame.paragraphs[0]._p
+        fld = etree.SubElement(para, qn("a:fld"))
+        fld.set("id", "{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}")
+        fld.set("type", "slidenum")
+        etree.SubElement(fld, qn("a:rPr")).set("lang", "en-US")
+        etree.SubElement(fld, qn("a:t")).text = "9"
+        _rc, report, _ = self.lint(prs)
+        self.assertEqual(report["slides"][0]["words"], 8 + 1)
+        self.assertNotIn("source-line-missing", self.codes(report))
+
+    def test_three_word_claim_is_a_sentence(self):
+        prs = Presentation()
+        add_slide(prs, "Models miss flaws", ["Short."])
+        _rc, report, _ = self.lint(prs)
+        self.assertNotIn("title-not-sentence", self.codes(report))
+        self.assertNotIn("title_min_words", report["config"])
+
+    def test_one_word_label_still_warns(self):
+        prs = Presentation()
+        add_slide(prs, "Results", ["Short."])
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("title-not-sentence", self.codes(report, "warning"))
+
+    def test_bare_copula_is_not_a_definition(self):
+        terms = self.dir / "terms.txt"
+        terms.write_text("RVA\nTool\n")
+        cases = {
+            "RVA is higher this year.": True,
+            "Tool is faster than before.": True,
+            "RVA is a number that locates code inside a program.": False,
+            "RVA means a position inside a program file.": False,
+        }
+        for body, undefined in cases.items():
+            with self.subTest(body=body):
+                prs = Presentation()
+                add_slide(prs, "The model reads every file in the project", [body])
+                _rc, report, _ = self.lint(prs, "--jargon", str(terms))
+                found = any(
+                    f["code"] == "jargon-undefined" and "RVA" in f["message"]
+                    for f in report["findings"]
+                ) or (
+                    "Tool is" in body
+                    and any(
+                        f["code"] == "jargon-undefined" and "Tool" in f["message"]
+                        for f in report["findings"]
+                    )
+                )
+                self.assertEqual(found, undefined)
+
+    def test_emoji_definition_is_tight(self):
+        def codes_for(text):
+            prs = Presentation()
+            add_slide(prs, "The model reads every file in the project", [text])
+            _rc, report, _ = self.lint(prs)
+            return self.codes(report, "error")
+
+        self.assertIn("emoji", codes_for("Done " + chr(0x1F680)))
+        self.assertIn("emoji", codes_for("Flag " + chr(0x1F1FA) + chr(0x1F1F8)))
+        self.assertIn("emoji", codes_for("Star " + chr(0x2B50) + chr(0xFE0F)))
+        self.assertNotIn(
+            "emoji", codes_for("Checked " + chr(0x2713) + " and " + chr(0x2605))
+        )
+
+    def test_every_numeric_bound_is_in_config_with_a_source(self):
+        _rc, report, _ = self.lint(clean_deck())
+        for key in (
+            "divider_max_words",
+            "divider_extra_words",
+            "title_case_min_words",
+            "title_colon_min_slides",
+            "title_colon_min_hits",
+            "bold_lead_min_hits",
+            "ai_cluster_window_words",
+            "bullet_min_per_slide",
+            "bullet_cv_min_slides",
+            "bullet_cv_uniform_share",
+        ):
+            self.assertIn(key, report["config"], key)
+            self.assertTrue(report["config"][key]["source"].startswith("proposed"), key)
+
+
 class TestSharedWordList(unittest.TestCase):
     """The lint ban list must cover the prose skill's banned words."""
 
@@ -786,17 +958,77 @@ class TestRenderScript(unittest.TestCase):
         self.assertEqual(pngs, ["slide-01.png", "slide-02.png", "slide-03.png"])
         self.assertIn("slide-01.png", proc.stdout)
 
-    @unittest.skipUnless(
-        any(
-            os.access(os.path.join(d, "soffice"), os.X_OK)
-            for d in os.environ.get("PATH", "").split(":")
+    def test_hidden_slides_are_requested_in_the_export(self):
+        bin_dir = self.stub_bin()
+        log = self.dir / "soffice.args"
+        self._write_exec(
+            bin_dir / "soffice",
+            f'#!/bin/bash\nprintf "%s\\n" "$@" > "{log}"\n'
+            'out=.\nwhile [ $# -gt 0 ]; do case "$1" in --outdir) out="$2"; shift;; esac; shift; done\n'
+            'printf "%%PDF-stub" > "$out/deck.pdf"\n',
         )
-        and any(
-            os.access(os.path.join(d, "pdftoppm"), os.X_OK)
-            for d in os.environ.get("PATH", "").split(":")
-        ),
-        "soffice and pdftoppm not installed",
-    )
+        proc = self.run_render(bin_dir, str(self.dir / "o"))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("ExportHiddenSlides", log.read_text())
+
+    def test_existing_output_folder_with_files_is_refused_and_untouched(self):
+        out = self.dir / "out"
+        out.mkdir()
+        (out / "slide-01.png").write_text("old")
+        (out / "keep.txt").write_text("mine")
+        proc = self.run_render(self.stub_bin(), str(out))
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("out", proc.stderr)
+        self.assertEqual((out / "slide-01.png").read_text(), "old")
+        self.assertEqual((out / "keep.txt").read_text(), "mine")
+
+    def test_empty_existing_output_folder_is_accepted(self):
+        out = self.dir / "empty"
+        out.mkdir()
+        proc = self.run_render(self.stub_bin(), str(out))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(len(list(out.glob("slide-*.png"))), 3)
+
+    def test_failed_rasterize_leaves_no_partial_output(self):
+        bin_dir = self.stub_bin()
+        self._write_exec(
+            bin_dir / "pdftoppm",
+            '#!/bin/bash\nprefix="${@: -1}"\nprintf "png" > "${prefix}-01.png"\nexit 1\n',
+        )
+        out = self.dir / "partial"
+        proc = self.run_render(bin_dir, str(out))
+        self.assertNotEqual(proc.returncode, 0)
+        leftovers = list(out.glob("*")) if out.exists() else []
+        self.assertEqual(leftovers, [])
+
+    def test_failed_conversion_leaves_no_output_folder_content(self):
+        bin_dir = self.stub_bin()
+        self._write_exec(bin_dir / "soffice", "#!/bin/bash\nexit 1\n")
+        out = self.dir / "noconv"
+        proc = self.run_render(bin_dir, str(out))
+        self.assertNotEqual(proc.returncode, 0)
+        leftovers = list(out.glob("*")) if out.exists() else []
+        self.assertEqual(leftovers, [])
+
+    @unittest.skipUnless(HAVE_RENDER_TOOLS, "soffice and pdftoppm not installed")
+    def test_real_render_keeps_hidden_slides_in_order(self):
+        prs = clean_deck()
+        prs.slides[2]._element.set("show", "0")
+        hidden = self.dir / "hidden.pptx"
+        prs.save(hidden)
+        out = self.dir / "hidden-out"
+        proc = subprocess.run(
+            ["bash", str(RENDER), str(hidden), str(out)],
+            check=False,
+            capture_output=True,
+            text=True,
+            cwd=self.dir,
+            timeout=240,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(len(list(out.glob("slide-*.png"))), 6)
+
+    @unittest.skipUnless(HAVE_RENDER_TOOLS, "soffice and pdftoppm not installed")
     def test_real_render_smoke(self):
         out = self.dir / "real"
         proc = subprocess.run(
