@@ -1028,7 +1028,7 @@ class TestRenderScript(unittest.TestCase):
         path.write_text(text)
         path.chmod(path.stat().st_mode | stat.S_IEXEC)
 
-    def run_render(self, bin_dir, *args, no_soffice=False):
+    def run_render(self, bin_dir, *args, no_soffice=False, cwd=None, umask=None):
         env = {"PATH": f"{bin_dir}:/usr/bin:/bin", "HOME": str(self.dir)}
         if no_soffice:
             # An empty SOFFICE also disables the macOS app-bundle fallback.
@@ -1039,7 +1039,8 @@ class TestRenderScript(unittest.TestCase):
             capture_output=True,
             text=True,
             env=env,
-            cwd=self.dir,
+            cwd=cwd or self.dir,
+            preexec_fn=(lambda: os.umask(umask)) if umask is not None else None,
         )
 
     def test_missing_soffice_names_tool_and_install_command(self):
@@ -1128,9 +1129,55 @@ class TestRenderScript(unittest.TestCase):
         self.assertEqual(
             [p.name for p in self.dir.iterdir() if p.name.startswith(".")], []
         )
-        umask = os.umask(0)
-        os.umask(umask)
-        self.assertEqual(oct(out.stat().st_mode & 0o777), oct(0o777 & ~umask))
+
+    def test_published_folder_is_private_for_a_new_destination(self):
+        out = self.dir / "private-new"
+        proc = self.run_render(self.stub_bin(), str(out), umask=0o022)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(oct(out.stat().st_mode & 0o777), oct(0o700))
+
+    def test_private_existing_destination_is_not_widened(self):
+        out = self.dir / "private-existing"
+        out.mkdir()
+        out.chmod(0o700)
+        proc = self.run_render(self.stub_bin(), str(out), umask=0o022)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(len(list(out.glob("slide-*.png"))), 3)
+        self.assertEqual(out.stat().st_mode & 0o077, 0, "group or other can reach it")
+
+    def test_staging_folder_is_private_during_rasterization(self):
+        bin_dir = self.stub_bin()
+        log = self.dir / "stage.mode"
+        self._write_exec(
+            bin_dir / "pdftoppm",
+            '#!/bin/bash\nprefix="${@: -1}"\n'
+            f'stat -f %Lp "$(dirname "$prefix")" > "{log}" 2>/dev/null'
+            f' || stat -c %a "$(dirname "$prefix")" > "{log}"\n'
+            'for i in 01 02 03; do printf "png" > "${prefix}-$i.png"; done\n',
+        )
+        proc = self.run_render(bin_dir, str(self.dir / "o"), umask=0o022)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(log.read_text().strip(), "700")
+
+    def test_current_directory_destination_is_rejected(self):
+        empty = self.dir / "empty-cwd"
+        empty.mkdir()
+        for form in [".", "./", str(empty)]:
+            with self.subTest(form=form):
+                proc = self.run_render(self.stub_bin(), form, cwd=empty)
+                self.assertEqual(proc.returncode, 2, proc.stderr)
+                self.assertIn("dedicated", proc.stderr)
+                self.assertEqual(list(empty.iterdir()), [])
+
+    def test_symlink_destination_is_rejected(self):
+        target = self.dir / "real-empty"
+        target.mkdir()
+        link = self.dir / "link-out"
+        link.symlink_to(target)
+        proc = self.run_render(self.stub_bin(), str(link))
+        self.assertEqual(proc.returncode, 2, proc.stderr)
+        self.assertIn("dedicated", proc.stderr)
+        self.assertEqual(list(target.iterdir()), [])
 
     def test_failed_rasterize_leaves_no_partial_output(self):
         bin_dir = self.stub_bin()

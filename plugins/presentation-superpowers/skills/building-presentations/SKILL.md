@@ -136,8 +136,10 @@ dropped without the person's agreement.
 2. Render. `bash <this skill>/scripts/render_deck.sh deck.pptx ./render-v1` writes
    one PNG per slide, hidden slides and dividers included, so the image count
    equals the PowerPoint slide count and the image number is the slide number. The
-   output folder must be new or empty (use a fresh folder for each run); the script
-   refuses a folder that holds files, and a failed run leaves it untouched. It needs
+   output folder must be a dedicated directory (not the current directory or a symbolic
+   link) that is new or empty, so use a fresh folder for each run; the script refuses
+   a folder that holds files, a failed run leaves it untouched, and the published
+   folder is private (mode 0700). It needs
    LibreOffice and poppler and names the install command if either is missing.
    LibreOffice substitutes fonts, so text fit is trustworthy only for Arial,
    Calibri, Cambria, Times New Roman and Courier New.

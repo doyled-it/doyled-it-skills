@@ -4,15 +4,17 @@
 # Usage: render_deck.sh deck.pptx [output-folder]
 #
 # Needs LibreOffice (soffice) and poppler (pdftoppm). The output folder
-# defaults to ./<deck name>-render and must be new or empty: the script refuses
+# defaults to ./<deck name>-render and must be a dedicated, normal directory
+# (not the current directory, not a symbolic link) that is new or empty: the script refuses
 # a folder that already holds files and never deletes anything. Images are
 # rendered into a staging folder created beside the output folder (same
 # filesystem) and published with one directory rename, so the output folder
 # appears complete or not at all, and a folder that became non-empty while
-# rendering is never overwritten: the rename fails and nothing is touched. PNG
-# names
-# follow poppler's page numbering with zero padding for the page count (for
-# example slide-1.png for a 9-slide deck, slide-01.png for 10 to 99 slides).
+# rendering is never overwritten: the rename fails and nothing is touched. The
+# published folder is private (mode 0700), for a new or an empty existing output
+# folder alike; loosen it afterwards if others need access. PNG names follow
+# poppler's page numbering with zero padding for the page count (for example
+# slide-1.png for a 9-slide deck, slide-01.png for 10 to 99 slides).
 # Hidden slides are exported, so the image count equals the PowerPoint slide
 # count and the page number equals the PowerPoint slide number. Set SOFFICE to
 # the soffice binary when it is not on PATH (set it to an empty string to skip
@@ -65,6 +67,16 @@ fi
 name=$(basename "$deck")
 name=${name%.*}
 out=${2:-./${name}-render}
+if [ -L "$out" ]; then
+  echo "render_deck: output folder $out is a symbolic link." >&2
+  echo "  Choose a dedicated, normal directory." >&2
+  exit 2
+fi
+if [ -d "$out" ] && [ "$(cd "$out" && pwd -P)" = "$(pwd -P)" ]; then
+  echo "render_deck: output folder $out is the current directory." >&2
+  echo "  Choose a dedicated directory for the images." >&2
+  exit 2
+fi
 if [ -e "$out" ] && { [ ! -d "$out" ] || [ -n "$(ls -A "$out")" ]; }; then
   echo "render_deck: output folder $out already exists and is not empty." >&2
   echo "  Give a fresh path so no earlier images are overwritten or mixed in." >&2
@@ -103,7 +115,9 @@ pdf=$(find "$work" -maxdepth 1 -name '*.pdf' | head -n 1)
 parent=$(dirname "$out")
 mkdir -p "$parent"
 stage=$(mktemp -d "$parent/.render-stage.XXXXXX")
-chmod "$(printf '%03o' $((0777 & ~0$(umask))))" "$stage"
+# The staging folder keeps mktemp's private mode (0700) through rasterization and
+# publication, so the published folder is private (0700) whether the output folder
+# was absent or existing and empty. Loosen it afterwards if others need access.
 pdftoppm -r 110 -png "$pdf" "$stage/slide" || {
   echo "render_deck: pdftoppm failed on $pdf" >&2
   exit 4
