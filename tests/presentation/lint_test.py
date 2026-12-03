@@ -1,0 +1,807 @@
+"""Regression tests for presentation-superpowers: lint_deck.py and render_deck.sh.
+
+Fixture decks are built with python-pptx at test time; no binary fixtures are
+committed. Run with:
+
+    uv run --with python-pptx python tests/presentation/lint_test.py
+"""
+
+import json
+import os
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from pptx import Presentation
+from pptx.chart.data import CategoryChartData
+from pptx.enum.chart import XL_CHART_TYPE
+from pptx.util import Inches, Pt
+
+ROOT = Path(__file__).resolve().parents[2]
+SKILL = ROOT / "plugins/presentation-superpowers/skills/building-presentations"
+LINT = SKILL / "scripts/lint_deck.py"
+RENDER = SKILL / "scripts/render_deck.sh"
+PROSE = ROOT / "plugins/nonfiction-superpowers/skills/writing-human-prose/SKILL.md"
+
+LAYOUT_TITLE_BODY = 1
+LAYOUT_SECTION = 2
+LAYOUT_TITLE_ONLY = 5
+LAYOUT_BLANK = 6
+
+
+def words(n):
+    """n plain filler words."""
+    return " ".join(["word"] * n)
+
+
+def add_slide(
+    prs,
+    title,
+    body=None,
+    notes="Spoken story and source.",
+    layout=LAYOUT_TITLE_BODY,
+    font_pt=None,
+    bold_lead=False,
+):
+    """Add a slide. body is a list of paragraph strings in the body placeholder."""
+    slide = prs.slides.add_slide(prs.slide_layouts[layout])
+    if slide.shapes.title is not None and title is not None:
+        slide.shapes.title.text_frame.text = title
+    if body is not None:
+        if layout == LAYOUT_TITLE_BODY:
+            tf = slide.placeholders[1].text_frame
+        else:
+            box = slide.shapes.add_textbox(Inches(1), Inches(2), Inches(8), Inches(3))
+            tf = box.text_frame
+        for i, text in enumerate(body):
+            para = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+            if bold_lead and ": " in text:
+                lead, rest = text.split(": ", 1)
+                r1 = para.add_run()
+                r1.text = lead + ": "
+                r1.font.bold = True
+                r2 = para.add_run()
+                r2.text = rest
+                runs = [r1, r2]
+            else:
+                run = para.add_run()
+                run.text = text
+                runs = [run]
+            if font_pt:
+                for run in runs:
+                    run.font.size = Pt(font_pt)
+    if notes is not None:
+        slide.notes_slide.notes_text_frame.text = notes
+    return slide
+
+
+def add_chart(slide):
+    data = CategoryChartData()
+    data.categories = ["a", "b"]
+    data.add_series("s", (1, 2))
+    slide.shapes.add_chart(
+        XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(1), Inches(2), Inches(6), Inches(3), data
+    )
+
+
+def add_textbox(slide, text):
+    box = slide.shapes.add_textbox(Inches(1), Inches(6), Inches(8), Inches(0.5))
+    box.text_frame.text = text
+
+
+MAIN_TITLES = [
+    "The model finds most known flaws in small programs",
+    "Larger programs hide flaws from the model",
+    "Careful prompts recover some of the missed flaws",
+    "More testing should wait for cleaner ground truth",
+]
+
+
+def clean_deck():
+    prs = Presentation()
+    bodies = [
+        ["Small programs are easy.", "The model reads them whole."],
+        ["Big programs overflow the context.", "The model skims.", "It misses calls."],
+        ["A short checklist helps."],
+        ["Labels are noisy.", "We fix the labels first.", "Then we rerun."],
+    ]
+    for title, body in zip(MAIN_TITLES, bodies):
+        add_slide(prs, title, body)
+    add_slide(prs, "Appendix", layout=LAYOUT_SECTION, notes=None)
+    add_slide(
+        prs, "How the labels were checked by hand", ["Two people read each case."]
+    )
+    return prs
+
+
+class LintCase(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def lint(self, prs, *args, name="deck.pptx"):
+        path = self.dir / name
+        prs.save(path)
+        return self.lint_path(path, *args)
+
+    def lint_path(self, path, *args):
+        proc = subprocess.run(
+            [sys.executable, str(LINT), str(path), "--json", *args],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        report = None
+        if proc.stdout.strip().startswith("{"):
+            report = json.loads(proc.stdout)
+        return proc.returncode, report, proc
+
+    @staticmethod
+    def codes(report, severity=None, slide=None):
+        return [
+            f["code"]
+            for f in report["findings"]
+            if (severity is None or f["severity"] == severity)
+            and (slide is None or f["slide"] == slide)
+        ]
+
+
+class TestCleanAndShape(LintCase):
+    def test_clean_deck_has_no_findings(self):
+        rc, report, proc = self.lint(
+            clean_deck(), "--main-slides", "4", "--format", "both"
+        )
+        self.assertEqual(rc, 0, proc.stderr)
+        self.assertEqual(report["findings"], [], report["findings"])
+
+    def test_json_report_shape_and_config_sources(self):
+        _rc, report, _ = self.lint(clean_deck())
+        for key in (
+            "file",
+            "format",
+            "main_slides",
+            "appendix_slides",
+            "slides",
+            "findings",
+            "summary",
+            "config",
+        ):
+            self.assertIn(key, report)
+        self.assertEqual(report["main_slides"], 4)
+        self.assertEqual(report["appendix_slides"], 1)
+        self.assertTrue(report["config"])
+        for name, entry in report["config"].items():
+            self.assertTrue(entry.get("source"), f"threshold {name} has no source")
+            self.assertRegex(
+                entry["source"],
+                r"^(proposed|pptx skill|Alley|Ball|Mayer|Knaflic|Wikipedia|writing-human-prose|2Slides|WCAG)",
+                f"threshold {name} source must be a named source or 'proposed'",
+            )
+        for slide in report["slides"]:
+            for key in ("number", "title", "words", "section", "has_notes"):
+                self.assertIn(key, slide)
+
+    def test_unreadable_file_exits_two(self):
+        bad = self.dir / "bad.pptx"
+        bad.write_text("not a deck")
+        rc, _, proc = self.lint_path(bad)
+        self.assertEqual(rc, 2)
+        self.assertIn("bad.pptx", proc.stderr)
+
+    def test_text_mode_prints_summary(self):
+        path = self.dir / "t.pptx"
+        clean_deck().save(path)
+        proc = subprocess.run(
+            [sys.executable, str(LINT), str(path)],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0)
+        self.assertIn("0 errors", proc.stdout)
+
+
+class TestTitles(LintCase):
+    def test_missing_title_is_error(self):
+        prs = clean_deck()
+        add_slide(prs, None, ["No title here."], layout=LAYOUT_BLANK)
+        rc, report, _ = self.lint(prs)
+        self.assertEqual(rc, 1)
+        self.assertIn("title-missing", self.codes(report, "error"))
+
+    def test_empty_title_placeholder_is_error(self):
+        prs = Presentation()
+        add_slide(prs, "", ["Body."])
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("title-missing", self.codes(report, "error"))
+
+    def test_duplicate_titles_error(self):
+        prs = clean_deck()
+        add_slide(prs, MAIN_TITLES[0], ["Same title again."])
+        rc, report, _ = self.lint(prs)
+        self.assertEqual(rc, 1)
+        self.assertIn("title-duplicate", self.codes(report, "error"))
+
+    def test_label_title_is_warning_not_failure(self):
+        prs = Presentation()
+        add_slide(prs, "Results", ["The model found 3 of 5 flaws."])
+        rc, report, _ = self.lint(prs)
+        self.assertEqual(rc, 0)
+        self.assertIn("title-not-sentence", self.codes(report, "warning"))
+
+    def test_sentence_title_not_flagged(self):
+        _rc, report, _ = self.lint(clean_deck())
+        self.assertNotIn("title-not-sentence", self.codes(report))
+
+    def test_long_title_warning(self):
+        prs = Presentation()
+        add_slide(prs, "The model finds " + words(30), ["Body text."])
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("title-too-long", self.codes(report, "warning"))
+
+    def test_question_title_warning(self):
+        prs = Presentation()
+        add_slide(prs, "Does the model find most known flaws?", ["Body text."])
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("title-question", self.codes(report, "warning"))
+
+    def test_title_case_warning(self):
+        prs = Presentation()
+        add_slide(prs, "The Model Finds Most Known Flaws Today", ["Body text."])
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("title-case", self.codes(report, "warning"))
+
+    def test_generic_summary_title_warning(self):
+        prs = Presentation()
+        add_slide(prs, "Key takeaways", ["Body text."])
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("title-generic", self.codes(report, "warning"))
+
+    def test_title_colon_share_warning(self):
+        prs = Presentation()
+        for t in [
+            "Models: how they read",
+            "Flaws: what they miss",
+            "Labels: who checks",
+            "Costs: what we pay",
+        ]:
+            add_slide(prs, t, ["Body text."])
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("title-colon-share", self.codes(report, "warning"))
+
+
+class TestDensity(LintCase):
+    def test_main_word_ceiling_is_error(self):
+        prs = Presentation()
+        add_slide(prs, "The model reads every file in the project", [words(120)])
+        rc, report, _ = self.lint(prs, "--format", "read-ahead")
+        self.assertEqual(rc, 1)
+        self.assertIn("words-main", self.codes(report, "error"))
+
+    def test_projected_ceiling_is_stricter_than_read_ahead(self):
+        def deck():
+            prs = Presentation()
+            add_slide(prs, "The model reads every file in the project", [words(50)])
+            return prs
+
+        _rc_read, report_read, _ = self.lint(
+            deck(), "--format", "read-ahead", name="a.pptx"
+        )
+        rc_proj, report_proj, _ = self.lint(
+            deck(), "--format", "projected", name="b.pptx"
+        )
+        self.assertNotIn("words-main", self.codes(report_read))
+        self.assertIn("words-main", self.codes(report_proj, "error"))
+        self.assertEqual(rc_proj, 1)
+
+    def test_both_format_is_between(self):
+        prs = Presentation()
+        add_slide(prs, "The model reads every file in the project", [words(70)])
+        _rc, report, _ = self.lint(prs, "--format", "both")
+        self.assertIn("words-main", self.codes(report, "error"))
+
+    def test_appendix_over_ceiling_is_warning_only(self):
+        prs = clean_deck()
+        add_slide(prs, "Every raw result for the full run", [words(400)])
+        rc, report, _ = self.lint(prs, "--format", "both")
+        self.assertEqual(rc, 0, report["findings"])
+        self.assertIn("words-appendix", self.codes(report, "warning"))
+
+    def test_divider_slide_is_exempt(self):
+        _rc, report, _ = self.lint(clean_deck(), "--main-slides", "4")
+        divider = [s for s in report["slides"] if s["section"] == "divider"]
+        self.assertEqual(len(divider), 1)
+        self.assertEqual(self.codes(report, slide=divider[0]["number"]), [])
+
+    def test_font_below_floor_is_error(self):
+        prs = Presentation()
+        add_slide(
+            prs, "The model reads every file in the project", ["Tiny text."], font_pt=8
+        )
+        rc, report, _ = self.lint(prs)
+        self.assertEqual(rc, 1)
+        self.assertIn("font-too-small", self.codes(report, "error"))
+
+    def test_main_font_below_body_floor_is_warning(self):
+        prs = Presentation()
+        add_slide(
+            prs,
+            "The model reads every file in the project",
+            ["Small text."],
+            font_pt=12,
+        )
+        rc, report, _ = self.lint(prs)
+        self.assertEqual(rc, 0)
+        self.assertIn("font-below-body-floor", self.codes(report, "warning"))
+
+    def test_notes_missing_severity_depends_on_format(self):
+        def deck():
+            prs = Presentation()
+            add_slide(
+                prs, "The model reads every file in the project", ["Short."], notes=None
+            )
+            return prs
+
+        _rc_p, report_p, _ = self.lint(deck(), "--format", "projected", name="p.pptx")
+        rc_r, report_r, _ = self.lint(deck(), "--format", "read-ahead", name="r.pptx")
+        self.assertIn("notes-missing", self.codes(report_p, "error"))
+        self.assertIn("notes-missing", self.codes(report_r, "warning"))
+        self.assertEqual(rc_r, 0)
+
+    def test_notes_not_required_in_appendix(self):
+        prs = clean_deck()
+        add_slide(prs, "Another appendix slide about labels", ["Short."], notes=None)
+        _rc, report, _ = self.lint(prs, "--format", "projected")
+        self.assertNotIn("notes-missing", self.codes(report))
+
+    def test_chart_slide_without_source_warns(self):
+        prs = Presentation()
+        slide = add_slide(
+            prs,
+            "The model finds more flaws with a database",
+            None,
+            layout=LAYOUT_TITLE_ONLY,
+        )
+        add_chart(slide)
+        rc, report, _ = self.lint(prs)
+        self.assertEqual(rc, 0)
+        self.assertIn("source-line-missing", self.codes(report, "warning"))
+
+    def test_chart_slide_with_source_is_clean(self):
+        prs = Presentation()
+        slide = add_slide(
+            prs,
+            "The model finds more flaws with a database",
+            None,
+            layout=LAYOUT_TITLE_ONLY,
+        )
+        add_chart(slide)
+        add_textbox(slide, "Source: eval run 1d418d5, scored per binary")
+        _rc, report, _ = self.lint(prs)
+        self.assertNotIn("source-line-missing", self.codes(report))
+
+    def test_slide_number_box_is_not_counted(self):
+        prs = Presentation()
+        slide = add_slide(prs, "The model reads every file in the project", ["Short."])
+        add_textbox(slide, "7")
+        _rc, report, _ = self.lint(prs)
+        self.assertEqual(report["slides"][0]["words"], 8 + 1)
+
+
+class TestTells(LintCase):
+    def test_em_dash_in_body_is_error(self):
+        prs = Presentation()
+        add_slide(
+            prs, "The model reads every file in the project", ["Fast — and wrong."]
+        )
+        rc, report, _ = self.lint(prs)
+        self.assertEqual(rc, 1)
+        self.assertIn("em-dash", self.codes(report, "error"))
+
+    def test_em_dash_in_notes_is_error(self):
+        prs = Presentation()
+        add_slide(
+            prs,
+            "The model reads every file in the project",
+            ["Fine."],
+            notes="Say this — then pause.",
+        )
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("em-dash", self.codes(report, "error"))
+
+    def test_spaced_en_dash_and_double_hyphen_are_errors(self):
+        prs = Presentation()
+        add_slide(
+            prs,
+            "The model reads every file in the project",
+            ["One – two.", "Three -- four."],
+        )
+        _rc, report, _ = self.lint(prs)
+        self.assertEqual(self.codes(report, "error").count("em-dash"), 2)
+
+    def test_numeric_en_dash_range_is_fine(self):
+        prs = Presentation()
+        add_slide(
+            prs, "The model reads every file in the project", ["Pages 3–5 cover it."]
+        )
+        _rc, report, _ = self.lint(prs)
+        self.assertNotIn("em-dash", self.codes(report))
+
+    def test_emoji_is_error(self):
+        prs = Presentation()
+        add_slide(
+            prs,
+            "The model reads every file in the project",
+            ["Great \U0001f680 result."],
+        )
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("emoji", self.codes(report, "error"))
+
+    def test_banned_ai_word_is_error_and_allowable(self):
+        def deck():
+            prs = Presentation()
+            add_slide(
+                prs,
+                "The model reads every file in the project",
+                ["We leverage a robust harness."],
+            )
+            return prs
+
+        rc, report, _ = self.lint(deck(), name="a.pptx")
+        self.assertEqual(rc, 1)
+        hits = [f for f in report["findings"] if f["code"] == "ai-banned-word"]
+        self.assertTrue(any("leverage" in f["message"] for f in hits))
+        _rc2, report2, _ = self.lint(
+            deck(),
+            "--allow-term",
+            "harness",
+            "--allow-term",
+            "robust",
+            "--allow-term",
+            "leverage",
+            name="b.pptx",
+        )
+        self.assertNotIn("ai-banned-word", self.codes(report2))
+
+    def test_banned_word_in_title_is_found(self):
+        prs = Presentation()
+        add_slide(prs, "The model delves into every file", ["Body."])
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("ai-banned-word", self.codes(report, "error"))
+
+    def test_scoring_word_single_hit_warns(self):
+        prs = Presentation()
+        add_slide(
+            prs,
+            "The model reads every file in the project",
+            ["This is crucial for reviewers."],
+        )
+        rc, report, _ = self.lint(prs)
+        self.assertEqual(rc, 0)
+        self.assertIn("ai-vocabulary", self.codes(report, "warning"))
+
+    def test_scoring_word_cluster_is_error(self):
+        prs = Presentation()
+        add_slide(
+            prs,
+            "The model reads every file in the project",
+            ["Crucial gains, enhanced coverage, showcasing vibrant results."],
+        )
+        rc, report, _ = self.lint(prs)
+        self.assertEqual(rc, 1)
+        self.assertIn("ai-vocabulary-cluster", self.codes(report, "error"))
+
+    def test_chatbot_residue_is_error(self):
+        prs = Presentation()
+        add_slide(
+            prs,
+            "The model reads every file in the project",
+            ["Certainly! Here is the result."],
+        )
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("chatbot-residue", self.codes(report, "error"))
+
+    def test_phrase_patterns_warn(self):
+        prs = Presentation()
+        add_slide(
+            prs,
+            "The model reads every file in the project",
+            [
+                "The result is not just fast, but accurate.",
+                "It serves as the baseline.",
+                "Scores rose, highlighting the gain.",
+            ],
+        )
+        _rc, report, _ = self.lint(prs)
+        warn = self.codes(report, "warning")
+        self.assertIn("negative-parallelism", warn)
+        self.assertIn("fake-copula", warn)
+        self.assertIn("trailing-ing-clause", warn)
+
+    def test_closer_slides_are_errors(self):
+        for title in ["Thank you", "Questions?", "Q&A", "Thanks!"]:
+            with self.subTest(title=title):
+                prs = clean_deck()
+                add_slide(prs, title, layout=LAYOUT_TITLE_ONLY)
+                rc, report, _ = self.lint(prs)
+                self.assertIn("closer-slide", self.codes(report, "error"))
+                self.assertEqual(rc, 1)
+
+    def test_bold_lead_in_share_warns(self):
+        prs = Presentation()
+        for t in [
+            "The model reads every file in the project",
+            "Larger programs hide flaws from it",
+        ]:
+            add_slide(
+                prs, t, ["Speed: fast.", "Cost: low.", "Risk: some."], bold_lead=True
+            )
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("bold-lead-in-share", self.codes(report, "warning"))
+
+    def test_uniform_bullets_warn(self):
+        prs = Presentation()
+        titles = [
+            "The model reads every file in the project",
+            "Larger programs hide flaws from it",
+            "Careful prompts recover some missed flaws",
+            "Cleaner labels should come first today",
+        ]
+        for t in titles:
+            add_slide(
+                prs,
+                t,
+                [
+                    "Reads whole files quickly.",
+                    "Misses long call chains.",
+                    "Needs cleaner labels first.",
+                ],
+            )
+        _rc, report, _ = self.lint(prs)
+        warn = self.codes(report, "warning")
+        self.assertIn("bullet-count-uniform", warn)
+        self.assertIn("bullet-length-uniform", warn)
+
+    def test_varied_bullets_do_not_warn(self):
+        _rc, report, _ = self.lint(clean_deck())
+        self.assertNotIn("bullet-count-uniform", self.codes(report))
+        self.assertNotIn("bullet-length-uniform", self.codes(report))
+
+
+class TestStructure(LintCase):
+    def test_main_slide_count_mismatch_is_error(self):
+        rc, report, _ = self.lint(clean_deck(), "--main-slides", "3")
+        self.assertEqual(rc, 1)
+        self.assertIn("main-count", self.codes(report, "error"))
+
+    def test_main_slide_count_match_passes(self):
+        _rc, report, _ = self.lint(clean_deck(), "--main-slides", "4")
+        self.assertNotIn("main-count", self.codes(report))
+
+    def test_no_divider_means_every_slide_is_main(self):
+        prs = Presentation()
+        for t in MAIN_TITLES:
+            add_slide(prs, t, ["Body."])
+        _rc, report, _ = self.lint(prs, "--main-slides", "3")
+        self.assertIn("main-count", self.codes(report, "error"))
+        self.assertEqual(report["main_slides"], 4)
+        self.assertEqual(report["appendix_slides"], 0)
+
+    def test_backup_divider_is_detected(self):
+        prs = Presentation()
+        for t in MAIN_TITLES[:2]:
+            add_slide(prs, t, ["Body."])
+        add_slide(prs, "Backup", layout=LAYOUT_SECTION, notes=None)
+        add_slide(prs, "Extra detail on labels", [words(150)])
+        rc, report, _ = self.lint(prs, "--format", "both", "--main-slides", "2")
+        self.assertEqual(report["main_slides"], 2)
+        self.assertEqual(report["appendix_slides"], 1)
+        self.assertEqual(rc, 0, report["findings"])
+        sections = [s["section"] for s in report["slides"]]
+        self.assertEqual(sections, ["main", "main", "divider", "appendix"])
+
+    def test_title_with_appendix_prefix_and_colon_is_not_a_divider(self):
+        prs = Presentation()
+        add_slide(prs, "Appendix: the model reads every project file", ["Body."])
+        _rc, report, _ = self.lint(prs)
+        self.assertEqual(report["appendix_slides"], 0)
+
+
+class TestJargon(LintCase):
+    def terms(self, *terms):
+        path = self.dir / "terms.txt"
+        path.write_text("# terms of art\n" + "\n".join(terms) + "\n")
+        return str(path)
+
+    def deck(self, body, title="The model finds most known flaws in small programs"):
+        prs = Presentation()
+        add_slide(prs, title, [body])
+        return prs
+
+    def test_undefined_term_on_main_slide_is_error(self):
+        rc, report, _ = self.lint(
+            self.deck("F1 reaches 49 percent."), "--jargon", self.terms("F1")
+        )
+        self.assertEqual(rc, 1)
+        self.assertIn("jargon-undefined", self.codes(report, "error"))
+
+    def test_term_defined_with_copula_passes(self):
+        body = "F1 is the share of answers that are both correct and complete."
+        _rc, report, _ = self.lint(self.deck(body), "--jargon", self.terms("F1"))
+        self.assertNotIn("jargon-undefined", self.codes(report))
+
+    def test_term_defined_by_expansion_in_parentheses_passes(self):
+        body = "Common Vulnerabilities and Exposures (CVE) are public flaw records."
+        _rc, report, _ = self.lint(self.deck(body), "--jargon", self.terms("CVE"))
+        self.assertNotIn("jargon-undefined", self.codes(report))
+
+    def test_term_defined_by_appositive_passes(self):
+        body = "Ghidra, a free tool for reading compiled programs, found 5 calls."
+        _rc, report, _ = self.lint(self.deck(body), "--jargon", self.terms("Ghidra"))
+        self.assertNotIn("jargon-undefined", self.codes(report))
+
+    def test_term_in_title_counts(self):
+        _rc, report, _ = self.lint(
+            self.deck("Short body.", title="Ghidra helps the model find flaws"),
+            "--jargon",
+            self.terms("Ghidra"),
+        )
+        self.assertIn("jargon-undefined", self.codes(report, "error"))
+
+    def test_term_matching_is_whole_word_and_case_insensitive(self):
+        _rc, report, _ = self.lint(
+            self.deck("Cutoffs matter little."), "--jargon", self.terms("cutoff")
+        )
+        self.assertNotIn("jargon-undefined", self.codes(report))
+        _rc, report, _ = self.lint(
+            self.deck("The CUTOFF date is fixed."), "--jargon", self.terms("cutoff")
+        )
+        self.assertIn("jargon-undefined", self.codes(report, "error"))
+
+    def test_appendix_is_exempt(self):
+        prs = clean_deck()
+        add_slide(prs, "F1 by model for the full run", ["F1 reaches 49 percent."])
+        _rc, report, _ = self.lint(prs, "--jargon", self.terms("F1"))
+        self.assertNotIn("jargon-undefined", self.codes(report))
+
+    def test_each_undefined_term_gets_its_own_finding(self):
+        _rc, report, _ = self.lint(
+            self.deck("RVA and SBOM matter."), "--jargon", self.terms("RVA", "SBOM")
+        )
+        self.assertEqual(self.codes(report, "error").count("jargon-undefined"), 2)
+
+
+class TestSharedWordList(unittest.TestCase):
+    """The lint ban list must cover the prose skill's banned words."""
+
+    def test_lint_covers_prose_banned_words(self):
+        text = PROSE.read_text()
+        block = text.split("**Banned words**:")[1].split("- **Throat-clearing**")[0]
+        listed = re.findall(r"[a-z][a-z-]+", re.sub(r"\([^)]*\)", "", block))
+        listed = [w for w in listed if w not in {"filler", "figurative"}]
+        self.assertGreater(len(listed), 15)
+        sys.path.insert(0, str(LINT.parent))
+        try:
+            import lint_deck  # type: ignore
+        finally:
+            sys.path.pop(0)
+        covered = {w.lower() for w in lint_deck.BANNED_WORDS}
+        covered |= {w.lower() for w in lint_deck.BANNED_WORDS_SOFT}
+        missing = [w for w in listed if w not in covered]
+        self.assertEqual(
+            missing, [], f"prose banned words absent from lint list: {missing}"
+        )
+
+
+class TestRenderScript(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self._tmp.name)
+        self.deck = self.dir / "deck.pptx"
+        clean_deck().save(self.deck)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def stub_bin(self, soffice=True, pdftoppm=True):
+        bin_dir = self.dir / "bin"
+        bin_dir.mkdir(exist_ok=True)
+        if soffice:
+            self._write_exec(
+                bin_dir / "soffice",
+                '#!/bin/bash\nout=.\nwhile [ $# -gt 0 ]; do case "$1" in --outdir) out="$2"; shift;; esac; shift; done\n'
+                'for f in "$@"; do :; done\nprintf "%%PDF-stub" > "$out/deck.pdf"\n',
+            )
+        if pdftoppm:
+            self._write_exec(
+                bin_dir / "pdftoppm",
+                '#!/bin/bash\nprefix="${@: -1}"\nfor i in 01 02 03; do printf "png" > "${prefix}-$i.png"; done\n',
+            )
+        return bin_dir
+
+    @staticmethod
+    def _write_exec(path, text):
+        path.write_text(text)
+        path.chmod(path.stat().st_mode | stat.S_IEXEC)
+
+    def run_render(self, bin_dir, *args, no_soffice=False):
+        env = {"PATH": f"{bin_dir}:/usr/bin:/bin", "HOME": str(self.dir)}
+        if no_soffice:
+            # An empty SOFFICE also disables the macOS app-bundle fallback.
+            env["SOFFICE"] = ""
+        return subprocess.run(
+            ["bash", str(RENDER), str(self.deck), *args],
+            check=False,
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=self.dir,
+        )
+
+    def test_missing_soffice_names_tool_and_install_command(self):
+        proc = self.run_render(self.stub_bin(soffice=False), no_soffice=True)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("soffice", proc.stderr)
+        self.assertIn("brew install --cask libreoffice", proc.stderr)
+
+    def test_missing_pdftoppm_names_tool_and_install_command(self):
+        proc = self.run_render(self.stub_bin(pdftoppm=False))
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("pdftoppm", proc.stderr)
+        self.assertIn("brew install poppler", proc.stderr)
+
+    def test_missing_deck_is_a_clear_error(self):
+        env = {"PATH": f"{self.stub_bin()}:/usr/bin:/bin", "HOME": str(self.dir)}
+        proc = subprocess.run(
+            ["bash", str(RENDER), str(self.dir / "nope.pptx")],
+            check=False,
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=self.dir,
+        )
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("nope.pptx", proc.stderr)
+
+    def test_renders_one_png_per_slide_into_output_folder(self):
+        out = self.dir / "out"
+        proc = self.run_render(self.stub_bin(), str(out))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        pngs = sorted(p.name for p in out.glob("*.png"))
+        self.assertEqual(pngs, ["slide-01.png", "slide-02.png", "slide-03.png"])
+        self.assertIn("slide-01.png", proc.stdout)
+
+    @unittest.skipUnless(
+        any(
+            os.access(os.path.join(d, "soffice"), os.X_OK)
+            for d in os.environ.get("PATH", "").split(":")
+        )
+        and any(
+            os.access(os.path.join(d, "pdftoppm"), os.X_OK)
+            for d in os.environ.get("PATH", "").split(":")
+        ),
+        "soffice and pdftoppm not installed",
+    )
+    def test_real_render_smoke(self):
+        out = self.dir / "real"
+        proc = subprocess.run(
+            ["bash", str(RENDER), str(self.deck), str(out)],
+            check=False,
+            capture_output=True,
+            text=True,
+            cwd=self.dir,
+            timeout=240,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(len(list(out.glob("slide-*.png"))), 6)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)
