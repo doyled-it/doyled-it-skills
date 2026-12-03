@@ -99,6 +99,34 @@ test('development loop routes model-using features', () => {
   assert.match(read('AGENTS.md'), /`llm-feature-loop`/u);
 });
 
+test('development loop owns stress-test routing before approval and repeat fixes', () => {
+  const text = read(skillPaths[1]);
+  assert.match(text, /invoke `superpowers:brainstorming`[^\n]*\n[\s\S]{0,400}immediately before sending\s+brainstorming's design approval request[\s\S]{0,250}same response/iu);
+  const designFallback = text.split('If `stress-test` is unavailable')[1]?.split('## 3.')[0] ?? '';
+  for (const requirement of [/failure modes and assumptions/iu, /evidence and the opposing case/iu,
+    /strongest.form/iu, /3 to 5 concrete challenges/iu, /concessions/iu,
+    /revised recommendation/iu, /Review: Fresh agent/iu, /Review: Self-review by the proposer/iu,
+    /review from that\s+same agent/iu, /launch fails[^.]*returns no review/iu,
+    /self-review[^.]{0,150}reason/iu]) {
+    assert.match(designFallback, requirement);
+  }
+  assert.match(text, /same kind of (?:fix|change)[\s\S]{0,80}second/iu);
+  assert.match(block, /`stress-test`/u);
+  const llm = read('plugins/llm-feature-loop/skills/llm-feature-loop/SKILL.md');
+  const stepFive = llm.split(/^5\. /mu)[1]?.split(/^6\. /mu)[0] ?? '';
+  assert.match(stepFive, /`development-loop`[^.]{0,80}trigger[^.]{0,100}`stress-test`/u);
+  assert.match(stepFive, /once per decision/iu);
+  assert.match(read('README.md'), /^### stress-test$/mu);
+  assert.match(read('AGENTS.md'), /`stress-test`/u);
+  const evals = read('plugins/development-loop/skills/development-loop/references/evals.md');
+  assert.match(evals, /^## Scenario[^\n]*stress-test/mu);
+  const repeatFallback = evals.split('## Scenario 15:')[1] ?? '';
+  for (const requirement of [/repeat.fix/iu, /only `development-loop`/iu,
+    /launch fails/iu, /empty result/iu, /self-review[^.]*reason/iu]) {
+    assert.match(repeatFallback, requirement);
+  }
+});
+
 test('development loop fits ceremony to risk, routes programs to levels and sandboxes real tools', () => {
   for (const [file, text] of [['SKILL.md', read(skillPaths[1])], ['managed block', block],
     ['README.md', read('README.md').split('### development-loop')[1].split('\n### ')[0]]]) {
@@ -126,7 +154,7 @@ test('development loop fits ceremony to risk, routes programs to levels and sand
 
 test('changed plugins invalidate known installed caches', () => {
   for (const [name, version] of [
-    ['codegraph', '1.2.2'], ['development-loop', '1.5.0'], ['cross-repo-completeness', '1.1.2'],
+    ['codegraph', '1.2.2'], ['development-loop', '1.6.0'], ['cross-repo-completeness', '1.1.2'],
     ['roadmap', '1.2.0'],
   ]) assert.equal(JSON.parse(read(`plugins/${name}/.claude-plugin/plugin.json`)).version, version);
 });
@@ -149,12 +177,14 @@ function walkFiles(dir) {
 }
 
 const llmPluginDir = 'plugins/llm-feature-loop';
+const stressPluginDir = 'plugins/stress-test';
+const stressSkillDir = `${stressPluginDir}/skills/stress-test`;
 
 test('llm-feature-loop plugin is registered', () => {
   const plugin = JSON.parse(read(`${llmPluginDir}/.claude-plugin/plugin.json`));
   const entry = marketplace().plugins.find(({ name }) => name === 'llm-feature-loop');
   assert.equal(plugin.name, 'llm-feature-loop');
-  assert.equal(plugin.version, '1.0.0');
+  assert.equal(plugin.version, '1.1.0');
   assert.equal(plugin.license, 'AGPL-3.0-only');
   assert.ok(entry, 'llm-feature-loop missing from marketplace.json');
   assert.equal(entry.source, `./${llmPluginDir}`);
@@ -179,13 +209,71 @@ test('llm-feature-loop skill teaches the loop', () => {
   assert.ok(body.trim().split('\n').length < 160, 'skill body should stay under 160 lines');
 });
 
-test('llm-feature-loop public files carry no internal names or em dashes', () => {
+function assertPublicPluginFiles(pluginDir) {
   const internalNames = /\b(?:\u0049RS|\u004dITRE|\u0065p2p|\u0069rmbpmn|\u0069rmui|\u0067emma|\u0071meta|\u0063ertera|sponsor|gitlab)\b/iu;
-  for (const file of walkFiles(llmPluginDir)) {
+  for (const file of walkFiles(pluginDir)) {
     const content = read(file);
     assert.doesNotMatch(content, internalNames, file);
     assert.doesNotMatch(content, /\b(?:14|45|49|96|100)\s*%|\u2014|\p{Extended_Pictographic}/u, file);
   }
+}
+
+test('llm-feature-loop public files carry no internal names or em dashes', () => {
+  assertPublicPluginFiles(llmPluginDir);
+});
+
+test('stress-test plugin is registered', () => {
+  const plugin = JSON.parse(read(`${stressPluginDir}/.claude-plugin/plugin.json`));
+  const entry = marketplace().plugins.find(({ name }) => name === 'stress-test');
+  assert.equal(plugin.name, 'stress-test');
+  assert.equal(plugin.version, '1.0.0');
+  assert.equal(plugin.license, 'AGPL-3.0-only');
+  assert.ok(entry, 'stress-test missing from marketplace.json');
+  assert.equal(entry.source, `./${stressPluginDir}`);
+  assert.equal(entry.description, plugin.description);
+  assert.equal(entry.category, 'development');
+});
+
+test('stress-test skill covers its contract', () => {
+  const skill = read(`${stressSkillDir}/SKILL.md`);
+  const [, frontmatter = '', body = ''] = skill.split(/^---\r?$/mu, 3);
+  assert.match(frontmatter, /^name: stress-test$/mu);
+  assert.match(frontmatter, /^description: Use when.*(?:challenge|stress-test|poke holes)/miu);
+  assert.match(body, /before (?:asking for |recommending )?(?:a )?design/iu);
+  assert.match(body, /same kind of (?:fix|change)/iu);
+  assert.match(body, /pre-mortem|failure modes/iu);
+  for (const phrase of ['fresh agent', 'strongest form', 'assumptions', 'evidence',
+    'argue the other side', 'attack', 'revised recommendation', 'question dialog', 'trivial']) {
+    assert.ok(body.toLowerCase().includes(phrase), `missing ${phrase}`);
+  }
+  assert.match(body, /only the proposal\s+and the evidence/iu);
+  assert.match(body, /authorized[\s\S]{0,130}without inheriting/iu);
+  assert.match(body, /agent identifier[^.]*completed review from that\s+same agent/iu);
+  assert.match(body, /empty wait[\s\S]{0,200}self-review/iu);
+  assert.ok(skill.trimEnd().split('\n').length < 140, 'skill should stay under 140 lines');
+  const preview = read(`${stressSkillDir}/references/preview-template.md`);
+  assert.match(preview, /required[^\n]*review|review[^\n]*required/iu);
+  assert.match(preview, /Review: Fresh agent/u);
+  assert.match(preview, /Review: Self-review by the proposer[^\n]*reason/iu);
+  assert.match(preview.trim().split('\n').at(-1), /revised recommendation.*keep.*reason/iu);
+});
+
+test('stress-test evals score completed review and fallback for both automatic triggers', () => {
+  const evals = read(`${stressSkillDir}/references/evals.md`);
+  for (const match of [/for both automatic triggers/iu, /empty wait[^.]*incomplete/iu,
+    /completed independent review/iu, /disclosed\s+self-review/iu, /presentation/iu,
+    /repeat prompt change[^\n]*\n[\s\S]{0,1300}fallback/iu]) assert.match(evals, match);
+});
+
+test('stress-test credits its source', () => {
+  assert.match(read(`${stressSkillDir}/SKILL.md`), /adapt.*the-fool/iu);
+  const notice = read(`${stressSkillDir}/references/NOTICE.md`);
+  assert.match(notice, /MIT License/u);
+  assert.match(notice, /the-fool/u);
+});
+
+test('stress-test public files carry no internal names or em dashes', () => {
+  assertPublicPluginFiles(stressPluginDir);
 });
 
 test('printable-parts: marketplace entry and plugin metadata are consistent', () => {

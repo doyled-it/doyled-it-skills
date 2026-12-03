@@ -61,6 +61,8 @@ understanding to **using-codegraph**, multi-repo design and finish to
 It includes inline execution when delegation is unavailable or prohibited.
 When a model does part of the feature's work, it uses **llm-feature-loop**
 at design and evaluation.
+It calls **stress-test** before design approval and before proposing the
+same kind of fix a second time after a failed gate, review, or spike.
 Its effort rule is to fit ceremony to risk: security, credentials, data migrations, user-facing UI
 and cross-repo or cross-epic interfaces keep fresh workers and the most capable
 reviewer, small or mechanical tasks are done by the lead or batched with targeted
@@ -93,6 +95,15 @@ baseline, and assign steps to code, a model, or a person. Score the saved
 outputs to find the first point of loss, then change the weakest step.
 Keep step contracts, round scores, and a tried-it log together in the
 project's working notes.
+
+### stress-test
+
+Give a fresh agent the proposal and its evidence before a design goes for
+approval or a failed attempt leads to the same kind of fix again. The
+challenger returns the strongest concrete challenges and a recommendation
+for the approval dialog or report. Use it on request for other proposals.
+The preview names the reviewer and gives the reason when the proposer self-reviews.
+The automatic triggers follow the development loop's trivial-change rule.
 
 ### cross-repo-completeness
 
@@ -252,6 +263,7 @@ For manual Claude Code installation, add both marketplaces and install the plugi
 /plugin marketplace add doyled-it/claude-skills
 /plugin install development-loop@doyled-it-skills
 /plugin install llm-feature-loop@doyled-it-skills
+/plugin install stress-test@doyled-it-skills
 /plugin install codegraph@doyled-it-skills
 /plugin install cross-repo-completeness@doyled-it-skills
 /plugin install roadmap@doyled-it-skills
@@ -266,7 +278,7 @@ Installing plugins exposes skills. Explicitly load the matching skill; mentionin
 name in a plan is not an invocation. Native names are
 `development-loop:development-loop`, `codegraph:using-codegraph`,
 `cross-repo-completeness:cross-repo-completeness`, `llm-feature-loop:llm-feature-loop`,
-and `roadmap:roadmap`. Shared fallback installs expose
+`stress-test:stress-test`, and `roadmap:roadmap`. Shared fallback installs expose
 the bare skill names. Use the runtime's skill loader, or read the SKILL.md when no
 loader exists. Report unavailable skills and carry out the phase directly.
 

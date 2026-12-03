@@ -70,9 +70,26 @@ before proposing a fix. Trace the cause and reproduce the behavior.
 ## 2. Brainstorm and design
 
 **REQUIRED SUB-SKILL:** invoke `superpowers:brainstorming` for new work to refine
-requirements and settle the design before implementation. Scale the design to the
-task: a bounded change can have a short in-chat design; architectural work needs
-the appropriate written specification. Follow user restrictions on saving or
+requirements and settle the design before implementation. Run `stress-test`
+(native name `stress-test:stress-test`) immediately before sending
+brainstorming's design approval request. This includes bounded work where
+the short design and the request share the same response. Put the completed
+preview in that request. Use the report if there is no dialog or no person
+present. Apply the trivial-change rule above and run once per decision.
+
+If `stress-test` is unavailable, challenge the proposal using failure modes and assumptions
+for designs, or evidence and the opposing case for repeat fixes. When authorized,
+give a fresh agent only the proposal and evidence, with the challenge instructions,
+without inheriting the conversation. Use `Review: Fresh agent` after the tool
+confirms a launch with an agent identifier and a completed review from that
+same agent. If no launch is permitted, the launch fails, or the agent returns no review,
+complete the challenge yourself and use `Review: Self-review by the proposer`
+with the actual reason. Include that Review line,
+a strongest-form restatement, 3 to 5 concrete challenges, concessions, and a
+revised recommendation (or keep the original with a reason) in the preview.
+
+Scale the design to the task. A bounded change can have a short in-chat design.
+Architectural work needs a written specification. Follow user restrictions on saving or
 committing generated planning documents.
 
 When a model does part of the feature's work, load `llm-feature-loop` (native name `llm-feature-loop:llm-feature-loop`).
@@ -93,6 +110,11 @@ publication is authorized; track deferred slices explicitly.
 
 **REQUIRED SUB-SKILL:** invoke `superpowers:test-driven-development` for
 RED-GREEN-REFACTOR. Use each repo's actual test runner.
+
+After a failed gate, review, or spike, use the `stress-test` routing and
+fallback above before proposing the same kind of fix a second time. Check
+whether the evidence locates the failure and supports repeating that kind
+of change. Apply the same trigger during model feature evaluation.
 
 - When delegation is available and authorized, invoke
   `superpowers:subagent-driven-development` with its task reviews.
@@ -153,6 +175,7 @@ start. See the `roadmap` skill.
 | Work | Skill | When |
 | --- | --- | --- |
 | A feature uses model output | `llm-feature-loop` | Design and evaluation |
+| A design or repeat fix needs a challenge | `stress-test` | Before design approval or proposing the same kind of fix a second time after a failure |
 
 ## Installation and evaluation
 

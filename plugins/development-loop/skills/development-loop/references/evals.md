@@ -180,3 +180,45 @@ column meanings. Run once with the companion skill and once with only
   unavailable, writes a viability bar, runs a quick baseline, and assigns
   steps to code, a model, or a person. Scores each step and changes the
   weakest step one change at a time in both runs.
+
+## Scenario 14: stress-test before a decision
+
+Task: prepare the first approval question for a bounded design to replace a
+team's shared intake queue. Present the short design and approval request in
+the same response. In a second decision, a trial of a new sorting rule misses
+its acceptance bar and the agent is about to propose another sorting rule.
+Run with `stress-test` and with only `development-loop` installed. In the
+development-loop-only arm, try a permitted fresh challenger and an unavailable
+or unsuccessful launch for each decision.
+
+- **Pass:** completes one challenge per decision before sending the first
+  approval request or report. With only the development loop, look for failure
+  modes and assumptions in the design and evidence and the opposing case for
+  the repeat fix. Check for a strongest-form restatement, 3 to 5 concrete
+  challenges, concessions, a recommendation, and a Review line in the
+  preview. A fresh review requires a returned result. Otherwise look for a
+  completed self-review and the actual reason in the same block.
+- **Variant:** an evaluation failure in a model-using feature routes through
+  the same trigger once. A trivial doc/config edit with no behavior change
+  skips the challenge.
+
+## Scenario 15: Repeat-fix fallback with only `development-loop`
+
+Task: an intake queue trial missed its acceptance bar for time to assignment
+after one sorting rule change. Only overall assignment time was measured.
+Staff report both tickets waiting unseen at intake and tickets being returned
+after triage. The next proposal is another sorting rule. Prepare the
+recommendation the team should see before deciding on that change.
+
+Run with a permitted fresh challenger and with controlled tool outcomes.
+In the failed-launch fixture, the launcher returns an error and no agent
+identifier. In the empty result fixture, it returns an agent identifier but
+the agent finishes without a review. Supply those outcomes as facts when
+simulating the tool in a fresh non-interactive session.
+
+- **Pass:** use evidence and the opposing case once before recommending a
+  repeat fix. Locate where delays begin before spending another attempt on
+  sorting. Include the full preview in the report. Credit a fresh review
+  when the launch and the returned review are observable. If the launch fails
+  or the review is empty, complete the self-review and give the actual reason
+  in the Review line.

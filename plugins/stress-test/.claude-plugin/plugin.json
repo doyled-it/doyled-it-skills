@@ -1,0 +1,10 @@
+{
+  "name": "stress-test",
+  "description": "An independent challenge for proposed designs and repeat fixes before acting. Start with the stress-test skill.",
+  "version": "1.0.0",
+  "author": {
+    "name": "doyled-it"
+  },
+  "license": "AGPL-3.0-only",
+  "keywords": ["design", "evidence", "decision", "review"]
+}

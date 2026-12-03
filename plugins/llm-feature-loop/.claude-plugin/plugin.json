@@ -1,7 +1,7 @@
 {
   "name": "llm-feature-loop",
   "description": "A workflow for building or improving features that use a language model. Measure a quick baseline, split the work into steps owned by code, a model, or a person, and improve the step that loses the most. Start with the llm-feature-loop skill.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": {
     "name": "doyled-it"
   },
