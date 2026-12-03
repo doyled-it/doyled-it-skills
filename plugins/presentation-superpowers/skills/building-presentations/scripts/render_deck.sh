@@ -67,6 +67,25 @@ fi
 name=$(basename "$deck")
 name=${name%.*}
 out=${2:-./${name}-render}
+# Lexically strip trailing slash and dot components ("dest/", "dest/.", "dest//")
+# before any check, and use this one spelling for the symlink check, the staging
+# folder and the final rename. A trailing separator would otherwise make the
+# symlink test and the rename follow a symbolic link to its target. Root and the
+# current-directory spellings ("/", ".", "./") are kept so they are still caught.
+while :; do
+  case "$out" in
+    /) break ;;
+    */)
+      out=${out%/}
+      [ -n "$out" ] || out=/
+      ;;
+    */.)
+      out=${out%/.}
+      [ -n "$out" ] || out=/
+      ;;
+    *) break ;;
+  esac
+done
 if [ -L "$out" ]; then
   echo "render_deck: output folder $out is a symbolic link." >&2
   echo "  Choose a dedicated, normal directory." >&2

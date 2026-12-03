@@ -1169,6 +1169,42 @@ class TestRenderScript(unittest.TestCase):
                 self.assertIn("dedicated", proc.stderr)
                 self.assertEqual(list(empty.iterdir()), [])
 
+    def test_symlink_destination_spellings_are_rejected_without_converting(self):
+        bin_dir = self.stub_bin()
+        called = self.dir / "converter.called"
+        self._write_exec(
+            bin_dir / "soffice",
+            f'#!/bin/bash\ntouch "{called}"\nexit 1\n',
+        )
+        target = self.dir / "spelling-target"
+        target.mkdir()
+        (target / "keep.txt").write_text("mine")
+        link = self.dir / "spelling-link"
+        link.symlink_to(target)
+        before = (target.stat().st_ino, target.stat().st_mode, os.listdir(target))
+        for suffix in ["", "/", "/.", "//", "/./", "/././"]:
+            with self.subTest(suffix=suffix):
+                proc = self.run_render(bin_dir, str(link) + suffix)
+                self.assertEqual(proc.returncode, 2, proc.stderr)
+                self.assertIn("symbolic link", proc.stderr)
+                self.assertFalse(called.exists(), "converter was invoked")
+                after = (
+                    target.stat().st_ino,
+                    target.stat().st_mode,
+                    os.listdir(target),
+                )
+                self.assertEqual(after, before)
+                self.assertEqual((target / "keep.txt").read_text(), "mine")
+                self.assertTrue(link.is_symlink())
+
+    def test_normal_directory_with_trailing_slash_still_publishes(self):
+        for suffix in ["/", "/."]:
+            with self.subTest(suffix=suffix):
+                out = self.dir / ("slash" + str(len(suffix)))
+                proc = self.run_render(self.stub_bin(), str(out) + suffix)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                self.assertEqual(len(list(out.glob("slide-*.png"))), 3)
+
     def test_symlink_destination_is_rejected(self):
         target = self.dir / "real-empty"
         target.mkdir()
