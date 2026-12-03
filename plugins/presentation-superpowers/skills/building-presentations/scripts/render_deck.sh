@@ -6,13 +6,17 @@
 # Needs LibreOffice (soffice) and poppler (pdftoppm). The output folder
 # defaults to ./<deck name>-render and must be new or empty: the script refuses
 # a folder that already holds files and never deletes anything. Images are
-# rendered in a private staging folder and moved into place only when the whole
-# set exists, so a failed run leaves the output folder untouched. PNG names
+# rendered into a staging folder created beside the output folder (same
+# filesystem) and published with one directory rename, so the output folder
+# appears complete or not at all, and a folder that became non-empty while
+# rendering is never overwritten: the rename fails and nothing is touched. PNG
+# names
 # follow poppler's page numbering with zero padding for the page count (for
 # example slide-1.png for a 9-slide deck, slide-01.png for 10 to 99 slides).
 # Hidden slides are exported, so the image count equals the PowerPoint slide
-# count and the page number equals the PowerPoint slide number. Set SOFFICE to the soffice binary when it is not on PATH (set it
-# to an empty string to skip the PATH and app-bundle search).
+# count and the page number equals the PowerPoint slide number. Set SOFFICE to
+# the soffice binary when it is not on PATH (set it to an empty string to skip
+# the PATH and app-bundle search). Publishing needs perl or python3.
 #
 # LibreOffice substitutes fonts it does not have, so text fit is only
 # trustworthy for Arial, Calibri, Cambria, Times New Roman and Courier New.
@@ -67,8 +71,18 @@ if [ -e "$out" ] && { [ ! -d "$out" ] || [ -n "$(ls -A "$out")" ]; }; then
   exit 2
 fi
 
+if command -v perl >/dev/null 2>&1; then
+  publish() { perl -e 'rename($ARGV[0], $ARGV[1]) or do { print STDERR "$!\n"; exit 1 }' "$1" "$2"; }
+elif command -v python3 >/dev/null 2>&1; then
+  publish() { python3 -c 'import os, sys; os.rename(sys.argv[1], sys.argv[2])' "$1" "$2" 2>&1; }
+else
+  echo "render_deck: perl or python3 is needed to publish the images." >&2
+  exit 3
+fi
+
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+stage=""
+trap 'rm -rf "$work" ${stage:+"$stage"}' EXIT
 
 # A private profile keeps a running LibreOffice from blocking the conversion.
 # ExportHiddenSlides keeps hidden slides in the PDF; the default export drops
@@ -85,8 +99,11 @@ pdf=$(find "$work" -maxdepth 1 -name '*.pdf' | head -n 1)
   exit 4
 }
 
-stage="$work/images"
-mkdir "$stage"
+# The staging folder sits beside the output folder so one rename publishes it.
+parent=$(dirname "$out")
+mkdir -p "$parent"
+stage=$(mktemp -d "$parent/.render-stage.XXXXXX")
+chmod "$(printf '%03o' $((0777 & ~0$(umask))))" "$stage"
 pdftoppm -r 110 -png "$pdf" "$stage/slide" || {
   echo "render_deck: pdftoppm failed on $pdf" >&2
   exit 4
@@ -109,10 +126,13 @@ if command -v pdfinfo >/dev/null 2>&1; then
   fi
 fi
 
-mkdir -p "$out"
-for f in "$stage"/slide-*.png; do
-  mv "$f" "$out/"
-done
+# One rename: it succeeds for a missing or empty output folder and fails, without
+# touching anything, if the folder became non-empty after the early check.
+if ! publish "$stage" "$out" >/dev/null 2>&1; then
+  echo "render_deck: could not publish images to $out (it may have been created" >&2
+  echo "  or filled while rendering). Nothing was overwritten; use a fresh path." >&2
+  exit 4
+fi
 for f in "$out"/slide-*.png; do
   echo "$f"
 done

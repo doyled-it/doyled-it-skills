@@ -93,6 +93,19 @@ def add_slide(
     return slide
 
 
+def add_page_number_box(slide, text, left=0.915, top=0.933, width=0.037, height=0.024):
+    """A static page-number box with the geometry measured on the v11 deck."""
+    prs_w, prs_h = (
+        slide.part.package.presentation_part.presentation.slide_width,
+        (slide.part.package.presentation_part.presentation.slide_height),
+    )
+    box = slide.shapes.add_textbox(
+        int(prs_w * left), int(prs_h * top), int(prs_w * width), int(prs_h * height)
+    )
+    box.text_frame.text = text
+    return box
+
+
 def add_chart(slide):
     data = CategoryChartData()
     data.categories = ["a", "b"]
@@ -405,7 +418,7 @@ class TestDensity(LintCase):
     def test_slide_number_box_is_not_counted(self):
         prs = Presentation()
         slide = add_slide(prs, "The model reads every file in the project", ["Short."])
-        add_textbox(slide, "1", top_in=6.9)
+        add_page_number_box(slide, "1")
         _rc, report, _ = self.lint(prs)
         self.assertEqual(report["slides"][0]["words"], 8 + 1)
 
@@ -858,6 +871,110 @@ class TestReviewRoundOne(LintCase):
             self.assertTrue(report["config"][key]["source"].startswith("proposed"), key)
 
 
+class TestReviewRoundTwo(LintCase):
+    """Regressions from the second independent review."""
+
+    def test_bare_source_label_does_not_borrow_the_next_box(self):
+        prs = Presentation()
+        slide = add_slide(
+            prs,
+            "The model reads every file in the project",
+            ["It reached 62% accuracy."],
+        )
+        add_textbox(slide, "Source:", top_in=5.0)
+        add_textbox(slide, "Scope: pilot only", top_in=5.6)
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("source-line-missing", self.codes(report, "warning"))
+
+    def test_source_with_text_on_the_same_line_still_passes(self):
+        prs = Presentation()
+        slide = add_slide(
+            prs,
+            "The model reads every file in the project",
+            ["It reached 62% accuracy."],
+        )
+        add_textbox(slide, "Source: benchmark run 14", top_in=5.0)
+        add_textbox(slide, "Scope: pilot only", top_in=5.6)
+        _rc, report, _ = self.lint(prs)
+        self.assertNotIn("source-line-missing", self.codes(report))
+
+    def test_page_number_box_in_footer_geometry_is_chrome(self):
+        prs = Presentation()
+        slide = add_slide(prs, "The model reads every file in the project", ["Short."])
+        add_page_number_box(slide, "1")
+        _rc, report, _ = self.lint(prs)
+        self.assertEqual(report["slides"][0]["words"], 8 + 1)
+        self.assertNotIn("source-line-missing", self.codes(report))
+
+    def test_bottom_data_box_equal_to_slide_number_is_content(self):
+        prs = Presentation()
+        slide = add_slide(prs, "The model reads every file in the project", ["Short."])
+        add_textbox(
+            slide, "1", top_in=6.9
+        )  # wide box near the bottom, not the footer box
+        _rc, report, _ = self.lint(prs)
+        self.assertEqual(report["slides"][0]["words"], 8 + 1 + 1)
+        self.assertIn("source-line-missing", self.codes(report, "warning"))
+
+    def test_footer_sized_box_outside_the_footer_zone_is_content(self):
+        prs = Presentation()
+        slide = add_slide(prs, "The model reads every file in the project", ["Short."])
+        add_page_number_box(slide, "1", left=0.3, top=0.5)
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("source-line-missing", self.codes(report, "warning"))
+
+    def test_footer_box_with_the_wrong_number_is_content(self):
+        prs = Presentation()
+        slide = add_slide(prs, "The model reads every file in the project", ["Short."])
+        add_page_number_box(slide, "7")
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("source-line-missing", self.codes(report, "warning"))
+
+    def test_unlabeled_ratio_is_data(self):
+        prs = Presentation()
+        slide = add_slide(prs, "The model reads every file in the project", ["Short."])
+        add_textbox(slide, "8/10", top_in=3)
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("source-line-missing", self.codes(report, "warning"))
+
+    def test_prefixed_page_label_is_not_a_claim(self):
+        prs = Presentation()
+        slide = add_slide(prs, "The model reads every file in the project", ["Short."])
+        add_textbox(slide, "Slide 8 of 10", top_in=3)
+        _rc, report, _ = self.lint(prs)
+        self.assertNotIn("source-line-missing", self.codes(report))
+
+    def test_mixed_box_keeps_its_text_when_it_holds_a_slide_number_field(self):
+        from lxml import etree
+        from pptx.oxml.ns import qn
+
+        prs = Presentation()
+        slide = add_slide(prs, "The model reads every file in the project", ["Short."])
+        box = add_textbox(slide, "It reached 62% " + EM_DASH + " fast. ", top_in=3)
+        para = box.text_frame.paragraphs[0]._p
+        fld = etree.SubElement(para, qn("a:fld"))
+        fld.set("id", "{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}")
+        fld.set("type", "slidenum")
+        etree.SubElement(fld, qn("a:rPr")).set("lang", "en-US")
+        etree.SubElement(fld, qn("a:t")).text = "1"
+        rc, report, _ = self.lint(prs)
+        self.assertEqual(rc, 1)
+        self.assertIn("em-dash", self.codes(report, "error"))
+        self.assertIn("source-line-missing", self.codes(report, "warning"))
+
+    def test_title_colon_prefix_bounds_are_config(self):
+        _rc, report, _ = self.lint(clean_deck())
+        for key in ("title_colon_prefix_min", "title_colon_prefix_max"):
+            self.assertIn(key, report["config"], key)
+            self.assertTrue(report["config"][key]["source"].startswith("proposed"), key)
+
+    def test_cluster_threshold_is_not_attributed_to_the_cited_work(self):
+        _rc, report, _ = self.lint(clean_deck())
+        source = report["config"]["ai_cluster_hits"]["source"]
+        self.assertTrue(source.startswith("proposed editing heuristic"), source)
+        self.assertNotIn("clusters of hits matter more", source)
+
+
 class TestSharedWordList(unittest.TestCase):
     """The lint ban list must cover the prose skill's banned words."""
 
@@ -988,6 +1105,32 @@ class TestRenderScript(unittest.TestCase):
         proc = self.run_render(self.stub_bin(), str(out))
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(len(list(out.glob("slide-*.png"))), 3)
+
+    def test_image_that_appears_during_rendering_is_never_overwritten(self):
+        bin_dir = self.stub_bin()
+        out = self.dir / "race"
+        self._write_exec(
+            bin_dir / "pdftoppm",
+            '#!/bin/bash\nprefix="${@: -1}"\nfor i in 01 02 03; do printf "png" > "${prefix}-$i.png"; done\n'
+            f'mkdir -p "{out}"\nprintf "late" > "{out}/slide-01.png"\n',
+        )
+        proc = self.run_render(bin_dir, str(out))
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual((out / "slide-01.png").read_text(), "late")
+        self.assertEqual(sorted(p.name for p in out.iterdir()), ["slide-01.png"])
+        leftovers = [p.name for p in self.dir.iterdir() if p.name.startswith(".")]
+        self.assertEqual(leftovers, [])
+
+    def test_successful_render_leaves_no_staging_folder_beside_the_output(self):
+        out = self.dir / "clean-out"
+        proc = self.run_render(self.stub_bin(), str(out))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(
+            [p.name for p in self.dir.iterdir() if p.name.startswith(".")], []
+        )
+        umask = os.umask(0)
+        os.umask(umask)
+        self.assertEqual(oct(out.stat().st_mode & 0o777), oct(0o777 & ~umask))
 
     def test_failed_rasterize_leaves_no_partial_output(self):
         bin_dir = self.stub_bin()

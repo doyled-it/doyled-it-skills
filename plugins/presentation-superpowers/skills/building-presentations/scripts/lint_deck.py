@@ -102,7 +102,7 @@ CONFIG = {
     },
     "ai_cluster_hits": {
         "value": 3,
-        "source": "proposed: Wikipedia and Russell et al. 2025 say clusters of hits matter more than single hits but give no number",
+        "source": "proposed editing heuristic. Russell et al. report vocabulary cues in prose. The deck threshold is a local convention.",
     },
     "number_slide_min_numbers": {
         "value": 1,
@@ -119,12 +119,41 @@ CONFIG = {
         "value": 2,
         "source": "proposed: words allowed after 'Appendix' or 'Backup' in a divider title",
     },
-    "slide_number_bottom_fraction": {
+    "page_number_min_left_fraction": {
         "value": 0.85,
         "source": (
-            "proposed: a static digits-only box equal to its slide number and "
-            "this far down the slide is a page number, not data"
+            "proposed: a static page-number box starts at least this far right "
+            "(measured on one real deck: 91.5 percent)"
         ),
+    },
+    "page_number_min_top_fraction": {
+        "value": 0.90,
+        "source": (
+            "proposed: a static page-number box starts at least this far down "
+            "(measured on one real deck: 93.3 percent)"
+        ),
+    },
+    "page_number_max_width_fraction": {
+        "value": 0.08,
+        "source": (
+            "proposed: a static page-number box is at most this wide "
+            "(measured on one real deck: 3.7 percent)"
+        ),
+    },
+    "page_number_max_height_fraction": {
+        "value": 0.06,
+        "source": (
+            "proposed: a static page-number box is at most this tall "
+            "(measured on one real deck: 2.7 percent at most)"
+        ),
+    },
+    "title_colon_prefix_min": {
+        "value": 3,
+        "source": "proposed: shortest text before the colon in a 'Title: Subtitle' title",
+    },
+    "title_colon_prefix_max": {
+        "value": 40,
+        "source": "proposed: longest text before the colon in a 'Title: Subtitle' title",
     },
     "title_case_min_words": {
         "value": 4,
@@ -256,14 +285,17 @@ EMOJI = re.compile(
     "|[\u2705\u274c\u274e\u2728\u2b50\u2b55\u26a1\u2757\u2753]"
 )
 # A source line starts a line, says "Source:" and names something after it.
-SOURCE_LINE = re.compile(r"^\s*sources?\s*:\s*\S", re.IGNORECASE | re.MULTILINE)
+# Horizontal whitespace only after the colon, so a bare label cannot borrow the
+# next line or box as its source text.
+SOURCE_LINE = re.compile(
+    r"^[ \t]*sources?[ \t]*:[ \t]*\S", re.IGNORECASE | re.MULTILINE
+)
 NUMBER_TOKEN = re.compile(
     r"^\W*\$?\d[\d,.]*(?:/\d[\d,.]*)?(?:%|x|k|m)?\W*$", re.IGNORECASE
 )
 NOT_A_CLAIM_LINE = re.compile(
     r"^\s*(?:sources?\s*:.*"
     r"|(?:slide|page)\s*\d+(?:\s*(?:of|/)\s*\d+)?"
-    r"|\d+\s*(?:of|/)\s*\d+"
     r"|\d{4}-\d{2}-\d{2})\s*$",
     re.IGNORECASE,
 )
@@ -314,12 +346,15 @@ def iter_shapes(shapes):
             yield shape
 
 
-def is_chrome(shape, number: int, slide_height) -> bool:
+def is_chrome(shape, number: int, slide_width, slide_height) -> bool:
     """Slide number, footer and date boxes are not content.
 
-    Placeholders of those types and boxes holding a slide-number field are
-    chrome. A static digits-only box is chrome only when it equals its own slide
-    number and sits near the bottom; any other standalone value is data.
+    Placeholders of those types are chrome. A static digits-only box is chrome
+    only when it equals its own slide number and is a small box in the lower-right
+    footer zone (the geometry is in CONFIG). Anything else is data, including a
+    wide box near the bottom that happens to read like the slide number. A
+    slide-number field inside an ordinary shape is dropped by `paragraph_text`,
+    not by discarding the shape.
     """
     if shape.is_placeholder:
         kind = shape.placeholder_format.type
@@ -329,14 +364,31 @@ def is_chrome(shape, number: int, slide_height) -> bool:
             PP_PLACEHOLDER.DATE,
         ):
             return True
-    if not shape.has_text_frame:
+    if not shape.has_text_frame or shape.text_frame.text.strip() != str(number):
         return False
-    if shape._element.xpath('.//a:fld[@type="slidenum"]'):
-        return True
-    if shape.text_frame.text.strip() != str(number) or not slide_height:
+    box = (shape.left, shape.top, shape.width, shape.height)
+    if None in box or not slide_width or not slide_height:
         return False
-    fraction = CONFIG["slide_number_bottom_fraction"]["value"]
-    return shape.top is not None and shape.top >= fraction * slide_height
+    cfg = CONFIG
+    return (
+        shape.left >= cfg["page_number_min_left_fraction"]["value"] * slide_width
+        and shape.top >= cfg["page_number_min_top_fraction"]["value"] * slide_height
+        and shape.width <= cfg["page_number_max_width_fraction"]["value"] * slide_width
+        and shape.height
+        <= cfg["page_number_max_height_fraction"]["value"] * slide_height
+        and shape.left + shape.width <= slide_width
+    )
+
+
+def paragraph_text(paragraph) -> str:
+    """Paragraph text without slide-number fields; ordinary text is kept."""
+    parts = []
+    for child in paragraph._p.content_children:
+        tag = child.tag.rsplit("}", 1)[-1]
+        if tag == "fld" and child.get("type") == "slidenum":
+            continue
+        parts.append("\v" if tag == "br" else (child.text or ""))
+    return "".join(parts)
 
 
 def word_list(text: str) -> list[str]:
@@ -361,7 +413,7 @@ def paragraph_is_bullet(paragraph, shape) -> bool:
     return paragraph.text.lstrip().startswith(("\u2022", "- ", "* "))
 
 
-def read_slide(slide, number: int, slide_height=None) -> dict:
+def read_slide(slide, number: int, slide_width=None, slide_height=None) -> dict:
     title_shape = slide.shapes.title
     title = None
     if title_shape is not None and title_shape.has_text_frame:
@@ -376,7 +428,7 @@ def read_slide(slide, number: int, slide_height=None) -> dict:
         frame_text = frame.text.strip()
         source_like = frame_text.lower().startswith("source")
         for paragraph in frame.paragraphs:
-            text = paragraph.text.strip()
+            text = paragraph_text(paragraph).strip()
             for run in paragraph.runs:
                 if run.font.size is not None and run.text.strip():
                     font_runs.append((run.font.size.pt, source_like))
@@ -399,7 +451,7 @@ def read_slide(slide, number: int, slide_height=None) -> dict:
     for shape in iter_shapes(slide.shapes):
         if getattr(shape, "has_chart", False) and shape.has_chart:
             has_chart = True
-        if is_chrome(shape, number, slide_height):
+        if is_chrome(shape, number, slide_width, slide_height):
             continue
         if getattr(shape, "has_table", False) and shape.has_table:
             has_table = True
@@ -807,7 +859,10 @@ def check_deck(slides, args, fmt, out: Findings):
             seen[key] = slide["number"]
 
     content = [s for s in slides if s["section"] != "divider" and s["title"]]
-    colon = [s for s in content if re.match(r"^[^:]{3,40}:\s+\S", s["title"])]
+    low = CONFIG["title_colon_prefix_min"]["value"]
+    high = CONFIG["title_colon_prefix_max"]["value"]
+    colon_form = re.compile(rf"^[^:]{{{low},{high}}}:\s+\S")
+    colon = [s for s in content if colon_form.match(s["title"])]
     limit = CONFIG["title_colon_share_max"]["value"]
     if (
         len(content) >= CONFIG["title_colon_min_slides"]["value"]
@@ -937,7 +992,8 @@ def main(argv=None) -> int:
     try:
         prs = Presentation(str(args.deck))
         slides = [
-            read_slide(s, i, prs.slide_height) for i, s in enumerate(prs.slides, 1)
+            read_slide(s, i, prs.slide_width, prs.slide_height)
+            for i, s in enumerate(prs.slides, 1)
         ]
         terms = load_terms(args.jargon) if args.jargon else []
     except Exception as exc:  # noqa: BLE001  any unreadable deck or terms file
