@@ -43,7 +43,8 @@ Column rules:
   the statement the speaker would say to introduce the slide. No colon
   subtitle, no question, no label.
 - **Single piece of evidence**: one chart, one number with its comparison, one
-  diagram, or one table. If two pieces are needed, the slide is two slides.
+  diagram, or one table. Within a prescribed structure, move secondary evidence
+  to the appendix; otherwise a slide that needs two pieces becomes two slides.
 - **Plain-language check**: every term of art, acronym, metric name and tool
   name on the slide, and for each the plain words that define or replace it.
 - **Speaker note**: what is said, where each number comes from, and the exact
@@ -121,8 +122,8 @@ leadership who do not know the task. Main slides, one per mandated topic:
    how many of the known flaws it named."
 3. Findings: "The best model named about half of the known flaws, and it named
    fewer when the programs were larger."
-4. Limitations: "The labels are still being checked, so these scores may move by
-   a few points either way."
+4. Limitations: "The labels still need checking before we use these scores for a
+   decision."
 ```
 
 The mandated topic names stay recognizable in each title (the persona can match

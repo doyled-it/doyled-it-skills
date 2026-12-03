@@ -19,19 +19,21 @@ incentives (many sell the cure). Evidence strength is labelled on every tell:
 - **Practitioner**: a vendor or practitioner opinion. Treat as a hypothesis.
 - **Judgment**: no source found; kept as a house rule.
 
-Prose evidence for scale: expert annotators who use LLMs often caught AI text
-almost perfectly by majority vote, while non-experts were near chance and
-overconfident (Russell, Karpinska and Iyyer, ACL 2025, arxiv.org/abs/2501.15654).
-Readers' intuitions about AI style are partly wrong (arxiv.org/abs/2505.01877),
-so a checklist beats "does it feel natural". Vocabulary is the strongest human
-cue (Kobak et al., *Science Advances* 2025, arxiv.org/abs/2406.07016), and
-clusters matter more than single hits.
+Prose evidence, and what it does not show: in a study of 300 nonfiction articles,
+expert annotators often cited vocabulary cues (Russell, Karpinska and Iyyer, ACL
+2025, arxiv.org/abs/2501.15654). Kobak et al. found shifts in word frequencies in
+biomedical abstracts (*Science Advances* 2025, arxiv.org/abs/2406.07016). A
+separate experiment tested feedback and calibration of readers' beliefs about AI
+style (arxiv.org/abs/2505.01877). None of these validates a deck classifier, so
+use this checklist as an editing aid. The numeric lint thresholds are house
+heuristics.
 
-Three cautions. Cleaning the surface can hide a hollow argument: the root cause
-is no point of view, and these checks are only hygiene. Word lists age with each
-model generation, so version the list and recheck yearly. Single instances are
-weak evidence; the linter reports a cluster of three or more word hits on one
-slide, or per 500 words, as an error and a single hit as a warning.
+Limits. Word lists age with each model generation, so version the list and recheck
+yearly. Single hits are weak evidence; the linter reports a cluster of three or
+more word hits on one slide (scaled per 500 words on long text) as an error and a
+single hit as a warning, a proposed threshold. Use the word list to find passages
+worth rewriting, and read the slide titles in order to see whether the argument
+holds.
 
 ## Structure and content
 

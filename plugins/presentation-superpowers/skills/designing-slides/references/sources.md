@@ -98,7 +98,8 @@ labelled "proposed".
   default slide style fragments reasoning; prefers dense, self-contained
   documents. Excerpt read via search. Farkas wrote a rebuttal.
 - Alley, Reynolds and Duarte favor sparse slides with one visual.
-- Resolution used here: choose by use. Projected is sparse with the story in
+- Resolution used here: choose by use. Projected uses a short claim and one
+  piece of evidence, with the full source, caveat and spoken explanation in
   the notes. Read-ahead is self-contained with titles that carry the
   argument. A deck that is both gets a self-contained single claim per
   slide and the notes.
@@ -108,12 +109,13 @@ labelled "proposed".
 
 ### 7. Text size
 
-- Evidence strength: heuristic only.
+- Evidence strength: practitioner guidance for suggested text sizes.
 - Alley recommends about 18 pt minimum (background, not verified; the
-  assertion-evidence.com page states no sizes). The pptx skill's own floors
-  (14 pt body, 10 pt caption) are what the linter enforces. The test that
-  matters is whether a person can read it at the back of the room in three
-  seconds.
+  assertion-evidence.com page states no sizes). The pptx skill suggests 14 pt
+  for body text and 10 pt for captions, and the linter uses those two numbers
+  (a warning below 14 pt on a main slide, an error below 10 pt). A quick
+  glance from the back of the room is a proposed visual check. The linter sees
+  explicit run sizes only.
 
 ## Data on slides
 

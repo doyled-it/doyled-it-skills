@@ -13,8 +13,8 @@ by someone who did not build it, reading as the person the deck is for. It ends 
 verdict, and the verdict rests on evidence the reviewer produced, not on the
 builder's record.
 
-The reviewer reports and does not edit. A reviewer who fixes the deck has stopped
-being independent and has hidden what was wrong.
+The reviewer reports and does not edit. Record the finding and let the builder
+make the fix.
 
 ## Inputs, and what to withhold
 
@@ -41,20 +41,26 @@ Run these in order and record each result.
 **1. Mechanical evidence (do not trust the builder's run).**
 Run `uv run --with python-pptx python <building-presentations>/scripts/lint_deck.py deck.pptx --main-slides N --format <format> --jargon terms.txt`
 with the values from the intake record, and
-`bash <building-presentations>/scripts/render_deck.sh deck.pptx ./render`. Quote
-the lint summary line. Open every slide image, not a sample, and note on each what
-you saw. If the renderer is missing, say what was not inspected and do not return
-PASS.
-Gate: lint run and every slide image opened by the reviewer.
+`bash <building-presentations>/scripts/render_deck.sh deck.pptx ./review-render`
+(a new or empty folder; hidden slides are rendered too). Quote the lint summary
+line. The image count must equal the full PowerPoint slide count, dividers and
+hidden slides included. Open every slide image, not a sample, and note on each,
+by PowerPoint slide number, what you saw. If the renderer is missing, say what was
+not inspected and do not return PASS.
+Gate: lint has run, the number of images equals the full PowerPoint slide count,
+and the reviewer opened and recorded each image.
 
 **2. Cold read as the persona.**
 Adopt the persona exactly: their role, what they know, what they do not. Read the
-slides in order as a read-ahead, slide text only, with the notes closed. For each
-slide write one line on what you understood, and write every question you would have
-had to ask the presenter. Mark the first slide where you would have had to ask one.
-Then open the notes and check that they carry the spoken story, the source and the
-caveat, and that they match the slide. Every question a slide forces is a finding.
-Gate: a slide-by-slide record of understanding and questions exists.
+slides in order once with the notes closed. For each slide write one line on what
+you understood. For read-ahead or both, flag every gap that keeps the audience from
+understanding the claim, and mark the first slide where you would have had to ask
+the presenter something. For projected-only decks, check that the titles and
+evidence orient the audience, then read the notes as the talk track and flag the
+gaps that remain. Record likely follow-up questions separately from blocking gaps.
+Then check that the notes carry the spoken story, the source and the caveat, and
+that they match the slide.
+Gate: a slide-by-slide record of understanding, gaps and follow-up questions exists.
 
 **3. Ghost-deck test.**
 List the main-slide titles alone, in order, and read them as a paragraph. They must
@@ -92,10 +98,12 @@ these tells are hygiene: a deck can be clean of them and still have no point of
 view, and the cold read decides that.
 
 **7. Accessibility and layout.**
-From the images and the file: unique titles, alt text on pictures and charts,
-reading order, contrast at least 4.5 to 1 for normal text and 3 to 1 for large text
-(look at it; the PowerPoint checker does not reliably test it), no meaning carried
-by color alone, text at or above the floors, no overlap or overflow.
+Check titles, alt text, reading order, color cues and overlap in the file and the
+rendered slides. Measure contrast for doubtful combinations, including text over
+imagery, against 4.5 to 1 for normal text and 3 to 1 for large text (the PowerPoint
+checker does not reliably test it). Check text sizes against the pptx skill's
+suggested 14 pt body and 10 pt caption, including inherited and chart text that
+the linter cannot see.
 
 **8. Verdict.**
 Return exactly one of:
@@ -103,7 +111,7 @@ Return exactly one of:
 - **PASS**: lint exits 0 with every warning fixed or justified; every slide image
   was inspected; the ghost-deck test passes; there is no undefined term of art on a
   main slide; every main-slide number traces to a named source; no caveat was lost;
-  the cold read left no blocking question; the count and order of main slides match
+  the cold read left no blocking gap; the count and order of main slides match
   the prescribed structure.
 - **CHANGES_REQUIRED**: any of the above fails. List every blocking fix. Advisory
   notes may follow but never change a blocking item into an optional one.
@@ -144,7 +152,7 @@ how to decide. A fix such as "simplify slide 4" is not a fix.
 - You skimmed the slides, or opened a few images and called the rest fine.
 - You accepted the lint result or the verification record from the builder instead
   of running them.
-- You read the notes before the slides, so the cold read was not cold.
+- You read the notes before the slides, so the cold read was not cold (for a projected-only deck, read the notes second, as the talk track).
 - You judged "good enough for experts" when the persona is not an expert.
 - You returned PASS with an undefined term, an unsourced number or a lost caveat.
 - You fixed the deck yourself, or softened a blocking item to advisory.

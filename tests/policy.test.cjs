@@ -753,3 +753,33 @@ test('presentation-superpowers: README, AGENTS.md and check.sh carry the plugin'
   assert.match(check, /tests\/presentation_test\.sh/u);
   assert.match(check, /render_deck\.sh/u);
 });
+
+test('presentation-superpowers: gates count every slide, hidden ones included', () => {
+  const build = flat(presBuild());
+  assert.match(build, /image count equals the full PowerPoint slide count, including dividers and hidden slides/u);
+  assert.match(build, /new or empty/u);
+  const review = flat(presSkill('reviewing-presentations'));
+  assert.match(review, /number of images equals the full PowerPoint slide count/u);
+});
+
+test('presentation-superpowers: the build works without the pptx skill from intake onward', () => {
+  const build = flat(presBuild());
+  assert.match(build, /otherwise open the deck read-only with python-pptx/u);
+  assert.match(build, /populated sample deck[^.]*template-only copy/u);
+  assert.match(build, /stop at this gate and ask the person/u);
+});
+
+test('presentation-superpowers: a fixed slide count and a deadline do not weaken the storyboard', () => {
+  const build = flat(presBuild());
+  assert.match(build, /every required field[^.]*source map/u);
+  assert.match(build, /the count wins/u);
+  const craft = flat(presSkill('designing-slides'));
+  assert.match(craft, /keep one slide per prescribed topic/u);
+  assert.match(craft, /Approach slide, or in the appendix/u);
+});
+
+test('presentation-superpowers: the cold read respects projected-only decks', () => {
+  const review = flat(presSkill('reviewing-presentations'));
+  assert.match(review, /For projected-only decks[^.]*talk track/u);
+  assert.match(review, /follow-up questions separately from blocking gaps/u);
+});

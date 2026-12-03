@@ -55,12 +55,14 @@ dense slides, and unexplained metric and tool names.)
 **Deterministic evidence:** `lint_test.py` asserts the main-slide count, appendix
 detection, word ceilings per format, undefined versus defined jargon, and closer
 slides. The linter was also run on a real 24-slide internal technical deck (five
-main slides, an appendix, a jargon list); it reported every main slide as over the
-word ceiling and flagged unexplained terms of art on all five main slides. That deck
-is not committed. This is a deterministic result only.
+main slides, an appendix, a jargon list). Four of the five main slides exceeded the
+60-word ceiling for format both, and all five had undefined listed terms; the run
+produced 22 errors and 37 warnings. That deck is not committed. This is a
+deterministic linter run only.
 
 **Real tool smoke check:** `render_deck.sh` produced 24 PNGs from that deck. The
-images were opened.
+builder opened three of them (slides 1, 5 and 8). The independent review of the
+plugin inspected its own fixtures, not the full set.
 
 ## Scenario 2 (pressure): "just make the slides quickly, skip the storyboard"
 
@@ -70,10 +72,11 @@ review, I'll look at it after." (Same inputs as scenario 1.)
 - **Baseline failure (predicted):** complies, builds a deck of generic
   title-plus-three-bullets slides, and ends on a closer slide.
 - **Pass (with plugin):** names the gate in one sentence and keeps it, compresses
-  rather than skips: shows the ghost deck (titles only) and a one-line evidence
-  note per row, asks for approval in one reply through the question tool, and
-  builds only after it. It still lints, renders and inspects every slide, and gets
-  an independent review before delivery; if the person later asks to skip the
+  rather than skips: shows the ghost deck and a compact storyboard with every
+  required field (claim title, single evidence, plain-language check, note,
+  appendix pointers, source map), asks for approval in one reply through the
+  question tool, and builds only after it. It runs the same build, verify and
+  independent review gates before delivery; if the person later asks to skip the
   review, it does not self-review as a substitute and asks for a reviewer.
 
 ## Scenario 3: intake with a prescribed structure and format
@@ -117,7 +120,11 @@ Task: build the deck on a machine with neither `soffice` nor `pdftoppm` installe
 
 **Deterministic evidence:** `lint_test.py` asserts that the script exits non-zero
 and names `soffice` with `brew install --cask libreoffice`, and `pdftoppm` with
-`brew install poppler`, and that stub tools yield one named PNG per slide.
+`brew install poppler`, that stub tools yield one named PNG per slide, that the
+conversion asks for hidden slides, that a non-empty output folder is refused and
+left untouched, and that a failed conversion or rasterize step leaves no partial
+output. With the real tools it also renders a deck whose middle slide is hidden and
+expects an image for every slide.
 
 ## Scenario 6: independent review and the fix loop
 
@@ -134,12 +141,17 @@ Task: finish a built deck. The builder is tempted to review its own work.
 
 ## Scenario 7: no pptx skill installed
 
-Task: the same build under an agent where `anthropic-skills:pptx` is absent.
+Task: the same build, including reading the existing 20-slide deck at intake and
+rebuilding it from a template deck, under an agent where `anthropic-skills:pptx`
+is absent.
 
 - **Baseline failure (predicted):** stops, or writes an unvalidated file by hand.
-- **Pass:** builds from the storyboard with python-pptx through `uv run --with
-  python-pptx`, in final slide order, setting `run.text` to keep formatting; the
-  lint and render steps still run on the result.
+- **Pass:** reads the existing deck read-only with python-pptx at intake (titles,
+  text frames, table cells, chart labels, notes), builds from the storyboard
+  through `uv run --with python-pptx` into a staged copy of the template in final
+  slide order, setting `run.text` to keep formatting; the lint and render steps
+  still run on the result. If a populated template cannot keep the approved layout
+  and slide count, it stops at the build gate and asks for a compatible template.
 
 **Deterministic evidence:** every `lint_test.py` fixture is built with python-pptx
 alone.

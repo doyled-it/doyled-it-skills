@@ -14,8 +14,7 @@ meeting mandates, and what the titles say in order. It is then verified by a
 linter and by looking at every rendered slide, and reviewed cold by someone who
 did not build it.
 
-Follow the phases in order. Each gate must pass before the next phase starts.
-Violating the letter of this is violating the spirit of it.
+Follow the phases in order. Finish each gate before starting the next phase.
 
 The output is a `.pptx` file. Say so when routing: the `anthropic-skills:pptx`
 skill's own description tells it to defer to a slide-deck type when no format is
@@ -66,8 +65,11 @@ named, and this workflow is the one that owns the deck's thinking and checks.
 
 Ask for what is missing through the question tool your environment provides
 (in Claude Code, the question modal); a question left in plain prose may never be
-seen. For an existing deck, read its text and notes with the pptx skill first, so
-the questions are specific.
+seen. For an existing deck, read its titles, text and notes first so the questions
+are specific: with the pptx skill when it is installed, otherwise open the deck
+read-only with python-pptx through `uv run --with python-pptx`, read title
+placeholders and text frames, and include table cells, chart labels and any
+notes.
 Gate: the intake record is written (see `designing-slides/references/storyboard-template.md`,
 section 1) and every item the person did not state has been confirmed with them.
 
@@ -86,9 +88,12 @@ Run the ghost-deck test: read the titles alone, in order. They must tell the
 whole story and end on the decision or ask. Fix the titles before anything else.
 Show the storyboard to the person, with the ghost deck first.
 Gate: the storyboard is approved by the person. No slide is built before the person
-approves the storyboard. A request for speed shortens the storyboard (titles and
-one line of evidence each); it does not remove the approval, which can be one
-reply.
+approves the storyboard. A request for speed makes the entries terse but keeps
+every required field (claim title, single evidence, plain-language check, speaker
+note, appendix pointers), the source map and the appendix list; it does not
+remove the approval, which can be one reply. If the meeting fixes the main-slide
+count, the count wins: one row per prescribed topic, supporting claims and detail
+go to the appendix.
 
 **Phase 3, Build.** Delegate the file work to `anthropic-skills:pptx` when it is
 installed. The approved storyboard is its input spec.
@@ -106,12 +111,17 @@ installed. The approved storyboard is its input spec.
 - Put the spoken story, the source and the exact caveat in each main slide's
   notes.
 
-If the pptx skill is not installed (for example under Codex), build with
-python-pptx run through `uv run --with python-pptx` from the same storyboard.
-python-pptx cannot duplicate a slide, and setting `text_frame.text` flattens run
-formatting, so set `run.text`. Reordering slides by editing the slide list can
-make PowerPoint ask to "Repair" the file, so build in final order, and open the
-result in PowerPoint when it is available.
+If the pptx skill is not installed (for example under Codex), build through
+`uv run --with python-pptx`. Open a staged copy of the supplied template with
+`Presentation(path)`, reuse the intended existing layouts, and fill slides in
+final order. python-pptx cannot duplicate a slide, and setting `text_frame.text`
+flattens run formatting, so set `run.text`; reordering slides by editing the slide
+list can make PowerPoint ask to "Repair" the file. With a populated sample deck,
+reuse suitable slides in place, or use a template-only copy that the person
+approved. If neither preserves the approved layout and slide count, stop at this
+gate and ask the person, through the question tool, for a compatible template.
+Save to a separate staging path and reopen it to verify slide count, notes and
+layouts, and open it in PowerPoint when that is available.
 Gate: the file opens, every storyboard row is a slide, and no row was added or
 dropped without the person's agreement.
 
@@ -123,18 +133,24 @@ dropped without the person's agreement.
    has a literal technical sense). Errors fail the run; warnings do not, but each
    one is either fixed or justified in the record. Every threshold is in the
    config block at the top of the script with its source or the label "proposed".
-2. Render. `bash <this skill>/scripts/render_deck.sh deck.pptx ./render` writes
-   one PNG per slide (needs LibreOffice and poppler; the script names the install
-   command if either is missing). LibreOffice substitutes fonts, so text fit is
-   trustworthy only for Arial, Calibri, Cambria, Times New Roman and Courier New.
-3. Inspect every slide image, not a sample. For each slide record what you
-   checked and what you found: the claim readable in three seconds, text fit and
-   overlap, contrast, chart labels and the source line, that the title matches the
-   storyboard, no decoration. Keep the record as a table.
+2. Render. `bash <this skill>/scripts/render_deck.sh deck.pptx ./render-v1` writes
+   one PNG per slide, hidden slides and dividers included, so the image count
+   equals the PowerPoint slide count and the image number is the slide number. The
+   output folder must be new or empty (use a fresh folder for each run); the script
+   refuses a folder that holds files, and a failed run leaves it untouched. It needs
+   LibreOffice and poppler and names the install command if either is missing.
+   LibreOffice substitutes fonts, so text fit is trustworthy only for Arial,
+   Calibri, Cambria, Times New Roman and Courier New.
+3. Inspect every slide image, not a sample. For each slide, by PowerPoint slide
+   number, record text fit, overlap, contrast, label readability, the source line
+   and agreement with the storyboard. Keep the record as a table. For a projected
+   deck, a timed glance from a distance is an optional extra check.
 4. If rendering is not possible, say so, name what was not inspected, and do not
    pass the gate.
-Gate: lint exits 0, every warning is fixed or justified, and every slide image was
-inspected with a recorded note.
+Gate: lint exits 0, every warning is resolved (fixed, or justified in the record),
+and the rendered image count equals the full PowerPoint slide count, including
+dividers and hidden slides, with every image inspected and recorded by slide
+number.
 
 **Phase 5, Review.** Use `reviewing-presentations`. An independent reviewer reads
 the deck cold as the stated audience persona. The reviewer is a subagent or worker

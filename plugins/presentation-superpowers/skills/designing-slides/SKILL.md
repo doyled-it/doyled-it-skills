@@ -48,8 +48,10 @@ resolution. Never save the answer for the last slide.
 
 The title is a full sentence that states the claim, at most about two lines.
 The body is the single piece of evidence that proves it: one chart, one
-diagram, one number with its comparison, or one small table. If a slide needs
-two claims, make two slides. Evidence: study for the assertion-evidence form
+diagram, one number with its comparison, or one small table. Use one sentence
+claim and the strongest supporting evidence per slide. If the meeting fixes the
+main-slide count, keep one slide per prescribed topic and put supporting claims
+or detail in the appendix; otherwise split distinct claims across slides. Evidence: study for the assertion-evidence form
 (Garner and Alley 2013: better comprehension and delayed recall, 110 students,
 one research group; weaker or non-significant in other studies from the same
 group); practitioner for the rest. Do not use topic labels as titles, a colon
@@ -103,9 +105,10 @@ the slide does not define.
   highlight one thing (Knaflic; practitioner).
 - One color means one thing across the whole deck; one chart type per
   comparison; the same positions for title, evidence and takeaway (practitioner).
-- Bars start at zero. Direct labels beat a legend when there are one to four
-  series. Keep charts native and editable, with the data attached; never a
-  picture of a chart with made-up numbers (practitioner).
+- Start quantitative bar charts at zero. Directly label series when the labels
+  fit. The one-to-four-series cutoff is a proposed convention drawn from a
+  practitioner example. Keep charts native and editable, with the data attached;
+  never a picture of a chart with made-up numbers (practitioner).
 - Every chart, table and number-heavy slide has a visible `Source:` line
   naming the dataset or run. Every number traces to a named source. Anything
   without one is dropped or shown as an estimate with its basis. Label measured
@@ -115,8 +118,9 @@ the slide does not define.
   unnoticed, and a long verbal hedge lowers trust more (van der Bles et al.,
   PNAS 2020; study, survey samples, about text and numbers and not chart
   glyphs). Explain an error bar or band once in a caption.
-- The main caveat sits beside the claim it limits, as one line. The method gets
-  one "how we measured" slide. Everything else goes to the appendix and is
+- Keep the main caveat beside the claim it limits, as one line. Explain how it
+  was measured on the prescribed Approach slide, or in the appendix if the main
+  deck has no method slot. Everything else goes to the appendix and is
   referenced by number (inference from the Columbia investigation, Mayer
   segmenting and the PNAS result; not itself a finding).
 - A deck is not the only record of a consequential technical finding. Where the
@@ -130,9 +134,10 @@ skill sets what the chart must say, `dataviz` sets how it is drawn.
 
 Decide this at intake and write it down; it sets the density.
 
-- **Projected**: sparse. A headline claim and one visual. The spoken story,
-  the source and the caveat live in the speaker notes. Do not read the slide
-  aloud.
+- **Projected**: use a short claim and one piece of evidence. Keep a visible
+  source line for charts, tables and numeric claims, and put any caveat essential
+  to interpreting the claim beside it. Put the full source, caveat and spoken
+  explanation in the notes. Do not read the slide aloud.
 - **Read-ahead**: self-contained. The slide must make sense with no presenter,
   so the title carries the argument, the evidence is labelled, and the caveat
   is on the slide. It may carry more words than a projected slide.
@@ -161,7 +166,8 @@ question-ordered appendices specifically; see `references/sources.md`, entry
 ### 8. Speaker notes
 
 Notes carry what is said, where each number comes from, and the exact caveat.
-They state a position; they do not hedge ("may", "assuming", "placeholder").
+State what the evidence supports and replace vague hedge words with the actual
+limitation or interval.
 For a read-ahead they are read too, so they follow the same plain-language and
 no-tells rules as the slides.
 
@@ -173,31 +179,31 @@ Guide-level rules (Microsoft, WebAIM, WCAG 2.1 AA):
 - Alt text on every picture and chart, one or two short sentences saying what
   it shows. Check reading order.
 - Contrast at least 4.5 to 1 for normal text and 3 to 1 for large text. The
-  PowerPoint Accessibility Checker does not reliably test contrast, so look,
-  including text over images.
+  PowerPoint Accessibility Checker does not reliably test contrast, so measure
+  doubtful combinations, including text over images.
 - Never carry meaning by color alone: add a direct label or marker, and use a
   color-blind-safe palette (Okabe and Ito).
 
 ### 10. Type and layout
 
-Use the template deck's masters and layouts. Defer to the pptx skill's
-typography floors (14 pt body, 10 pt caption), which the linter also enforces;
-the test that matters is whether it reads at the back of the room in three
-seconds. No gradients, accent bars, icon rows, stock imagery or animation.
+Use the template deck's masters and layouts and its typography. The pptx skill
+suggests 14 pt for body text and 10 pt for captions. The linter warns on some
+small main-slide runs and fails explicit sizes under 10 pt; it cannot see
+inherited sizes or chart text, so check those in the rendered deck. No
+gradients, accent bars, icon rows, stock imagery or animation.
 Footers and slide numbers come from the layout, as fields, never typed on a
 slide.
 
 ### 11. Slide AI tells
 
-A deck that reads as AI-made is distrusted before it is read. The slide-level
-tells (uniform bullet counts and lengths, label titles, colon subtitles, closer
-slides, icon-card rows, accent bars, stat-tile rows, generic hooks, hedging
-notes) and their fixes are in `references/ai-tells-slides.md`, each with its
-evidence strength; the honest summary is that no controlled study exists and the
-sources are vendor and practitioner writing. Sentence-level tells belong to
-`writing-human-prose`. Cleaning the surface does not fix a hollow argument; the
-cure for the tells is a point of view, so write each title as the sentence you
-would actually say.
+The slide-level tells (uniform bullet counts and lengths, label titles, colon
+subtitles, closer slides, icon-card rows, accent bars, stat-tile rows, generic
+hooks, hedging notes) and their fixes are in `references/ai-tells-slides.md`, each
+with its evidence strength. No controlled study exists; the sources are vendor and
+practitioner writing. Sentence-level tells belong to `writing-human-prose`. During
+review, look for uniform bullet counts, repeated layouts, filler titles and
+unsupported claims. Clean surface text does not fix a hollow argument, so write
+each title as the sentence you would actually say.
 
 ## Using the rules
 
