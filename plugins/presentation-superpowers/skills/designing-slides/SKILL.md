@@ -1,0 +1,221 @@
+---
+name: designing-slides
+description: Use when planning or building slides for a PowerPoint (.pptx) deck, or when judging whether slides are clear to a non-expert audience: claim titles, one idea per slide, plain language for terms of art, data and uncertainty on slides, projected versus read-ahead density, the appendix, accessibility, and slide-level AI tells. The craft rules used during the storyboard and build phases of building-presentations. Not for the file mechanics (use anthropic-skills:pptx), chart construction (use dataviz), or sentence-level prose (use writing-human-prose).
+---
+
+# Designing Slides
+
+## Overview
+
+The craft rules for decks that a person who is not an expert can follow without
+the presenter in the room, and that do not read as machine-made. They are used
+twice: while writing the storyboard, and while building and fixing slides.
+
+Each rule below says how strong its evidence is: **study** (measured, though
+usually on students or survey samples), **guide** (a standard or an official
+report), **practitioner** (a book or essay by someone who builds decks, which
+records experience and not measured effect), or **inference** (derived from
+those, not itself a finding). The citations, caveats and disagreements are in
+`references/sources.md`. No study tests briefing decks for decision makers, and
+no evidence-backed words-per-slide number exists. Treat the numeric limits in
+this skill and in the linter as proposed.
+
+Scope split, so nothing is done twice:
+
+- `building-presentations` runs the phases and gates; this skill supplies the
+  rules it applies.
+- `anthropic-skills:pptx` creates and edits the file. Where its decoration-first
+  defaults (a visual on every slide, large stat callouts, icon rows) conflict
+  with these rules, these rules win for a briefing.
+- `dataviz` builds charts when it is available. This skill says what a chart on
+  a slide must do; it does not say how to draw one.
+- `writing-human-prose` owns sentence-level rules and its banned-word list. Run
+  its second pass on every title, label, bullet and speaker note. This skill adds
+  only the slide-specific tells.
+
+## The rules
+
+### 1. Answer first, after one line of context
+
+Open the deck, and every section, with the conclusion or the decision, after
+one line that says what the audience already knows and what changed (Minto's
+situation and complication, compressed; the Army's bottom line up front).
+Evidence: practitioner consensus with weak experimental data, and one named
+disagreement (Garner prefers problem first); one line of context is the
+resolution. Never save the answer for the last slide.
+
+### 2. One idea per slide, as an assertion with its evidence
+
+The title is a full sentence that states the claim, at most about two lines.
+The body is the single piece of evidence that proves it: one chart, one
+diagram, one number with its comparison, or one small table. If a slide needs
+two claims, make two slides. Evidence: study for the assertion-evidence form
+(Garner and Alley 2013: better comprehension and delayed recall, 110 students,
+one research group; weaker or non-significant in other studies from the same
+group); practitioner for the rest. Do not use topic labels as titles, a colon
+subtitle, or a question.
+
+The ghost-deck test checks the logic before any evidence is built: write the
+titles alone, read them in order, and they must tell the whole argument and end
+on the decision or ask (Knaflic's horizontal logic; practitioner).
+
+### 3. Coherence and signaling
+
+Cut everything that does not help the point: decoration, extra detail, repeated
+text (coherence). Direct the eye to what matters: gray for the rest and one
+highlight color for the element the title is about (signaling). Evidence: study,
+from lab work on instructional material (Mayer: coherence supported in 18 of 19
+tests, signaling in 26 of 28), not on briefings. Mayer's redundancy principle is
+weak (d about 0.10) and concerns narrated graphics, so it applies to a presenter
+reading slides only by analogy; do not lean on it.
+
+### 4. Plain language for non-experts
+
+Every term of art on a main slide is defined in place in plain words, or
+replaced by plain words. A term of art is any acronym, metric name, tool name,
+product name, or word with a specialist meaning ("stripped", "cutoff",
+"recall"). The first thing a leader meets must be what the task is, in words
+anyone knows, before any score.
+
+- State what is being measured before the number: "how many of the known flaws
+  the model named" before "62%".
+- Replace a metric name with what it rewards. Example of the move, not a
+  definition to copy: a score such as F1 becomes "one score that is high only
+  when the tool finds most real flaws and raises few false alarms".
+- If a term must stay (the audience will meet it in the meeting), define it on
+  the slide in the same sentence or the line beneath, then keep using it the
+  same way.
+- Terms that only the appendix needs stay in the appendix and are defined there.
+- Keep the caveat when you simplify. Plain language is not permission to drop a
+  limit; see rule 5.
+
+Evidence: a program requirement from direct leadership feedback, with indirect
+support from cognitive load theory; no study tests jargon on briefing slides
+(see `references/sources.md`, entry 17). The cold-read review is how each deck
+is tested. Put the deck's terms of art in a file (one per line) and pass it to
+the linter with `--jargon`; the linter flags a listed term on a main slide that
+the slide does not define.
+
+### 5. Data on slides, and uncertainty
+
+- The slide title states the finding; axis labels and units are present but
+  minimal; annotate the key point on the chart; gray everything else and
+  highlight one thing (Knaflic; practitioner).
+- One color means one thing across the whole deck; one chart type per
+  comparison; the same positions for title, evidence and takeaway (practitioner).
+- Bars start at zero. Direct labels beat a legend when there are one to four
+  series. Keep charts native and editable, with the data attached; never a
+  picture of a chart with made-up numbers (practitioner).
+- Every chart, table and number-heavy slide has a visible `Source:` line
+  naming the dataset or run. Every number traces to a named source. Anything
+  without one is dropped or shown as an estimate with its basis. Label measured
+  against estimated against projected.
+- Uncertainty is a plain numeric range plus one line of what it means, such as
+  "62% (57 to 67 across 5 runs)". A single word like "estimated" goes
+  unnoticed, and a long verbal hedge lowers trust more (van der Bles et al.,
+  PNAS 2020; study, survey samples, about text and numbers and not chart
+  glyphs). Explain an error bar or band once in a caption.
+- The main caveat sits beside the claim it limits, as one line. The method gets
+  one "how we measured" slide. Everything else goes to the appendix and is
+  referenced by number (inference from the Columbia investigation, Mayer
+  segmenting and the PNAS result; not itself a finding).
+- A deck is not the only record of a consequential technical finding. Where the
+  finding matters, pair it with a written note or report (guide: the Columbia
+  Accident Investigation Board's findings on slides standing in for reports).
+
+Delegate chart construction to the `dataviz` skill when it is available; this
+skill sets what the chart must say, `dataviz` sets how it is drawn.
+
+### 6. Projected, read-ahead, or both
+
+Decide this at intake and write it down; it sets the density.
+
+- **Projected**: sparse. A headline claim and one visual. The spoken story,
+  the source and the caveat live in the speaker notes. Do not read the slide
+  aloud.
+- **Read-ahead**: self-contained. The slide must make sense with no presenter,
+  so the title carries the argument, the evidence is labelled, and the caveat
+  is on the slide. It may carry more words than a projected slide.
+- **Both**: the hard case. Reynolds' "slideument" (one artifact used both ways)
+  serves neither use unless each slide is held to one claim, a title that carries
+  the argument, evidence that is labelled, the caveat on the slide, and the rest in
+  the notes and the appendix. Expect interruptions: the appendix is the answer
+  sheet.
+
+Evidence: practitioner, with a real disagreement (Alley, Reynolds and Duarte
+favor sparse slides; Tufte favors dense, self-contained documents). The
+linter's per-format word ceilings are proposed values, labelled as such in its
+config, and are to be tuned on real decks.
+
+### 7. The appendix is organized by the audience's likely questions
+
+Behind a divider slide titled "Appendix" (or "Backup"), put one slide per
+question the audience is likely to ask: how it was measured, what a term means,
+which cases are not covered, the exact numbers behind a chart. Title each slide
+as the answer. Each main slide points to the appendix slides that back it.
+Methods and caveats stay reachable here even when they are shortened on the
+main slides. Evidence: inference and practitioner judgment (no source found for
+question-ordered appendices specifically; see `references/sources.md`, entry
+13). If the meeting prescribes the main slides, everything else goes here.
+
+### 8. Speaker notes
+
+Notes carry what is said, where each number comes from, and the exact caveat.
+They state a position; they do not hedge ("may", "assuming", "placeholder").
+For a read-ahead they are read too, so they follow the same plain-language and
+no-tells rules as the slides.
+
+### 9. Accessibility
+
+Guide-level rules (Microsoft, WebAIM, WCAG 2.1 AA):
+
+- Every slide has a unique title; screen-reader users navigate by title.
+- Alt text on every picture and chart, one or two short sentences saying what
+  it shows. Check reading order.
+- Contrast at least 4.5 to 1 for normal text and 3 to 1 for large text. The
+  PowerPoint Accessibility Checker does not reliably test contrast, so look,
+  including text over images.
+- Never carry meaning by color alone: add a direct label or marker, and use a
+  color-blind-safe palette (Okabe and Ito).
+
+### 10. Type and layout
+
+Use the template deck's masters and layouts. Defer to the pptx skill's
+typography floors (14 pt body, 10 pt caption), which the linter also enforces;
+the test that matters is whether it reads at the back of the room in three
+seconds. No gradients, accent bars, icon rows, stock imagery or animation.
+Footers and slide numbers come from the layout, as fields, never typed on a
+slide.
+
+### 11. Slide AI tells
+
+A deck that reads as AI-made is distrusted before it is read. The slide-level
+tells (uniform bullet counts and lengths, label titles, colon subtitles, closer
+slides, icon-card rows, accent bars, stat-tile rows, generic hooks, hedging
+notes) and their fixes are in `references/ai-tells-slides.md`, each with its
+evidence strength; the honest summary is that no controlled study exists and the
+sources are vendor and practitioner writing. Sentence-level tells belong to
+`writing-human-prose`. Cleaning the surface does not fix a hollow argument; the
+cure for the tells is a point of view, so write each title as the sentence you
+would actually say.
+
+## Using the rules
+
+- During the storyboard, fill in `references/storyboard-template.md`: claim
+  titles, single evidence, plain-language check, notes, appendix pointers, and
+  run the ghost-deck test.
+- During the build, apply rules 3, 5, 8, 9 and 10 to each slide, then run the
+  linter and look at every rendered slide (see `building-presentations`).
+- When reviewing, `reviewing-presentations` tests these rules cold.
+
+## Red flags, stop and fix
+
+- A title is a label, a question, or "Title: Subtitle".
+- A slide carries two claims or two pieces of evidence.
+- A term of art, acronym or metric name appears with no plain definition.
+- A number with no named source, or an estimate shown as a measurement.
+- A caveat was dropped to make a slide shorter.
+- The first slide opens on a score before the audience knows the task.
+- More main slides than the meeting prescribes.
+- Decoration that carries no information (icons, accent bars, stock images).
+- A closer slide that says Thank you or Questions.

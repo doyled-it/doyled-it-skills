@@ -1,0 +1,151 @@
+---
+name: reviewing-presentations
+description: Use when reviewing a finished PowerPoint (.pptx) deck before it ships, as an independent reader who did not build it; the review phase of building-presentations. Reads the deck cold as the stated audience persona, runs the ghost-deck test, a jargon audit, a trace of every main-slide number to a named source, an AI-tell pass, and the lint and render evidence, then returns a verdict of PASS or CHANGES_REQUIRED with exact fixes. Not for building or editing a deck.
+---
+
+# Reviewing Presentations
+
+## Overview
+
+The independent check at the end of `building-presentations`. The builder has read
+the deck too many times to see what a first-time reader sees, so this review is done
+by someone who did not build it, reading as the person the deck is for. It ends in a
+verdict, and the verdict rests on evidence the reviewer produced, not on the
+builder's record.
+
+The reviewer reports and does not edit. A reviewer who fixes the deck has stopped
+being independent and has hidden what was wrong.
+
+## Inputs, and what to withhold
+
+Given:
+
+- The deck file.
+- The intake record: audience, the persona for the cold read, format (projected,
+  read-ahead or both), prescribed structure, template.
+- The approved storyboard.
+- The list of reviewed sources for numbers.
+- The terms-of-art file used for linting, if there is one.
+
+Not given: the builder's reasoning, the builder's verification record, or any
+earlier review. Do not ask for them. If they were handed over anyway, say so in the
+report and read the deck as though they were not.
+
+The reviewer must be a subagent or worker that did not build the deck. A review
+by the builder is not a review.
+
+## The review
+
+Run these in order and record each result.
+
+**1. Mechanical evidence (do not trust the builder's run).**
+Run `uv run --with python-pptx python <building-presentations>/scripts/lint_deck.py deck.pptx --main-slides N --format <format> --jargon terms.txt`
+with the values from the intake record, and
+`bash <building-presentations>/scripts/render_deck.sh deck.pptx ./render`. Quote
+the lint summary line. Open every slide image, not a sample, and note on each what
+you saw. If the renderer is missing, say what was not inspected and do not return
+PASS.
+Gate: lint run and every slide image opened by the reviewer.
+
+**2. Cold read as the persona.**
+Adopt the persona exactly: their role, what they know, what they do not. Read the
+slides in order as a read-ahead, slide text only, with the notes closed. For each
+slide write one line on what you understood, and write every question you would have
+had to ask the presenter. Mark the first slide where you would have had to ask one.
+Then open the notes and check that they carry the spoken story, the source and the
+caveat, and that they match the slide. Every question a slide forces is a finding.
+Gate: a slide-by-slide record of understanding and questions exists.
+
+**3. Ghost-deck test.**
+List the main-slide titles alone, in order, and read them as a paragraph. They must
+tell the whole argument and end on the decision or ask. Check the prescribed
+structure: the same count, the same order, the mandated topics recognizable. Check
+that each title is a sentence with a verb, not a label, a question or "Title:
+Subtitle", and that the first slide gives the task in plain words before any score.
+
+**4. Jargon audit.**
+List every term of art on the main slides: acronyms, metric names, tool names,
+product and benchmark names, words with a specialist meaning. For each, say whether
+the slide defines it in plain words or replaces it. An undefined term is blocking.
+The linter only knows the terms in the supplied file, so add the terms you would
+have had to look up; appendix terms are checked only if the main slides depend on
+them.
+
+**5. Numbers traced to named sources.**
+For every number on every main slide, write the named source (file, run, page) from
+the source list. A number with no source, a source that does not contain it, or an
+estimate shown as a measurement is blocking. Check that uncertainty is a plain
+range with one line of meaning, that bars start at zero, that chart titles state the
+finding, and that each chart or table slide has a `Source:` line. Check that no
+caveat was lost in simplifying: the limitation sits beside its claim on the main
+slide, and the method and detail are reachable in a labelled appendix, organized by
+the questions the audience will ask, with main slides pointing to it.
+
+**6. AI-tell pass.**
+Apply `designing-slides` `references/ai-tells-slides.md` to the deck as a whole:
+uniform bullet counts or lengths, label titles, colon subtitles, closer slides,
+icon-card rows, accent bars, stat-tile rows, gradients, stock imagery, generic
+hooks, hedging notes, layout sameness. For all text, apply the `writing-human-prose`
+blacklist and its second-pass checks: dashes used as punctuation, "not just X but
+Y", summary kickers, banned words, throat-clearing, puffery. Say honestly that
+these tells are hygiene: a deck can be clean of them and still have no point of
+view, and the cold read decides that.
+
+**7. Accessibility and layout.**
+From the images and the file: unique titles, alt text on pictures and charts,
+reading order, contrast at least 4.5 to 1 for normal text and 3 to 1 for large text
+(look at it; the PowerPoint checker does not reliably test it), no meaning carried
+by color alone, text at or above the floors, no overlap or overflow.
+
+**8. Verdict.**
+Return exactly one of:
+
+- **PASS**: lint exits 0 with every warning fixed or justified; every slide image
+  was inspected; the ghost-deck test passes; there is no undefined term of art on a
+  main slide; every main-slide number traces to a named source; no caveat was lost;
+  the cold read left no blocking question; the count and order of main slides match
+  the prescribed structure.
+- **CHANGES_REQUIRED**: any of the above fails. List every blocking fix. Advisory
+  notes may follow but never change a blocking item into an optional one.
+
+When unsure whether something is blocking, treat it as blocking and say why.
+
+## Report format
+
+```
+Verdict: PASS | CHANGES_REQUIRED
+Reviewer: <who, and that they did not build the deck>
+Inputs withheld: <confirm; or note what was handed over by mistake>
+Lint: <the summary line and any errors or warnings left>
+Render: <folder; slides opened: N of N>
+
+Cold read (persona: <role>):
+  Slide 1: understood: ...; questions: ...
+  ...
+Ghost deck: pass | fail, with the failing titles quoted
+Jargon audit: <terms defined, undefined (blocking)>
+Numbers: <slide, number, named source | UNSOURCED (blocking)>
+Caveats and appendix: <lost caveats; unreachable methods>
+AI tells and accessibility: <findings>
+
+Blocking fixes (exact):
+  1. Slide 3, title "<quoted>": rewrite as a sentence claim, for example "<proposal>".
+  2. Slide 2, text "<quoted>": define "<term>" in plain words, or replace it with "<plain words>".
+  ...
+Advisory:
+  ...
+```
+
+Each fix names the slide, quotes the current text, and says what to change it to or
+how to decide. A fix such as "simplify slide 4" is not a fix.
+
+## Red flags, stop
+
+- You skimmed the slides, or opened a few images and called the rest fine.
+- You accepted the lint result or the verification record from the builder instead
+  of running them.
+- You read the notes before the slides, so the cold read was not cold.
+- You judged "good enough for experts" when the persona is not an expert.
+- You returned PASS with an undefined term, an unsourced number or a lost caveat.
+- You fixed the deck yourself, or softened a blocking item to advisory.
+- You were the builder, or had the builder's reasoning, and did not say so.

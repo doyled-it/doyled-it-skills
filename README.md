@@ -44,6 +44,47 @@ For an interactive data-story site, run `writing-nonfiction` for the research an
 `superpowers` for the implementation under one plan (see the "Combining with code" section in the
 writing-nonfiction skill).
 
+### presentation-superpowers
+
+A gated workflow for PowerPoint (.pptx) decks that a non-specialist audience can follow and
+that do not read as AI-generated. Start with **building-presentations**. It runs the phases:
+
+1. **Intake**: the audience and a persona for the cold read, their familiarity, the
+   decision, the format (projected, read-ahead, or both), the time slot, any prescribed
+   structure (for example a meeting that mandates four named slides), the template deck,
+   and the source for every number.
+2. **Storyboard**: one row per main slide (a claim title, the single piece of evidence, a
+   plain-language check, the speaker note, the appendix slides it points to), the appendix
+   organized by the questions the audience will ask, and the ghost-deck test. The person
+   approves it before any slide is built.
+3. **Build** through the `anthropic-skills:pptx` skill (referenced by name, never copied;
+   its license forbids it), with a python-pptx fallback when that skill is absent.
+4. **Verify** with `lint_deck.py` and `render_deck.sh`, then inspect every slide image and
+   record what was checked.
+5. **Review**: an independent reviewer that did not build the deck reads it cold as the
+   stated persona (`reviewing-presentations`) and returns PASS or CHANGES_REQUIRED with exact
+   fixes.
+6. **Deliver** to a new versioned file only after PASS.
+
+The skills: **building-presentations** (the workflow and its gates), **designing-slides**
+(answer first, assertion-evidence, coherence and signaling, plain language for terms of art,
+data and uncertainty, projected versus read-ahead density, the appendix, accessibility, and
+slide-level AI tells, each rule with its evidence strength and a `references/sources.md`),
+and **reviewing-presentations** (cold read, ghost deck, jargon audit, numbers traced to named
+sources, AI-tell pass). Charts are delegated to `dataviz` and sentence-level prose to
+`writing-human-prose` when available.
+
+`lint_deck.py` (run with `uv run --with python-pptx python lint_deck.py deck.pptx
+[--main-slides N] [--format read-ahead|projected|both] [--jargon terms.txt] [--json]`) checks
+titles, density, fonts, notes, source lines, dashes, emoji, AI vocabulary, closer slides,
+bullet and title uniformity, the main-slide count (slides after a divider titled "Appendix"
+or "Backup" are appendix), and listed terms of art left undefined on main slides. Every
+threshold sits in one config block with its source or the label "proposed"; the word
+ceilings are proposed values, because no study gives a words-per-slide number.
+`render_deck.sh` turns a deck into one PNG per slide with LibreOffice and poppler
+(`brew install --cask libreoffice poppler` on macOS) and names the missing tool when one is
+absent. The skills compose by name; none of the pptx skill is vendored.
+
 ## Development
 
 The **development-loop** skill coordinates feature work with the upstream
@@ -269,6 +310,7 @@ For manual Claude Code installation, add both marketplaces and install the plugi
 /plugin install roadmap@doyled-it-skills
 /plugin install nonfiction-superpowers@doyled-it-skills
 /plugin install printable-parts@doyled-it-skills
+/plugin install presentation-superpowers@doyled-it-skills
 ```
 
 The **dungeon-master-loop** plugin installs project-scoped instead (see Tabletop above),
@@ -339,11 +381,14 @@ marketplace command until it is published; test a local plugin path for local ed
 
 ## Validation
 
-Run `bash scripts/check.sh` with Bash, Node.js 18+, uv or Python 3.11+, and ShellCheck
-installed. It checks policy conflicts, plugin metadata, installer behavior in
-disposable homes, the roadmap command against recorded forge responses, syntax,
-and shell lint. No actual plugin installation or account configuration
-is performed by those tests.
+Run `bash scripts/check.sh` with Bash, Node.js 18+, uv, and ShellCheck installed (uv or
+Python 3.11+ for the roadmap tests; the presentation tests need uv to fetch python-pptx).
+It checks policy conflicts, plugin metadata, installer behavior in
+disposable homes, the roadmap command against recorded forge responses, the
+presentation linter and render script against fixture decks built at test time,
+syntax, and shell lint. No actual plugin installation or account configuration
+is performed by those tests. The presentation tests skip the real-render smoke test
+unless `soffice` and `pdftoppm` are installed.
 
 Run `bash tests/codegraph_smoke.sh` with CodeGraph and uv installed for real CLI
 fixtures: cold and stale indexes, a hub with sibling indexes, an unsupported-only

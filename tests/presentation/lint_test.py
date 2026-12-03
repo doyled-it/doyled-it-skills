@@ -27,6 +27,10 @@ LINT = SKILL / "scripts/lint_deck.py"
 RENDER = SKILL / "scripts/render_deck.sh"
 PROSE = ROOT / "plugins/nonfiction-superpowers/skills/writing-human-prose/SKILL.md"
 
+# Built from code points so no literal dash characters sit in the source.
+EM_DASH = chr(0x2014)
+EN_DASH = chr(0x2013)
+
 LAYOUT_TITLE_BODY = 1
 LAYOUT_SECTION = 2
 LAYOUT_TITLE_ONLY = 5
@@ -383,7 +387,7 @@ class TestDensity(LintCase):
             layout=LAYOUT_TITLE_ONLY,
         )
         add_chart(slide)
-        add_textbox(slide, "Source: eval run 1d418d5, scored per binary")
+        add_textbox(slide, "Source: benchmark run 14, scored per program")
         _rc, report, _ = self.lint(prs)
         self.assertNotIn("source-line-missing", self.codes(report))
 
@@ -399,7 +403,9 @@ class TestTells(LintCase):
     def test_em_dash_in_body_is_error(self):
         prs = Presentation()
         add_slide(
-            prs, "The model reads every file in the project", ["Fast — and wrong."]
+            prs,
+            "The model reads every file in the project",
+            ["Fast " + EM_DASH + " and wrong."],
         )
         rc, report, _ = self.lint(prs)
         self.assertEqual(rc, 1)
@@ -411,7 +417,7 @@ class TestTells(LintCase):
             prs,
             "The model reads every file in the project",
             ["Fine."],
-            notes="Say this — then pause.",
+            notes="Say this " + EM_DASH + " then pause.",
         )
         _rc, report, _ = self.lint(prs)
         self.assertIn("em-dash", self.codes(report, "error"))
@@ -421,7 +427,7 @@ class TestTells(LintCase):
         add_slide(
             prs,
             "The model reads every file in the project",
-            ["One – two.", "Three -- four."],
+            ["One " + EN_DASH + " two.", "Three -- four."],
         )
         _rc, report, _ = self.lint(prs)
         self.assertEqual(self.codes(report, "error").count("em-dash"), 2)
@@ -429,7 +435,9 @@ class TestTells(LintCase):
     def test_numeric_en_dash_range_is_fine(self):
         prs = Presentation()
         add_slide(
-            prs, "The model reads every file in the project", ["Pages 3–5 cover it."]
+            prs,
+            "The model reads every file in the project",
+            ["Pages 3" + EN_DASH + "5 cover it."],
         )
         _rc, report, _ = self.lint(prs)
         self.assertNotIn("em-dash", self.codes(report))

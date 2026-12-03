@@ -35,6 +35,14 @@
   `tests/roadmap/fixtures/` and a stateful fake forge (`tests/roadmap/fakeforge.py`;
   never record private forge content); the smoke check additionally needs the
   CodeGraph CLI and uv for scaffold validation.
+- The `presentation-superpowers` plugin composes `anthropic-skills:pptx`, `dataviz` and
+  `writing-human-prose` by name. Never copy the pptx skill's text or code (it is
+  proprietary). Its linter keeps every threshold in one config block labelled with a
+  source or "proposed", and its banned-word list must cover `writing-human-prose`'s
+  (a test enforces it). The presentation tests build fixture decks with python-pptx at
+  test time (no binary fixtures) and need uv, so CI installs uv; the real-render smoke
+  test skips unless `soffice` and `pdftoppm` exist. Project names and real results stay
+  out of the plugin's prose and fixtures.
 - Roadmap safety rules any change must keep, each with a test: text the tool
   writes is neutralized (no line GitLab would run as a quick action, one-line
   titles), hand text holding such a line holds back only that one write, a

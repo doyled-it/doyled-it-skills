@@ -598,3 +598,158 @@ test('nonfiction-superpowers: hook, README and writing-nonfiction route software
 test('writing-software-docs: evals are referenced from AGENTS.md, not the skill', () => {
   assert.match(read('AGENTS.md'), /writing-software-docs\/references\/evals\.md/u);
 });
+
+// --- presentation-superpowers plugin ----------------------------------------
+
+const presDir = 'plugins/presentation-superpowers';
+const flat = (text) => text.replace(/\s+/gu, ' ');
+const presSkill = (name) => read(`${presDir}/skills/${name}/SKILL.md`);
+const presBuild = () => presSkill('building-presentations');
+const presFiles = () => [
+  ...walkFiles(presDir),
+  ...walkFiles('tests/presentation'),
+  'tests/presentation_test.sh',
+];
+
+test('presentation-superpowers: marketplace entry and plugin metadata are consistent', () => {
+  const entry = marketplace().plugins.find((p) => p.name === 'presentation-superpowers');
+  assert.ok(entry, 'presentation-superpowers missing from marketplace.json');
+  assert.equal(entry.source, './plugins/presentation-superpowers');
+  const plugin = JSON.parse(read(`${presDir}/.claude-plugin/plugin.json`));
+  assert.equal(plugin.name, 'presentation-superpowers');
+  assert.equal(plugin.version, '0.1.0');
+  assert.equal(plugin.description, entry.description);
+  assert.match(plugin.description, /Start with the building-presentations skill\.$/u);
+});
+
+test('presentation-superpowers: every skill has a name and a use-when description', () => {
+  for (const name of ['building-presentations', 'designing-slides', 'reviewing-presentations']) {
+    const text = presSkill(name);
+    assert.match(text, new RegExp(`^---\\nname: ${name}\\ndescription: Use when`, 'u'), name);
+  }
+});
+
+test('presentation-superpowers: the entry skill gates the storyboard before any slide is built', () => {
+  const raw = presBuild();
+  const text = flat(raw);
+  assert.match(text, /Gate:[^\n]*storyboard[^\n]*approv/iu);
+  assert.match(text, /no slide is built before the (?:user|person) approves the storyboard/iu);
+  assert.match(text, /ghost.deck/iu);
+  assert.match(raw, /^## Gates, do not skip$/mu);
+  assert.match(raw, /^## Red flags, stop$/mu);
+  assert.ok((raw.match(/^Gate:/gmu) ?? []).length >= 5, 'fewer than five gates');
+});
+
+test('presentation-superpowers: intake captures structure, format, familiarity and template', () => {
+  const intake = flat(presBuild()).split('Phase 2')[0];
+  assert.match(intake, /prescribed structure/iu);
+  assert.match(intake, /projected[^.]*read-ahead[^.]*both/iu);
+  assert.match(intake, /familiar/iu);
+  assert.match(intake, /template/iu);
+});
+
+test('presentation-superpowers: building delegates to the pptx skill by name with a fallback', () => {
+  const text = flat(presBuild());
+  assert.match(text, /`anthropic-skills:pptx`/u);
+  assert.match(text, /python-pptx/u);
+  assert.match(text, /lint_deck\.py/u);
+  assert.match(text, /render_deck\.sh/u);
+  assert.match(text, /inspect every slide image/iu);
+});
+
+test('presentation-superpowers: delivery needs an independent review and a new versioned file', () => {
+  const text = flat(presBuild());
+  assert.match(text, /independent/iu);
+  assert.match(text, /did not build/iu);
+  assert.match(text, /`reviewing-presentations`/u);
+  assert.match(text, /Gate:[^\n]*PASS/u);
+  assert.match(text, /new versioned file|new version name/iu);
+  assert.match(text, /never overwrit/iu);
+});
+
+test('presentation-superpowers: skills compose siblings and other plugins by name', () => {
+  const build = presBuild();
+  for (const name of ['designing-slides', 'reviewing-presentations', 'writing-human-prose']) {
+    assert.ok(build.includes('`' + name + '`'), `building-presentations lacks ${name}`);
+  }
+  const design = presSkill('designing-slides');
+  assert.ok(design.includes('`writing-human-prose`'));
+  assert.ok(design.includes('`dataviz`'));
+  const review = presSkill('reviewing-presentations');
+  assert.ok(review.includes('`designing-slides`'));
+  assert.ok(review.includes('`writing-human-prose`'));
+});
+
+test('presentation-superpowers: the craft skill covers each required rule', () => {
+  const text = flat(presSkill('designing-slides'));
+  for (const rule of [/answer first/iu, /assertion.evidence/iu, /coherence/iu, /signaling/iu,
+    /plain language/iu, /term of art/iu, /uncertainty/iu, /read-ahead/iu, /projected/iu,
+    /appendix/iu, /accessib/iu, /alt text/iu, /contrast/iu, /practitioner/iu]) {
+    assert.match(text, rule);
+  }
+  for (const ref of ['sources.md', 'ai-tells-slides.md', 'storyboard-template.md']) {
+    assert.ok(text.includes(ref), `designing-slides does not reference ${ref}`);
+    assert.ok(fs.existsSync(path.join(root, presDir, 'skills/designing-slides/references', ref)), ref);
+  }
+});
+
+test('presentation-superpowers: sources label evidence strength and tells admit thin evidence', () => {
+  const sources = flat(read(`${presDir}/skills/designing-slides/references/sources.md`));
+  assert.match(sources, /Evidence strength/iu);
+  assert.match(sources, /practitioner/iu);
+  assert.match(sources, /Garner and Alley/u);
+  assert.match(sources, /van der Bles/u);
+  const tells = flat(read(`${presDir}/skills/designing-slides/references/ai-tells-slides.md`));
+  assert.match(tells, /no controlled study/iu);
+  assert.match(tells, /Evidence strength/iu);
+});
+
+test('presentation-superpowers: the review skill states its tests and verdicts', () => {
+  const text = flat(presSkill('reviewing-presentations'));
+  assert.match(text, /cold read/iu);
+  assert.match(text, /persona/iu);
+  assert.match(text, /ghost.deck/iu);
+  assert.match(text, /jargon audit/iu);
+  assert.match(text, /named source/iu);
+  assert.match(text, /\bPASS\b/u);
+  assert.match(text, /\bCHANGES_REQUIRED\b/u);
+  assert.match(text, /lint/iu);
+  assert.match(text, /render/iu);
+});
+
+test('presentation-superpowers: evals cover the leadership rebuild and the skip-storyboard pressure case', () => {
+  const evals = flat(read(`${presDir}/skills/building-presentations/references/evals.md`));
+  assert.match(evals, /four-slide/iu);
+  assert.match(evals, /mandated|prescribed/iu);
+  assert.match(evals, /skip the storyboard/iu);
+  assert.match(evals, /fresh-agent/iu);
+  assert.match(evals, /not yet run/iu);
+});
+
+test('presentation-superpowers: the proprietary pptx skill is referenced, never vendored', () => {
+  const names = walkFiles(presDir).map((f) => path.basename(f));
+  for (const forbidden of ['LICENSE.txt', 'validate.py', 'soffice.py', 'thumbnail.py', 'add_slide.py',
+    'slide_text.py', 'apply_theme.js']) {
+    assert.ok(!names.includes(forbidden), `vendored file ${forbidden}`);
+  }
+});
+
+test('presentation-superpowers: no em dashes or emoji in the plugin or its tests', () => {
+  for (const file of presFiles()) {
+    if (!/\.(md|json|py|sh|txt)$/u.test(file)) continue;
+    const text = read(file);
+    assert.ok(!text.includes('—'), `em dash in ${file}`);
+    assert.ok(!/\p{Extended_Pictographic}/u.test(text), `emoji in ${file}`);
+  }
+});
+
+test('presentation-superpowers: README, AGENTS.md and check.sh carry the plugin', () => {
+  const readme = read('README.md');
+  assert.match(readme, /^### presentation-superpowers$/mu);
+  assert.match(readme, /\/plugin install presentation-superpowers@doyled-it-skills/u);
+  assert.match(read('AGENTS.md'), /presentation-superpowers/u);
+  assert.match(read('AGENTS.md'), /\buv\b[^.]*presentation|presentation[^.]*\buv\b/iu);
+  const check = read('scripts/check.sh');
+  assert.match(check, /tests\/presentation_test\.sh/u);
+  assert.match(check, /render_deck\.sh/u);
+});

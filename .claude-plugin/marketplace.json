@@ -16,6 +16,15 @@
       "source": "./plugins/nonfiction-superpowers"
     },
     {
+      "name": "presentation-superpowers",
+      "description": "A gated workflow for PowerPoint decks that a non-specialist audience can follow and that do not read as AI-generated: intake, an approved storyboard, a build through the pptx skill (python-pptx fallback), a deck linter and per-slide render, and an independent cold-read review. Composes anthropic-skills:pptx, dataviz and writing-human-prose by name. Start with the building-presentations skill.",
+      "author": {
+        "name": "doyled-it"
+      },
+      "category": "writing",
+      "source": "./plugins/presentation-superpowers"
+    },
+    {
       "name": "codegraph",
       "description": "Understand code through CodeGraph: initialize missing indexes, sync before querying, respect explicit indexing restrictions, and inspect unsupported files directly. Start with using-codegraph.",
       "author": {
