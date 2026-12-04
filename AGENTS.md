@@ -35,6 +35,25 @@
   `tests/roadmap/fixtures/` and a stateful fake forge (`tests/roadmap/fakeforge.py`;
   never record private forge content); the smoke check additionally needs the
   CodeGraph CLI and uv for scaffold validation.
+- The `presentation-superpowers` plugin composes `anthropic-skills:pptx`, `dataviz` and
+  `writing-human-prose` by name. Never copy the pptx skill's text or code (it is
+  proprietary). Its linter keeps every threshold in one config block labelled with a
+  source or "proposed", and its banned-word list must cover `writing-human-prose`'s
+  (a test enforces it). The presentation tests build fixture decks with python-pptx at
+  test time (no binary fixtures) and need uv, so CI installs uv; the real-render smoke
+  test skips unless `soffice` and `pdftoppm` exist. Project names and real results stay
+  out of the plugin's prose and fixtures. The cadence fixtures use only the
+  approved and rejected titles supplied for that purpose. Use invented body
+  text in their fixtures.
+- Keep one-clause titles, separate sentence-case topic labels and the ghost-deck
+  cadence check consistent across the presentation skills and storyboard template.
+  The linter's cadence checks are warnings. Keep positive and negative text
+  fixtures for them. Record the cold reader's conclusion before opening the
+  storyboard. Preserve the presenter's approved position and trace substantive
+  changes to the source.
+- Keep sentence-shape editing rules in `writing-human-prose` and the evidence
+  and its limits in the skill's references. Check rewrites for lost facts and
+  qualifications.
 - Roadmap safety rules any change must keep, each with a test: text the tool
   writes is neutralized (no line GitLab would run as a quick action, one-line
   titles), hand text holding such a line holds back only that one write, a

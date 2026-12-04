@@ -15,8 +15,8 @@ straight to prose produces generic, unsourced, AI-sounding writing that then nee
 **REQUIRED SUB-SKILLS:**
 - `structuring-web-nonfiction` for the shape: lede, nut graf, section order, scannability,
   how to present data and charts, and the moves for each form.
-- `writing-human-prose` for the sentences: craft rules, the AI-tells blacklist, and the
-  mandatory review pass.
+- `writing-human-prose` for the sentence craft rules and the mandatory word
+  and sentence-shape pass.
 
 This skill is the process around those two.
 
@@ -78,10 +78,10 @@ should not sprout invented scenes, and a personal piece should not read like a b
 ### 5. Review twice
 
 Run both passes, not one:
-- **AI-tells pass**: the mandatory second pass from `writing-human-prose`.
+- **Word and sentence-shape pass**: the mandatory second pass from `writing-human-prose`.
 - **Structure and craft pass**: check against `structuring-web-nonfiction` (is the point in
   the lede, is there a nut graf, does it scan, are charts honest and sourced), that each
-  section's first sentence is concrete and its last lands a point (see `writing-human-prose`),
+  section opens on something concrete and ends on the last fact or action,
   and that every claim is sourced or flagged.
 
 For anything that matters, get an independent pass too: `reviewing-nonfiction` dispatches a
@@ -100,7 +100,7 @@ Audience:    (who, what they know)
 Length:      (rough target)
 Structure:   (narrative / thematic / chronological; thesis or explain-only)
 Data/visuals:(charts, tables, images? inline citations?)
-Non-negotiables: no em dashes; no AI tells (writing-human-prose); every claim sourced.
+Non-negotiables: no em dashes, word and sentence-shape pass, every claim sourced.
 ```
 
 ## Common mistakes

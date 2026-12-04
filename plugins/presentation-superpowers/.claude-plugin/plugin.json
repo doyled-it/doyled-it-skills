@@ -1,0 +1,20 @@
+{
+  "name": "presentation-superpowers",
+  "description": "A gated workflow for PowerPoint decks that non-specialists can follow. Includes intake, an approved storyboard, a build through the pptx skill (python-pptx fallback), sentence-shape lint, per-slide render and independent cold-read review. Composes anthropic-skills:pptx, dataviz and writing-human-prose by name. Start with the building-presentations skill.",
+  "version": "0.2.0",
+  "author": {
+    "name": "doyled-it"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "presentations",
+    "powerpoint",
+    "pptx",
+    "slides",
+    "storyboard",
+    "briefing",
+    "review",
+    "plain-language",
+    "workflow"
+  ]
+}

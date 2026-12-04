@@ -30,8 +30,10 @@ The skills in the plugin:
 - **structuring-web-nonfiction**: the shape of a web piece: lede, nut graf, inverted pyramid,
   scannability (NN/g), honest data and charts (Knaflic, Cairo, Tufte), and a rule-set per form
   (essay, science, data, argument, archive, guide). Grounded in named sources.
-- **writing-human-prose**: sentence craft (Orwell, Zinsser, Strunk & White, McPhee, Clark,
-  Gutkind), the AI-tells blacklist, and the mandatory proofread pass.
+- **writing-human-prose** draws on Orwell, Zinsser, Strunk & White, McPhee, Clark
+  and Gutkind for sentence craft. It checks vocabulary, repeated sentence shapes and
+  choppy runs in a required edit pass. Check each rewrite against its source
+  to keep facts and qualifications intact.
 - **reviewing-nonfiction**: the independent, adversarial review (fact-check, structure, data,
   craft, tells).
 - **writing-software-docs**: technical documentation organized by reader need with the
@@ -43,6 +45,52 @@ The skills in the plugin:
 For an interactive data-story site, run `writing-nonfiction` for the research and prose and
 `superpowers` for the implementation under one plan (see the "Combining with code" section in the
 writing-nonfiction skill).
+
+### presentation-superpowers
+
+A gated workflow for PowerPoint (.pptx) decks that a non-specialist audience can follow and
+that do not read as AI-generated. Start with **building-presentations**. It runs the phases:
+
+1. **Intake**: the audience and a persona for the cold read, their familiarity, the
+   decision, the format (projected, read-ahead, or both), the time slot, any prescribed
+   structure (for example a meeting that mandates four named slides), the template deck,
+   the presenter's confirmed position and decision rule, and the source for every number.
+2. **Storyboard** pairs a small sentence-case topic label with a one-clause claim
+   title. Aim for about 12 words and at most one number. Record the supporting
+   evidence, plain-language check, speaker notes and appendix pointers for each
+   slide. Give reasons in the body and organize the appendix by the questions
+   readers will ask. Read the titles aloud in order to check the argument,
+   the wording and any repeated cadence. Get approval before building slides.
+3. **Build** through the `anthropic-skills:pptx` skill (referenced by name, never copied;
+   its license forbids it), with a python-pptx fallback when that skill is absent.
+4. **Verify** with `lint_deck.py` and `render_deck.sh`, then inspect every slide image and
+   record what was checked.
+5. **Review** records what an independent reader understands the conclusion to
+   be before opening the storyboard. The reviewer returns PASS or
+   CHANGES_REQUIRED with exact fixes.
+6. **Deliver** to a new versioned file only after PASS.
+
+The skills: **building-presentations** (the workflow and its gates), **designing-slides**
+(answer first, assertion-evidence, coherence and signaling, plain language for terms of art,
+data and uncertainty, projected versus read-ahead density, the appendix, accessibility, and
+slide-level AI tells, each rule with its evidence strength and a `references/sources.md`),
+and **reviewing-presentations** (cold read, ghost deck, jargon audit, numbers traced to named
+sources, AI-tell pass). Charts are delegated to `dataviz` and sentence-level prose to
+`writing-human-prose` when available.
+
+`lint_deck.py` (run with `uv run --with python-pptx python lint_deck.py deck.pptx
+[--main-slides N] [--format read-ahead|projected|both] [--jargon terms.txt] [--json]`) checks
+titles, density, fonts, notes, source lines, dashes, emoji, AI vocabulary, closer slides,
+bullet and title uniformity, the main-slide count (slides after a divider titled "Appendix"
+or "Backup" are appendix), and listed terms of art left undefined on main slides. Every
+threshold sits in one config block with its source or the label "proposed". Cadence
+warnings cover title pivots, reasons introduced by "because", final lists,
+all-caps labels above titles, repeated openings on adjacent main slides,
+repeated title templates, and runs of short sentences in body
+text and notes. Read the hits in context and fix or justify them before approval.
+`render_deck.sh` turns a deck into one PNG per slide with LibreOffice and poppler
+(`brew install --cask libreoffice poppler` on macOS) and names the missing tool when one is
+absent. The skills compose by name; none of the pptx skill is vendored.
 
 ## Development
 
@@ -269,6 +317,7 @@ For manual Claude Code installation, add both marketplaces and install the plugi
 /plugin install roadmap@doyled-it-skills
 /plugin install nonfiction-superpowers@doyled-it-skills
 /plugin install printable-parts@doyled-it-skills
+/plugin install presentation-superpowers@doyled-it-skills
 ```
 
 The **dungeon-master-loop** plugin installs project-scoped instead (see Tabletop above),
@@ -339,11 +388,14 @@ marketplace command until it is published; test a local plugin path for local ed
 
 ## Validation
 
-Run `bash scripts/check.sh` with Bash, Node.js 18+, uv or Python 3.11+, and ShellCheck
-installed. It checks policy conflicts, plugin metadata, installer behavior in
-disposable homes, the roadmap command against recorded forge responses, syntax,
-and shell lint. No actual plugin installation or account configuration
-is performed by those tests.
+Run `bash scripts/check.sh` with Bash, Node.js 18+, uv, and ShellCheck installed (uv or
+Python 3.11+ for the roadmap tests; the presentation tests need uv to fetch python-pptx).
+It checks policy conflicts, plugin metadata, installer behavior in
+disposable homes, the roadmap command against recorded forge responses, the
+presentation linter and render script against fixture decks built at test time,
+syntax, and shell lint. No actual plugin installation or account configuration
+is performed by those tests. The presentation tests skip the real-render smoke test
+unless `soffice` and `pdftoppm` are installed.
 
 Run `bash tests/codegraph_smoke.sh` with CodeGraph and uv installed for real CLI
 fixtures: cold and stale indexes, a hub with sibling indexes, an unsupported-only

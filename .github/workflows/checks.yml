@@ -2,9 +2,10 @@ name: checks
 
 # Runs the repo gate (scripts/check.sh) on every pull request and on pushes to
 # main: the policy tests, the installer test, the printable-parts geometry and
-# hook tests, the roadmap command tests, syntax, ShellCheck, and the whitespace
-# check. The gate needs Bash, Node 18+, Python 3.11+, and ShellCheck; the
-# runner's python3 is new enough, so no extra Python setup is required.
+# hook tests, the roadmap command tests, the presentation linter tests, syntax,
+# ShellCheck, and the whitespace check. The gate needs Bash, Node 18+, Python
+# 3.11+, uv (the presentation tests fetch python-pptx through it), and
+# ShellCheck; the runner's python3 is new enough for the roadmap tests.
 
 on:
   pull_request:
@@ -22,6 +23,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
       - name: Install ShellCheck
         run: sudo apt-get update && sudo apt-get install -y shellcheck
       - name: Run scripts/check.sh
