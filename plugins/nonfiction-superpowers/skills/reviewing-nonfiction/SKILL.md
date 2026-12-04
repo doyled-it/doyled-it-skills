@@ -31,9 +31,9 @@ Tell it to review and report, not to rewrite. It checks, in order:
    `structuring-web-nonfiction`.)
 3. **Data and charts.** Honest axes, takeaway titles, a source on every chart, uncertainty
    shown where the data is estimated. (Check against `structuring-web-nonfiction`.)
-4. **Craft and AI tells.** Run the `writing-human-prose` blacklist: em dashes, "not just X but
-   Y", antithesis reversals, banned words, summary kickers, rule-of-three padding. Then the
-   craft bar: concrete openings, varied sentences, a real ending.
+4. **Craft.** Run the `writing-human-prose` word and sentence-shape checks.
+   Look for runs of short sentences. Check for concrete openings and endings
+   that leave the reader with the last fact or action.
 5. **Form fit.** Does it follow the chosen form's rule-set (essay, science, data, argument,
    archive, guide)?
 
@@ -53,7 +53,8 @@ the six essay forms; they do not apply.
 3. **Placement and links.** The page matches the agreed placement plan and links related types
    instead of repeating them.
 4. **Visible gaps.** Needed unconfirmed steps carry a `TODO(confirm)` marker.
-5. **Craft and AI tells.** Run the `writing-human-prose` blacklist as usual.
+5. **Craft.** Run the `writing-human-prose` word and sentence-shape checks.
+   Look for runs of short sentences.
 
 ## The writer's job after review
 

@@ -1,0 +1,58 @@
+[
+  {
+    "label": "Mission alignment",
+    "title": "Defenders must check programs for known flaws without the source code.",
+    "body": [
+      "A folded map, with no street index (its alphabetical list)",
+      "Which main road (the avenue) is closest",
+      "Which side of it",
+      "Which nearby stops have bench seats",
+      "Where the footpath crosses it",
+      "Maps often show smaller streets without their names. Our volunteers carry printed maps and use the regional directory for streets that lack signs.",
+      "Source: volunteer guide."
+    ]
+  },
+  {
+    "label": "Technical approach",
+    "title": "Twenty AI models answered the same questions about 240 open-source programs.",
+    "body": [
+      "Several paper maps (public copies), district names and index pages removed",
+      "The volunteers took the afternoon route and used a printed map. Most of them also took side streets with a marked footpath or a sign.",
+      "Printed instructions, with an address, direct each visitor to the entrance beside the public stairs",
+      "Walking route: starting just north of the station, the volunteers followed the path to the library.",
+      "Our maps show streets within the district. We traced each route from the station to the entrance.",
+      "Source: walking guide and street directory."
+    ]
+  },
+  {
+    "label": "Findings",
+    "title": "The best model named the exact version in 35% of programs.",
+    "body": [
+      "Find the station",
+      "Read the sign",
+      "Name the closest stop",
+      "Point to the footpath entrance",
+      "East route",
+      "West route (via the stairs)",
+      "The blue line starts at the public stairs. The east route goes past the library and through the small park. The west route leads across the station entrance and down the avenue.",
+      "Source: drawing in the volunteer guide. Crossings appear as marks on both routes."
+    ]
+  },
+  {
+    "label": "Limitations",
+    "title": "The benchmark is ready for the shared catalog as it stands.",
+    "body": [
+      "Notice at the south entrance",
+      "What visitors see",
+      "Directions for the morning walk",
+      "The posted notices show the station entrance. Staff place the printed guides beside the library doors.",
+      "Public footpaths open",
+      "Use the crossing by the stairs",
+      "Each visitor signs in",
+      "Doors may close after sunset",
+      "South courtyard only",
+      "North courtyard and library open in spring",
+      "Source: notice on the library doors."
+    ]
+  }
+]

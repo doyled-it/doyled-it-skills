@@ -30,8 +30,10 @@ The skills in the plugin:
 - **structuring-web-nonfiction**: the shape of a web piece: lede, nut graf, inverted pyramid,
   scannability (NN/g), honest data and charts (Knaflic, Cairo, Tufte), and a rule-set per form
   (essay, science, data, argument, archive, guide). Grounded in named sources.
-- **writing-human-prose**: sentence craft (Orwell, Zinsser, Strunk & White, McPhee, Clark,
-  Gutkind), the AI-tells blacklist, and the mandatory proofread pass.
+- **writing-human-prose** draws on Orwell, Zinsser, Strunk & White, McPhee, Clark
+  and Gutkind for sentence craft. It checks vocabulary, repeated sentence shapes and
+  choppy runs in a required edit pass. Check each rewrite against its source
+  to keep facts and qualifications intact.
 - **reviewing-nonfiction**: the independent, adversarial review (fact-check, structure, data,
   craft, tells).
 - **writing-software-docs**: technical documentation organized by reader need with the
@@ -52,18 +54,20 @@ that do not read as AI-generated. Start with **building-presentations**. It runs
 1. **Intake**: the audience and a persona for the cold read, their familiarity, the
    decision, the format (projected, read-ahead, or both), the time slot, any prescribed
    structure (for example a meeting that mandates four named slides), the template deck,
-   and the source for every number.
-2. **Storyboard**: one row per main slide (a claim title, the single piece of evidence, a
-   plain-language check, the speaker note, the appendix slides it points to), the appendix
-   organized by the questions the audience will ask, and the ghost-deck test. The person
-   approves it before any slide is built.
+   the presenter's confirmed position and decision rule, and the source for every number.
+2. **Storyboard** pairs a small sentence-case topic label with a one-clause claim
+   title. Aim for about 12 words and at most one number. Record the supporting
+   evidence, plain-language check, speaker notes and appendix pointers for each
+   slide. Give reasons in the body and organize the appendix by the questions
+   readers will ask. Read the titles aloud in order to check the argument,
+   the wording and any repeated cadence. Get approval before building slides.
 3. **Build** through the `anthropic-skills:pptx` skill (referenced by name, never copied;
    its license forbids it), with a python-pptx fallback when that skill is absent.
 4. **Verify** with `lint_deck.py` and `render_deck.sh`, then inspect every slide image and
    record what was checked.
-5. **Review**: an independent reviewer that did not build the deck reads it cold as the
-   stated persona (`reviewing-presentations`) and returns PASS or CHANGES_REQUIRED with exact
-   fixes.
+5. **Review** records what an independent reader understands the conclusion to
+   be before opening the storyboard. The reviewer returns PASS or
+   CHANGES_REQUIRED with exact fixes.
 6. **Deliver** to a new versioned file only after PASS.
 
 The skills: **building-presentations** (the workflow and its gates), **designing-slides**
@@ -79,8 +83,11 @@ sources, AI-tell pass). Charts are delegated to `dataviz` and sentence-level pro
 titles, density, fonts, notes, source lines, dashes, emoji, AI vocabulary, closer slides,
 bullet and title uniformity, the main-slide count (slides after a divider titled "Appendix"
 or "Backup" are appendix), and listed terms of art left undefined on main slides. Every
-threshold sits in one config block with its source or the label "proposed"; the word
-ceilings are proposed values, because no study gives a words-per-slide number.
+threshold sits in one config block with its source or the label "proposed". Cadence
+warnings cover title pivots, reasons introduced by "because", final lists,
+all-caps labels above titles, repeated openings on adjacent main slides,
+repeated title templates, and runs of short sentences in body
+text and notes. Read the hits in context and fix or justify them before approval.
 `render_deck.sh` turns a deck into one PNG per slide with LibreOffice and poppler
 (`brew install --cask libreoffice poppler` on macOS) and names the missing tool when one is
 absent. The skills compose by name; none of the pptx skill is vendored.

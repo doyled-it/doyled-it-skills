@@ -22,7 +22,8 @@ Speaker notes are checked for tells but not counted.
 Limits, stated plainly: the checks read text and explicit run formatting
 only. Font sizes inherited from the theme are not resolved, so the font
 check sees only sizes set on a run. The sentence-title check is a verb
-lexicon heuristic. The jargon check is a proximity heuristic (see
+lexicon heuristic. Cadence warnings use text patterns and label geometry.
+The jargon check is a proximity heuristic (see
 `defined_near`). None of this replaces looking at the rendered slides.
 """
 
@@ -61,8 +62,24 @@ CONFIG = {
         "source": "proposed: appendix is reference material, so higher than main",
     },
     "title_max_words": {
-        "value": 18,
-        "source": "proposed: Ball says under 15 words (practitioner); Alley says about two lines",
+        "value": 12,
+        "source": "proposed: the designing-slides target for one-clause titles",
+    },
+    "short_sentence_words": {
+        "value": 8,
+        "source": "proposed: inspect sentences below this length for choppy runs",
+    },
+    "short_sentence_min_words": {
+        "value": 3,
+        "source": "proposed: short pointer labels and appendix IDs break a prose run",
+    },
+    "short_sentence_run": {
+        "value": 3,
+        "source": "proposed: minimum consecutive short sentences worth reviewing",
+    },
+    "single_word_label_min_letters": {
+        "value": 5,
+        "source": "proposed: avoid flagging short acronyms above titles",
     },
     "min_font_pt": {
         "value": 10,
@@ -331,8 +348,29 @@ BASE_VERBS = {
     "exceed", "surpass", "lag", "lift", "cap", "bound", "hurt", "risk", "wrap",
     "fit", "set", "put", "list", "map", "count", "add", "remove", "replace",
     "retain", "tie", "link", "feed", "drive", "reflect", "review",
-    "rerun", "re-run", "rebuild", "ground", "strengthen", "weaken", "lack",
+    "rerun", "re-run", "rebuild", "ground", "strengthen", "weaken", "lack", "name",
 }  # fmt: skip
+
+PIVOT_WORDS = r"(?:but|so|because|while|yet|though|although|whereas)\b"
+COMMA_PIVOT = re.compile(rf",\s*{PIVOT_WORDS}", re.IGNORECASE)
+TITLE_REASON = re.compile(r"\bbecause\b", re.IGNORECASE)
+FINAL_LIST_TAIL = re.compile(
+    rf",\s+(?!\d|{PIVOT_WORDS})"
+    r"(?P<middle>[\w'’–-]+(?:\s+[\w'’–-]+)*?)"
+    r"(?:,\s*(?:(?P<serial>and|or)\s+)?|\s+(?P<join>and|or)\s+)"
+    r"(?P<last>[\w'’–-]+(?:\s+[\w'’–-]+)*)[.!?]?$",
+    re.IGNORECASE,
+)
+INTRODUCTORY_PHRASE = re.compile(
+    r"^(?:after|and|as|at|before|by|during|for|from|if|in|on|or|since|that|then|"
+    r"through|under|when|which|who|whom|whose|with)\b",
+    re.IGNORECASE,
+)
+SENTENCE_END = re.compile(r"""[.!?]+["'’”)\]]*(?=\s|$)""")
+ABBREVIATION = re.compile(
+    r"(?<!\w)(?:[A-Z]|Mr|Mrs|Ms|Dr|Prof|St|vs|etc|e\.g|i\.e|[A-Z](?:\.[A-Z])+)"
+    r"\.$"
+)
 
 
 # --------------------------------------------------------------------------
@@ -413,6 +451,41 @@ def paragraph_is_bullet(paragraph, shape) -> bool:
     return paragraph.text.lstrip().startswith(("\u2022", "- ", "* "))
 
 
+def uppercase_labels(slide, title_shape) -> list[str]:
+    """Find likely labels using top-level textbox geometry."""
+    if title_shape is None or None in (
+        title_shape.left,
+        title_shape.top,
+        title_shape.width,
+    ):
+        return []
+    labels = []
+    for shape in slide.shapes:
+        if (
+            not shape.has_text_frame
+            or None in (shape.left, shape.top, shape.width, shape.height)
+            or shape.top >= title_shape.top
+            or shape.top + shape.height > title_shape.top
+            or shape.left >= title_shape.left + title_shape.width
+            or shape.left + shape.width <= title_shape.left
+        ):
+            continue
+        lines = shape.text_frame.text.strip().splitlines()
+        if len(lines) != 1:
+            continue
+        label = lines[0]
+        words = re.findall(r"[^\W\d_]+", label)
+        if label.isupper() and (
+            len(words) > 1
+            or (
+                words
+                and len(words[0]) >= CONFIG["single_word_label_min_letters"]["value"]
+            )
+        ):
+            labels.append(label)
+    return labels
+
+
 def read_slide(slide, number: int, slide_width=None, slide_height=None) -> dict:
     title_shape = slide.shapes.title
     title = None
@@ -421,12 +494,14 @@ def read_slide(slide, number: int, slide_width=None, slide_height=None) -> dict:
 
     body_paras = []  # dicts: text, words, bullet, bold_lead
     body_texts = []
+    body_frames = []
     font_runs = []  # (pt, in_source_line)
     has_chart = has_table = False
 
     def take_frame(frame, shape, is_title: bool):
         frame_text = frame.text.strip()
         source_like = frame_text.lower().startswith("source")
+        frame_paragraphs = []
         for paragraph in frame.paragraphs:
             text = paragraph_text(paragraph).strip()
             for run in paragraph.runs:
@@ -447,6 +522,9 @@ def read_slide(slide, number: int, slide_width=None, slide_height=None) -> dict:
                 }
             )
             body_texts.append(text)
+            frame_paragraphs.append(text.replace("\v", " "))
+        if frame_paragraphs and not source_like:
+            body_frames.append(frame_paragraphs)
 
     for shape in iter_shapes(slide.shapes):
         if getattr(shape, "has_chart", False) and shape.has_chart:
@@ -479,6 +557,8 @@ def read_slide(slide, number: int, slide_width=None, slide_height=None) -> dict:
         "layout": slide.slide_layout.name,
         "visible": visible,
         "body_paragraphs": body_paras,
+        "body_frames": body_frames,
+        "uppercase_labels": uppercase_labels(slide, title_shape) if title else [],
         "notes": notes,
         "has_notes": bool(notes),
         "words": len(word_list(visible)),
@@ -718,6 +798,85 @@ def check_jargon(slides, terms, out: Findings):
                 )  # fmt: skip
 
 
+def ends_in_list(title: str) -> bool:
+    # A prepositional lead-in often has a comma unrelated to a list.
+    lead, sep, tail = title.partition(",")
+    if sep and INTRODUCTORY_PHRASE.match(lead) and not has_verb(word_list(lead)):
+        title = tail
+    match = FINAL_LIST_TAIL.search(title)
+    if not match:
+        return False
+    if match["join"] or match["serial"]:
+        # A claim can introduce the list inline. Check for a plausible noun
+        # at the end of that first item, without treating "costs" as a verb.
+        first_item_end = re.search(r"\b([^\W\d_]+)\s*$", title[: match.start()])
+        if not first_item_end:
+            return False
+        word = first_item_end[1].lower()
+        if word in SMALL_WORDS or word in IRREGULAR_VERBS:
+            return False
+        if not word.endswith("s") and has_verb([word]):
+            return False
+    return all(
+        not INTRODUCTORY_PHRASE.match(item) and not has_verb(word_list(item))
+        for item in (match["middle"], match["last"])
+    )
+
+
+def has_short_sentence_run(paragraphs) -> bool:
+    run = 0
+    minimum = CONFIG["short_sentence_min_words"]["value"]
+    limit = CONFIG["short_sentence_words"]["value"]
+    for paragraph in paragraphs:
+        start = 0
+        for end in SENTENCE_END.finditer(paragraph):
+            if ABBREVIATION.search(paragraph[start : end.end()]):
+                continue
+            words = len(word_list(paragraph[start : end.start()]))
+            start = end.end()
+            run = run + 1 if minimum <= words < limit and "?" not in end[0] else 0
+            if run >= CONFIG["short_sentence_run"]["value"]:
+                return True
+        if paragraph[start:].strip():
+            run = 0
+    return False
+
+
+def check_sentence_shape(slide, out: Findings):
+    n = slide["number"]
+    title = slide["title"]
+    if title and COMMA_PIVOT.search(title):
+        out.add(
+            n, "title-comma-pivot", "warning", "title has a comma before a pivot word",
+            "State one claim. Put its reason or contrast in the slide body.",
+        )  # fmt: skip
+    if title and TITLE_REASON.search(title):
+        out.add(
+            n, "title-reason", "warning", "title contains 'because'",
+            "State the claim in the title and give its reason in the body.",
+        )  # fmt: skip
+    if title and ends_in_list(title):
+        out.add(
+            n, "title-final-list", "warning", "title appears to end in a list of three",
+            "Put the items in the slide body and state the finding in the title.",
+        )  # fmt: skip
+    for label in slide["uppercase_labels"]:
+        out.add(
+            n, "label-all-caps", "warning", f"label above the title is all caps: '{label}'",
+            "Use sentence case for the topic label.",
+        )  # fmt: skip
+    for source, blocks in (
+        ("body text", slide["body_frames"]),
+        ("notes", [slide["notes"].replace("\v", " ").splitlines()]),
+    ):
+        if any(has_short_sentence_run(block) for block in blocks):
+            out.add(
+                n, "short-sentence-run", "warning",
+                f"run of short sentences in {source}",
+                "Read the passage aloud. Join closely related ideas where it improves the flow.",
+            )  # fmt: skip
+
+
 def check_slide(slide, fmt, allowed, out: Findings):
     n = slide["number"]
     section = slide["section"]
@@ -773,6 +932,7 @@ def check_slide(slide, fmt, allowed, out: Findings):
     elif CLOSER_TITLE.match(slide["visible"].strip()):
         out.add(n, "closer-slide", "error", "closer slide", "Remove it.")
 
+    check_sentence_shape(slide, out)
     ceiling_key = "main_words_max" if section == "main" else "appendix_words_max"
     ceiling = CONFIG[ceiling_key]["value"][fmt]
     if slide["words"] > ceiling:
@@ -835,6 +995,38 @@ def check_slide(slide, fmt, allowed, out: Findings):
         check_text_tells(slide, "notes", slide["notes"], allowed, out)
 
 
+def check_adjacent_titles(slides, colon_form, out: Findings):
+    previous_opening = previous_form = None
+    for slide in slides:
+        title = slide["title"] if slide["section"] != "divider" else None
+        opening = form = None
+        if title:
+            if slide["section"] == "main" and not title.endswith("?"):
+                words = re.findall(r"[^\W\d_]+", title.lower())
+                opening = next((w for w in words if w not in {"a", "an", "the"}), None)
+                if opening == "we":
+                    opening = None
+            if COMMA_PIVOT.search(title):
+                form = "comma and pivot"
+            elif colon_form.match(title):
+                form = "label and colon"
+            elif ends_in_list(title):
+                form = "final list of three"
+        if opening and opening == previous_opening:
+            out.add(
+                slide["number"], "title-repeated-opening", "warning",
+                f"adjacent titles begin with the same word ('{opening}')",
+                "Read the titles aloud in order and check whether the repetition helps.",
+            )  # fmt: skip
+        if form and form == previous_form:
+            out.add(
+                slide["number"], "title-repeated-template", "warning",
+                f"adjacent titles repeat the same pattern ({form})",
+                "Use the claim on each slide to choose its wording.",
+            )  # fmt: skip
+        previous_opening, previous_form = opening, form
+
+
 def check_deck(slides, args, fmt, out: Findings):
     main = [s for s in slides if s["section"] == "main"]
     if args.main_slides is not None and len(main) != args.main_slides:
@@ -862,6 +1054,7 @@ def check_deck(slides, args, fmt, out: Findings):
     low = CONFIG["title_colon_prefix_min"]["value"]
     high = CONFIG["title_colon_prefix_max"]["value"]
     colon_form = re.compile(rf"^[^:]{{{low},{high}}}:\s+\S")
+    check_adjacent_titles(slides, colon_form, out)
     colon = [s for s in content if colon_form.match(s["title"])]
     limit = CONFIG["title_colon_share_max"]["value"]
     if (

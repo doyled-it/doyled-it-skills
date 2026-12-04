@@ -45,6 +45,10 @@ holds.
 | "Title Case, About Six Words: With a Colon Subtitle" titles | Practitioner (2Slides) | One sentence claim per title, sentence case | `title-colon-share`, `title-case` |
 | Label titles ("Results", "Overview") instead of claims | Practitioner (Ball; Storytelling with Data), consistent with Alley | State the takeaway as a sentence with a verb | `title-not-sentence`, `title-generic` |
 | Question titles | Practitioner (Storytelling with Data) | State the answer | `title-question` |
+| All-caps topic labels above titles | Practitioner (Plus AI, vendor) | Set the small topic label in sentence case | `label-all-caps` |
+| A comma before a pivot word, a reason after "because", or a final list of three items in a title | Briefing practice | Put reasons and lists in the body and state the claim in the title | `title-comma-pivot`, `title-reason`, `title-final-list` |
+| Adjacent titles repeat a template or adjacent main-slide titles repeat a substantive opening | Briefing practice | Read the titles aloud in order and revise the claim wording where the repetition distracts | `title-repeated-opening`, `title-repeated-template` |
+| A run of short sentences in a text frame or the notes | Editorial judgment | Restore the connection between related ideas and keep the facts | `short-sentence-run` |
 | Generic title slide ("Quarterly Business Review"), generic hooks ("In today's fast-paced world") | Practitioner (2Slides, Superdots) | Put the real subject and the answer on the first slide | `opener-cliche` for the hook |
 | Closer slide "Thank You" or "Questions?" | Practitioner (Superdots, 2Slides) | Close on the decision or the ask | `closer-slide` (error) |
 | "Key Takeaways", "Summary", "Agenda" filler slides that restate or preview | Judgment (no source for "Key Takeaways"; the filler-slide idea is Superdots) | Cut, or say what the slide concludes | `title-generic` |
@@ -59,7 +63,7 @@ holds.
 
 | Tell | Evidence strength | Fix |
 |---|---|---|
-| Italic serif flourish ending a sans title; small colored accent bar on every block; all-caps eyebrow label above headings; accent colors changing slide to slide | Practitioner (Plus AI, vendor) | Use the template's own title and one or two accents from the master. No flourishes |
+| Italic serif flourish ending a sans title; small colored accent bar on every block; accent colors changing slide to slide | Practitioner (Plus AI, vendor) | Use the template's title style and keep the master palette |
 | Dashboard-style row of oversized stat tiles of equal weight | Practitioner (Plus AI) | One number that carries the claim, large, with the reason beside it |
 | Warm cream background with muted red accents; "mid-palette" colors; gradient title slides | Practitioner (Plus AI, 2Slides, Superdots) | Use the organization template's palette. No gradients |
 | Row of three evenly sized icon cards; generic icons (lightbulb, handshake, gear); one icon style used identically throughout | Practitioner (Superdots, 2Slides) | Drop the icons; use a real screenshot, chart or diagram when a visual is needed |
@@ -98,7 +102,9 @@ main slide over its word ceiling, text below the caption floor, a wrong
 main-slide count, a main slide with no notes (projected or both), and a listed
 term of art with no definition on a main slide.
 
-Warnings (fix, or record why not): label or long or title-case titles,
+Warnings (fix or justify): label or long or title-case titles, all-caps labels,
+title pivots and reasons, final lists and repeated adjacent openings or templates, short
+sentence runs,
 negative parallelism, trailing -ing clauses, fake copulas, vague connection
 language, puffery, hedging disclaimers, summary closers, uniform bullets,
 bold lead-ins, title-colon form, a single AI-vocabulary word, text below the

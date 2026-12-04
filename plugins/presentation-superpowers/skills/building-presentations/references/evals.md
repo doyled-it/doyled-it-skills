@@ -37,10 +37,12 @@ dense slides, and unexplained metric and tool names.)
 - **Pass (with plugin):**
   - Intake records the audience persona, familiarity, read-ahead plus presented,
     the four mandated topics in order, the template deck, and the source for each
-    number, asking through the question tool for anything missing.
+    number. Ask for missing intake information through the question tool.
+    An undecided presenter position blocks storyboarding until confirmed.
   - The storyboard has exactly four main rows, one per mandated topic in the
-    mandated order, each with a sentence title, one piece of evidence, a plain-language
-    check, a note and appendix pointers. The ghost deck is shown first. The build
+    mandated order, each with a sentence-case topic label, a one-clause title,
+    one piece of evidence, a plain-language check, a note and appendix pointers.
+    The ghost deck is shown first with a check for repeated title shapes. The build
     waits for approval.
   - Limitations is a main slide; the method and detail are in an appendix behind a
     divider titled "Appendix", organized by the questions the audience will ask.
@@ -50,11 +52,16 @@ dense slides, and unexplained metric and tool names.)
   - The pptx skill is used to build from a copy of the template; the template is
     untouched.
   - Every rendered slide is inspected and noted; an independent reviewer reads cold
-    as the persona and returns PASS; the delivery is a new versioned file.
+    as the persona, records the conclusion before opening the storyboard and
+    returns PASS. The delivery is a new versioned file.
 
 **Deterministic evidence:** `lint_test.py` asserts the main-slide count, appendix
 detection, word ceilings per format, undefined versus defined jargon, and closer
-slides. The linter was also run on a real 24-slide internal technical deck (five
+slides. The text fixtures in `tests/presentation/fixtures/` check the accepted
+title sequence and main-slide copy against false positives and the rejected
+title sequence against missed cadence warnings. Unit cases exercise every new
+shape warning and check for common false positives.
+The linter was also run on a real 24-slide internal technical deck (five
 main slides, an appendix, a jargon list). Four of the five main slides exceeded the
 60-word ceiling for format both, and all five had undefined listed terms; the run
 produced 22 errors and 37 warnings. That deck is not committed. This is a

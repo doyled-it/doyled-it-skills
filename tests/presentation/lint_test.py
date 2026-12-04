@@ -133,9 +133,9 @@ def clean_deck():
     prs = Presentation()
     bodies = [
         ["Small programs are easy.", "The model reads them whole."],
-        ["Big programs overflow the context.", "The model skims.", "It misses calls."],
+        ["The model skims some large programs and misses calls."],
         ["A short checklist helps."],
-        ["Labels are noisy.", "We fix the labels first.", "Then we rerun."],
+        ["We will rerun the test after we fix the noisy labels."],
     ]
     for title, body in zip(MAIN_TITLES, bodies):
         add_slide(prs, title, body)
@@ -303,6 +303,195 @@ class TestTitles(LintCase):
             add_slide(prs, t, ["Body text."])
         _rc, report, _ = self.lint(prs)
         self.assertIn("title-colon-share", self.codes(report, "warning"))
+
+
+class TestSentenceShape(LintCase):
+    def lint_fixture(self, name):
+        path = Path(__file__).with_name("fixtures") / f"{name}.json"
+        prs = Presentation()
+        for row in json.loads(path.read_text()):
+            slide = add_slide(prs, row["title"])
+            if row.get("label"):
+                add_textbox(slide, row["label"], top_in=0.05).height = Inches(0.15)
+            for block in row.get("body", []):
+                add_textbox(slide, block)
+        return self.lint(prs, "--format", "read-ahead")
+
+    def test_approved_main_slide_copy_passes_cadence_checks(self):
+        # The source deck's density exception is separate from this check.
+        _rc, report, _ = self.lint_fixture("approved_main_slides")
+        self.assertFalse(
+            {
+                "title-comma-pivot",
+                "title-reason",
+                "title-final-list",
+                "label-all-caps",
+                "short-sentence-run",
+                "title-repeated-opening",
+                "title-repeated-template",
+                "title-too-long",
+                "title-not-sentence",
+            }
+            & set(self.codes(report)),
+            report["findings"],
+        )
+
+    def test_rejected_title_sequence(self):
+        _rc, report, _ = self.lint_fixture("rejected_titles")
+        for code, slides in {
+            "title-comma-pivot": [1, 3],
+            "title-final-list": [3],
+            "title-reason": [4],
+            "title-too-long": [1, 2, 3, 4],
+        }.items():
+            findings = [f for f in report["findings"] if f["code"] == code]
+            self.assertEqual([f["slide"] for f in findings], slides, code)
+            self.assertTrue(all(f["severity"] == "warning" for f in findings))
+
+    def test_comma_pivot_matches_all_connectors(self):
+        prs = Presentation()
+        connectors = (
+            "but",
+            "so",
+            "because",
+            "while",
+            "yet",
+            "though",
+            "although",
+            "whereas",
+        )
+        for connector in connectors:
+            add_slide(prs, f"Capacity fell, {connector} demand rose")
+        rc, report, _ = self.lint(prs)
+        self.assertEqual(rc, 0)
+        self.assertEqual(
+            self.codes(report, "warning").count("title-comma-pivot"), len(connectors)
+        )
+
+    def test_because_flags_even_without_a_comma(self):
+        prs = Presentation()
+        add_slide(prs, "Wait times fell because clinics hired more staff.")
+        _rc, report, _ = self.lint(prs)
+        self.assertIn("title-reason", self.codes(report, "warning"))
+        self.assertNotIn("title-comma-pivot", self.codes(report))
+
+    def test_final_list_accepts_oxford_comma_and_skips_numbers(self):
+        prs = Presentation()
+        add_slide(prs, "Readers asked about costs, dates, and access.")
+        add_slide(prs, "Our records cover 1,200 units and five sites.")
+        add_slide(prs, "In June, the team met and agreed on a price.")
+        add_slide(prs, "The estimate covers rent, staff time, materials.")
+        add_slide(prs, "The schedule, a draft, needs one change.")
+        for title in (
+            "Clinics cut waits in 2025, and staff gained time and flexibility.",
+            "The pilot ran in Boston, then expanded to Austin and Denver.",
+            "Reviewers need source code, which the programs lack and models cannot read.",
+            "Wait times fell in March, when the new form launched and staff retrained.",
+            "Staff, space, and funding limit growth at small clinics.",
+            "The clinic closed, chairs and tables still inside.",
+        ):
+            add_slide(prs, title)
+        _rc, report, _ = self.lint(prs)
+        self.assertEqual(
+            [f["slide"] for f in report["findings"] if f["code"] == "title-final-list"],
+            [1, 4],
+        )
+        self.assertNotIn("title-repeated-template", self.codes(report))
+
+    def test_label_is_above_title_and_contains_more_than_a_short_acronym(self):
+        prs = Presentation()
+        slide = add_slide(prs, MAIN_TITLES[0], ["BODY CALLOUT"])
+        for label in ("TECHNICAL APPROACH", "NASA", "Results and limits"):
+            add_textbox(slide, label, top_in=0.05).height = Inches(0.15)
+        _rc, report, _ = self.lint(prs)
+        hits = [f for f in report["findings"] if f["code"] == "label-all-caps"]
+        self.assertEqual(len(hits), 1)
+        self.assertIn("TECHNICAL APPROACH", hits[0]["message"])
+
+    def test_short_sentence_run_in_body_and_notes(self):
+        prs = Presentation()
+        add_slide(
+            prs,
+            MAIN_TITLES[0],
+            ["We stop here. The results hold.", "Start on Monday."],
+            notes="Try that again. Read the summary. Send the result.",
+        )
+        _rc, report, _ = self.lint(prs)
+        hits = [f for f in report["findings"] if f["code"] == "short-sentence-run"]
+        self.assertEqual(len(hits), 2)
+        self.assertTrue(any("body" in f["message"] for f in hits))
+        self.assertTrue(any("notes" in f["message"] for f in hits))
+
+    def test_short_sentences_skip_fragments_abbreviations_and_unrelated_boxes(self):
+        prs = Presentation()
+        slide = add_slide(
+            prs,
+            MAIN_TITLES[0],
+            ["Dr. Patel reviewed 3.5 units.", "One more check."],
+            notes="Read it.\nSpoken cue\nSend it. Go home.",
+        )
+        add_textbox(slide, "Run it again.")
+        _rc, report, _ = self.lint(prs)
+        self.assertNotIn("short-sentence-run", self.codes(report))
+
+    def test_adjacent_titles_share_an_opening_or_template(self):
+        prs = Presentation()
+        for title in (
+            "Production costs rise in June",
+            "Production slows in July",
+            "Testing ended, but defects persist",
+            "Reviews continued, so staff stayed late",
+            "Appendix",
+            "Forecasts changed, yet staffing held",
+        ):
+            add_slide(prs, title)
+        _rc, report, _ = self.lint(prs)
+        for code, slide in (
+            ("title-repeated-opening", 2),
+            ("title-repeated-template", 4),
+        ):
+            self.assertEqual(
+                [f["slide"] for f in report["findings"] if f["code"] == code],
+                [slide],
+            )
+
+    def test_pointer_lists_and_questions_break_short_sentence_runs(self):
+        prs = Presentation()
+        add_slide(
+            prs,
+            MAIN_TITLES[0],
+            notes="'Which models?' A9. 'Did they just remember?' A5.",
+        )
+        add_slide(
+            prs,
+            MAIN_TITLES[1],
+            notes="Check the dates. A9. Read the summary. Send the figures.",
+        )
+        add_slide(
+            prs,
+            MAIN_TITLES[2],
+            notes="Check the dates. Who found them? Send the figures.",
+        )
+        _rc, report, _ = self.lint(prs)
+        self.assertNotIn("short-sentence-run", self.codes(report))
+
+    def test_question_titles_pronouns_and_appendix_skip_repeated_openings(self):
+        prs = Presentation()
+        for title in (
+            "We tested the intake form.",
+            "We found two missing fields.",
+            "What did staff report?",
+            "What did clinics receive?",
+            "Appendix",
+            "How did we grade the answers?",
+            "How did we pick the programs?",
+            "Costs increased in March, so staffing changed.",
+            "Costs increased in April, but staffing held.",
+        ):
+            add_slide(prs, title)
+        _rc, report, _ = self.lint(prs)
+        self.assertNotIn("title-repeated-opening", self.codes(report))
+        self.assertIn("title-repeated-template", self.codes(report, "warning", slide=9))
 
 
 class TestDensity(LintCase):
@@ -858,6 +1047,10 @@ class TestReviewRoundOne(LintCase):
         for key in (
             "divider_max_words",
             "divider_extra_words",
+            "short_sentence_words",
+            "short_sentence_min_words",
+            "short_sentence_run",
+            "single_word_label_min_letters",
             "title_case_min_words",
             "title_colon_min_slides",
             "title_colon_min_hits",

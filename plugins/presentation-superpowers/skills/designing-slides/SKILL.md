@@ -46,20 +46,27 @@ resolution. Never save the answer for the last slide.
 
 ### 2. One idea per slide, as an assertion with its evidence
 
-The title is a full sentence that states the claim, at most about two lines.
-The body is the single piece of evidence that proves it: one chart, one
-diagram, one number with its comparison, or one small table. Use one sentence
-claim and the strongest supporting evidence per slide. If the meeting fixes the
-main-slide count, keep one slide per prescribed topic and put supporting claims
-or detail in the appendix; otherwise split distinct claims across slides. Evidence: study for the assertion-evidence form
-(Garner and Alley 2013: better comprehension and delayed recall, 110 students,
-one research group; weaker or non-significant in other studies from the same
-group); practitioner for the rest. Do not use topic labels as titles, a colon
-subtitle, or a question.
+Set a small topic label above the main-slide title. Use sentence case for the
+label and the title. Put the meeting's prescribed topic in the label when there
+is one. Write the title as one clause with one main verb, about 12 words or fewer
+and at most one number. Give reasons, comparisons and lists in the body. Use a
+chart, a diagram, a number with a comparison, or a small table to support the
+claim. If the meeting fixes the slide count, keep one slide per prescribed
+topic and move secondary claims to the appendix. Otherwise split distinct
+claims across slides. Keep necessary qualifications even when a title exceeds
+the target. Avoid questions and colon subtitles.
 
-The ghost-deck test checks the logic before any evidence is built: write the
-titles alone, read them in order, and they must tell the whole argument and end
-on the decision or ask (Knaflic's horizontal logic; practitioner).
+Read the titles aloud in order before building slides (the ghost-deck test).
+The sequence should make the conclusion and any decision or ask clear. Check
+for repeated openings, matching sentence shapes and unfamiliar workflow terms
+such as internal stage names. Put the context for an isolated figure in the chart
+and the opening of the notes. If the last prescribed topic is limitations, its
+label can introduce a slide with the verdict in its title and limits in its body.
+
+Garner and Alley's 2013 study supports the assertion-evidence form. It found
+better comprehension and delayed recall in 110 students. Related studies from
+the same group found weaker or non-significant effects. The one-clause format and word target are
+editorial guidance. The ghost-deck test follows Knaflic's horizontal logic.
 
 ### 3. Coherence and signaling
 
@@ -88,8 +95,8 @@ anyone knows, before any score.
   the slide in the same sentence or the line beneath, then keep using it the
   same way.
 - Terms that only the appendix needs stay in the appendix and are defined there.
-- Keep the caveat when you simplify. Plain language is not permission to drop a
-  limit; see rule 5.
+- Keep the scope, size and denominator of a caveat when you simplify it. Check
+  the title against the source and keep any qualifier that changes the claim.
 
 Evidence: a program requirement from direct leadership feedback, with indirect
 support from cognitive load theory; no study tests jargon on briefing slides
@@ -105,6 +112,10 @@ the slide does not define.
   highlight one thing (Knaflic; practitioner).
 - One color means one thing across the whole deck; one chart type per
   comparison; the same positions for title, evidence and takeaway (practitioner).
+- When showing a maximum, give a typical comparison if the data support one.
+  Define which cases qualify for each series. Use a common unit where possible.
+  If bars use different denominators, mark the affected bars and state their
+  denominators in the notes.
 - Start quantitative bar charts at zero. Directly label series when the labels
   fit. The one-to-four-series cutoff is a proposed convention drawn from a
   practitioner example. Keep charts native and editable, with the data attached;
@@ -161,7 +172,9 @@ as the answer. Each main slide points to the appendix slides that back it.
 Methods and caveats stay reachable here even when they are shortened on the
 main slides. Evidence: inference and practitioner judgment (no source found for
 question-ordered appendices specifically; see `references/sources.md`, entry
-13). If the meeting prescribes the main slides, everything else goes here.
+13). If the brief requires the question on the slide, put it in a small label
+above the answer. Make visible appendix IDs match the IDs used in the notes.
+If the meeting prescribes the main slides, everything else goes here.
 
 ### 8. Speaker notes
 
@@ -169,7 +182,9 @@ Notes carry what is said, where each number comes from, and the exact caveat.
 State what the evidence supports and replace vague hedge words with the actual
 limitation or interval.
 For a read-ahead they are read too, so they follow the same plain-language and
-no-tells rules as the slides.
+sentence-shape rules as the slides. Put the timed talk track first, then mark
+material to use only if asked. Name sources so the presenter can find them.
+Remove references to draft files and unexplained source codes.
 
 ### 9. Accessibility
 

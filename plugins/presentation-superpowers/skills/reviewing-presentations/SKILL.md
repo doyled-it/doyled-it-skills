@@ -23,7 +23,7 @@ Given:
 - The deck file.
 - The intake record: audience, the persona for the cold read, format (projected,
   read-ahead or both), prescribed structure, template.
-- The approved storyboard.
+- The approved storyboard, kept closed until the cold-read record is written.
 - The list of reviewed sources for numbers.
 - The terms-of-art file used for linting, if there is one.
 
@@ -59,15 +59,20 @@ the presenter something. For projected-only decks, check that the titles and
 evidence orient the audience, then read the notes as the talk track and flag the
 gaps that remain. Record likely follow-up questions separately from blocking gaps.
 Then check that the notes carry the spoken story, the source and the caveat, and
-that they match the slide.
-Gate: a slide-by-slide record of understanding, gaps and follow-up questions exists.
+that they match the slide. Write down what you think the deck concludes and what
+decision it asks for before opening the storyboard. Keep that first reading in
+the report. Compare it with the approved intent afterward.
+Gate: the record captures the conclusion, the decision or ask, what each slide
+communicated, and any gaps and follow-up questions.
 
 **3. Ghost-deck test.**
-List the main-slide titles alone, in order, and read them as a paragraph. They must
-tell the whole argument and end on the decision or ask. Check the prescribed
-structure: the same count, the same order, the mandated topics recognizable. Check
-that each title is a sentence with a verb, not a label, a question or "Title:
-Subtitle", and that the first slide gives the task in plain words before any score.
+Read the main-slide titles aloud in order. Check that the sequence leads to the
+conclusion and any decision or ask. The small topic labels should reflect the
+prescribed order and use sentence case. Check for one clause and one main verb
+per title, and a plain statement of the task before any score. Check for repeated
+openings, repeated setup and payoff, and staged reveals. Check titles and
+conditions for unfamiliar workflow terms. Check that any reason left to the
+body is easy to find.
 
 **4. Jargon audit.**
 List every term of art on the main slides: acronyms, metric names, tool names,
@@ -92,10 +97,10 @@ Apply `designing-slides` `references/ai-tells-slides.md` to the deck as a whole:
 uniform bullet counts or lengths, label titles, colon subtitles, closer slides,
 icon-card rows, accent bars, stat-tile rows, gradients, stock imagery, generic
 hooks, hedging notes, layout sameness. For all text, apply the `writing-human-prose`
-blacklist and its second-pass checks: dashes used as punctuation, "not just X but
-Y", summary kickers, banned words, throat-clearing, puffery. Say honestly that
-these tells are hygiene: a deck can be clean of them and still have no point of
-view, and the cold read decides that.
+word and sentence-shape checks. Look for runs of short sentences in body text
+and notes. Read consecutive lines aloud and mark where the same shape repeats.
+Check that edits preserve every fact and qualifier. Use the cold read to judge
+whether the deck has a point of view. The cadence checks cover style.
 
 **7. Accessibility and layout.**
 Check titles, alt text, reading order, color cues and overlap in the file and the
@@ -117,6 +122,10 @@ Return exactly one of:
   notes may follow but never change a blocking item into an optional one.
 
 When unsure whether something is blocking, treat it as blocking and say why.
+Keep the owner's approved position in proposed edits. Flag a missing basis,
+misread caveat or conflict with the evidence and send it to the owner to resolve.
+If the owner approved wording that drew a warning, record the wording and the
+reason it stayed.
 
 ## Report format
 
@@ -128,6 +137,7 @@ Lint: <the summary line and any errors or warnings left>
 Render: <folder; slides opened: N of N>
 
 Cold read (persona: <role>):
+  Conclusion and decision or ask before reading the storyboard: ...
   Slide 1: understood: ...; questions: ...
   ...
 Ghost deck: pass | fail, with the failing titles quoted

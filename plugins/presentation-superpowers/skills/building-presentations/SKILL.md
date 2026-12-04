@@ -52,6 +52,11 @@ named, and this workflow is the one that owns the deck's thinking and checks.
 - Their familiarity with the topic (none, some, expert). A non-expert audience
   means rule 4 of `designing-slides` is binding on every main slide.
 - The purpose or decision, and the one sentence the deck exists to deliver.
+- The presenter's position and decision rule, in their own words. If they
+  have yet to decide, put the position in the intake as a blocking question.
+  Show possible verdict titles and the evidence that bears on each option.
+  Confirm the position before storyboarding and keep it distinct from the
+  decision the audience is being asked to make.
 - The format: projected, read-ahead, or both. It sets the density. Ask if it is
   not stated; do not guess.
 - The time slot and whether interruptions are expected (they make the appendix
@@ -70,22 +75,31 @@ are specific: with the pptx skill when it is installed, otherwise open the deck
 read-only with python-pptx through `uv run --with python-pptx`, read title
 placeholders and text frames, and include table cells, chart labels and any
 notes.
+Ask the presenter to flag any term they would have trouble explaining to
+someone outside the project. Replace or define it on first use. Check
+conditions and titles too. Keep a short list of workflow terms the audience
+may never have heard, such as internal stage names and file labels.
 Gate: the intake record is written (see `designing-slides/references/storyboard-template.md`,
 section 1) and every item the person did not state has been confirmed with them.
 
 **Phase 2, Storyboard.** Use `designing-slides` and its
 `references/storyboard-template.md`. Write a plain-text table with one row per
-main slide: the claim title (a full sentence the persona would understand), the
+main slide: the topic label, one-clause claim title, the
 single piece of evidence, the plain-language check, the speaker note, and the
 appendix slides it points to. Add the appendix list organized by the questions
 the audience will likely ask, and the source map for every number. A prescribed
 structure maps one row to one prescribed slide, in order, with the mandated
-topic still recognizable in the title; everything else goes to the appendix. The
+topic visible in the label. Supporting claims go to the appendix. The
 limitations are a main-slide item if the meeting asks for them, never appendix
 only.
 
-Run the ghost-deck test: read the titles alone, in order. They must tell the
-whole story and end on the decision or ask. Fix the titles before anything else.
+Run the ghost-deck test: read the titles aloud in order. Check whether they
+lead to the conclusion or decision, repeat a sentence shape, or rely on
+unfamiliar workflow terms. Read the title and evidence together to check any
+comparison the title leaves to the chart. Trace every title claim to its source
+and verify its scope and denominator. Write the exact on-slide copy so you can
+check the word budget before building. Put explanations too long for a label
+beside the diagram or in the speaker notes where the audience can access them.
 Show the storyboard to the person, with the ghost deck first.
 Gate: the storyboard is approved by the person. No slide is built before the person
 approves the storyboard. A request for speed makes the entries terse but keeps
@@ -103,8 +117,9 @@ installed. The approved storyboard is its input spec.
   deck. Work in a staging path.
 - The rules of `designing-slides` override the pptx skill's decoration-first
   defaults for a briefing: no visual forced onto every slide, no stat-callout
-  tiles, no icon rows, no accent bars. Footers and slide numbers come from the
-  layout as fields.
+  tiles, no icon rows, no accent bars. Use a layout placeholder for the topic
+  label when possible. Inspect the layouts and masters in the staged copy for
+  footer text and fields. Check the divider's layout and master too.
 - Build charts natively with the data attached, following `dataviz` when
   available. Write titles, labels and notes with `writing-human-prose` (run its
   second pass).
@@ -160,8 +175,10 @@ that did not build the deck and is given the file, the intake record, the approv
 storyboard and the source list, but not the builder's reasoning or verification
 record. The builder never self-reviews as a substitute; if no independent reviewer
 can be started, ask the person to arrange one.
-Gate: the verdict is PASS. On CHANGES_REQUIRED, apply the exact fixes, rerun Phase
-4, and send the deck back for a fresh review.
+Gate: the verdict is PASS. On CHANGES_REQUIRED, verify proposed fixes and any
+related titles, labels and notes against the source. Bring any evidence that
+would change the approved position to its owner. Apply the agreed fixes, rerun
+Phase 4, and send the deck back for a fresh review.
 
 **Phase 6, Deliver.** Only after PASS. Copy the reviewed deck to a new versioned
 file name (v2, v3, and so on); never overwrite a delivered file and never change
@@ -174,6 +191,7 @@ earlier was touched. Only now is it done.
 
 ## Gates, do not skip
 
+- Confirm the presenter's position before storyboarding a decision deck.
 - No slide is built before the person approves the storyboard.
 - No main slide beyond the count the meeting prescribes.
 - No term of art on a main slide without a plain definition on that slide.

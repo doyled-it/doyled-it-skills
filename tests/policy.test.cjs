@@ -553,7 +553,7 @@ test('nonfiction-superpowers: manifests agree and the version is bumped', () => 
   const entry = marketplace().plugins.find((p) => p.name === 'nonfiction-superpowers');
   assert.ok(entry, 'nonfiction-superpowers missing from marketplace.json');
   const plugin = nfPlugin();
-  assert.equal(plugin.version, '1.1.0');
+  assert.equal(plugin.version, '1.2.0');
   assert.equal(plugin.description, entry.description);
   assert.match(plugin.description, /writing-software-docs/u);
 });
@@ -617,7 +617,7 @@ test('presentation-superpowers: marketplace entry and plugin metadata are consis
   assert.equal(entry.source, './plugins/presentation-superpowers');
   const plugin = JSON.parse(read(`${presDir}/.claude-plugin/plugin.json`));
   assert.equal(plugin.name, 'presentation-superpowers');
-  assert.equal(plugin.version, '0.1.0');
+  assert.equal(plugin.version, '0.2.0');
   assert.equal(plugin.description, entry.description);
   assert.match(plugin.description, /Start with the building-presentations skill\.$/u);
 });

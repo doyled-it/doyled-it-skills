@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "nonfiction-superpowers",
-      "description": "A composable workflow for nonfiction prose, plus Diataxis-based software documentation. Start prose with writing-nonfiction and software docs with writing-software-docs.",
+      "description": "A composable workflow for nonfiction prose, with an edit pass for words and sentence shape, plus Diataxis-based software documentation. Start prose with writing-nonfiction and software docs with writing-software-docs.",
       "author": {
         "name": "doyled-it"
       },
@@ -17,7 +17,7 @@
     },
     {
       "name": "presentation-superpowers",
-      "description": "A gated workflow for PowerPoint decks that a non-specialist audience can follow and that do not read as AI-generated: intake, an approved storyboard, a build through the pptx skill (python-pptx fallback), a deck linter and per-slide render, and an independent cold-read review. Composes anthropic-skills:pptx, dataviz and writing-human-prose by name. Start with the building-presentations skill.",
+      "description": "A gated workflow for PowerPoint decks that non-specialists can follow. Includes intake, an approved storyboard, a build through the pptx skill (python-pptx fallback), sentence-shape lint, per-slide render and independent cold-read review. Composes anthropic-skills:pptx, dataviz and writing-human-prose by name. Start with the building-presentations skill.",
       "author": {
         "name": "doyled-it"
       },

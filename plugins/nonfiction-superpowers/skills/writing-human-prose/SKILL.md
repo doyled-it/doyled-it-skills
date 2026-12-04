@@ -1,36 +1,27 @@
 ---
 name: writing-human-prose
-description: Use when writing or editing prose a person will read (essays, nonfiction, articles, posts, READMEs, reports, web copy), or when text must not read as AI-generated. Use at the sentence level while drafting and during the edit pass.
+description: Use when writing or editing prose a person will read (essays, nonfiction, articles, posts, READMEs, reports, web copy, slide text and notes). Use at the sentence level while drafting and during the edit pass.
 ---
 
 # Writing Human Prose
 
 ## Overview
 
-Two jobs at once: write nonfiction that is engaging and well-sourced, and strip the
-tells that make prose read as machine-generated. The second job is mostly subtraction. AI
-prose is rarely wrong. It is over-polished in recognizable ways. Cut those patterns and ground
-every claim, and it reads human.
-
-Core test: read each sentence aloud. If you would not say it to a knowledgeable friend,
-cut or rewrite it.
-
-Writing clean and editing clean are two separate jobs. The first draft always carries
-tells, even when you know this whole list, because drafting attention goes to the argument
-and not the patterns. So drafting is step one, and the mandatory second pass below is step
-two. A draft is not done until it has been proofread against the blacklist.
+Draft for one reader and edit in a separate pass. Read the text aloud as if
+you were explaining the work to a colleague. Check how adjacent sentences
+sound together as well as which words they use.
 
 ## When to use
 
 - Any longform nonfiction: essays, history, explainers, articles, posts.
 - Documentation, READMEs, reports, marketing or web copy meant for people.
-- Editing or "de-slopping" a draft (yours or a model's) so it does not read as AI.
+- Editing a draft for clarity, factual support and natural sentence rhythm.
 - Not for: code, data, terse status notes, or structured reference tables.
 
 For the shape of a web piece (lede, nut graf, section order, scannability, presenting data
 and charts, per-form moves), use `structuring-web-nonfiction`. This skill is the sentences.
 
-## Nonfiction craft (from the standard works, not invented)
+## Nonfiction craft
 
 These rules are lifted from writers and editors who taught the craft. Sources at the end.
 
@@ -45,8 +36,8 @@ These rules are lifted from writers and editors who taught the craft. Sources at
 - **Give it a real but invisible structure.** A piece "has to start somewhere, go
   somewhere, and sit down when it gets there": beginning, middle, end; the structure should
   be "about as visible as someone's bones" (McPhee). One thread per section.
-- **Open on something concrete** (an image, an episode, a sharp fact), and close on a point,
-  never a restatement.
+- **Open on something concrete** (an image, an episode, a sharp fact) and end on
+  the last fact.
 - **Write to one real reader** (Zinsser's humanity and warmth). If a sentence sounds like
   marketing copy aimed at a segment, cut or rewrite it.
 - **Avoid stale figures of speech** and any metaphor you are used to seeing in print
@@ -54,7 +45,8 @@ These rules are lifted from writers and editors who taught the craft. Sources at
 - **Scenes are built from action, specific detail, and real dialogue** (Gutkind). Use them
   only when the material and the chosen form call for it; a data-grounded explainer does not
   need invented scene.
-- **Vary sentence length on purpose.** Let a short sentence land after a long one.
+- **Let sentence length follow the ideas.** Keep related ideas together where
+  splitting them would make the writing choppy.
 - **Quote sparingly.** Each quotation must earn its place.
 - **Rewriting is the work.** The first draft is raw material (Zinsser); the title is
   "Draft No. 4" for a reason (McPhee).
@@ -68,16 +60,30 @@ These rules are lifted from writers and editors who taught the craft. Sources at
   rather than smoothing it over. Honesty beats tidiness.
 - Separate fact from interpretation. Interpretation is allowed if labelled as such.
 
-## The AI-tells blacklist (cut on sight)
+## Sentence shape
 
-- **Em dashes.** Never. Use a period, comma, colon, or parentheses.
-- **Balance templates**: "not just X, but Y", "it isn't X, it's Y", "not only ... but
-  also", and bare antithesis ("what had been a sneer became a banner").
-- **Summary / lesson kickers**: ending by converting the point into a tidy takeaway
-  ("a neat lesson in how language works", "a reminder that...", "In the end...").
-- **Rule-of-three padding**: "a bandit, a rustler, a cutthroat" when one noun is right.
-- **Trailing -ing significance clauses**: "...smoothed almost entirely out of memory",
-  "...marking a turning point", tacked on to imply weight.
+- Lead with the answer the reader came for. Name the actor and choose a plain
+  verb such as “tested,” “found,” or “is.” Use “may” or “suggests” when the
+  evidence calls for uncertainty. Define unfamiliar terms at first use or
+  replace them with words the reader knows.
+- Give each sentence one main idea. When a comma is followed by “but,” “so,”
+  “because,” “while,” or “yet,” look for a setup whose only job is to deliver a
+  payoff. State the point directly and keep any factual context.
+- Cut staged reveals such as “The result?”, “Here's the thing,” or a colon
+  that keeps the reader waiting for the point.
+- Keep a contrast such as “not X but Y” only when the reader has a reason to
+  believe X and correcting it matters. Check “rather than” and “less like …
+  more like …” for the same habit.
+- Use a list of three when there are three distinct items the reader needs.
+  Put reasons in their own sentences or list instead of tacking them onto a claim.
+- Cut trailing “-ing” commentary such as “highlighting the need for …”.
+  Give any sourced consequence its own sentence.
+- End on the last fact or action. Cut a pull-quote line that only restates the
+  paragraph or gives the facts unearned significance.
+
+## Words and formatting
+
+- **Em dashes.** Use ordinary punctuation suited to the sentence.
 - **Banned words**: delve, foster, leverage, utilize, facilitate, empower, robust,
   cutting-edge, tapestry, realm, beacon, multifaceted, meticulous, paramount,
   transformative, elevate, embark, harness, ever-evolving, testament, pivotal,
@@ -98,54 +104,27 @@ These rules are lifted from writers and editors who taught the craft. Sources at
   (Section order and subhead structure live in structuring-web-nonfiction.)
 - **Formatting slop**: emoji in headings, random bold, needless headers.
 
-## One worked example
+## Keep the facts and the flow
 
-A real baseline passage on the word "Tory", with the tells marked, then fixed.
+- Vary length by following the ideas. Read a run of three sentences under
+  eight words aloud and check for choppiness. Join closely related ideas when
+  that helps. Avoid turning a longer sentence into a string of fragments.
+- Removing an em dash, colon or repeated phrase only helps if the sentence
+  reads better. Revise the sentence if another punctuation mark gives it the
+  same pause and reveal.
+- Use detail, stakes and candor that the record supports. Skip invented
+  scenes, asides and typos. Tightening a line must preserve every fact, name,
+  number, denominator and qualifier. If one belongs elsewhere, verify it is
+  still present there.
 
-Before (AI tells):
-> What had been a sneer became a banner, worn first with defiance and then with pride.
-> The journey is a neat lesson in how language works: a word for a hunted Irishman
-> became the proud name of a governing party.
+## The required second pass
 
-Problems: antithesis template ("sneer became a banner"), rule-of-three rhythm, and a
-summary-lesson kicker.
-
-After:
-> The targets kept the insult. By the next century "Tory" was the settled name of a
-> British governing party, and almost no one who used it remembered the hunted Irishman
-> behind it.
-
-## Red flags, stop and rewrite
-
-- The sentence pivots on "not X but Y" or an antithesis.
-- The paragraph ends by telling the reader what to take away.
-- A heading or headline is a slogan or a balanced clause, not a plain label.
-- You reached for a word on the banned list.
-- There is an em dash.
-- A factual claim has no source behind it.
-- You are about to call a first draft done without a separate edit pass.
-
-## The second pass is mandatory
-
-Do not skip this because you "followed the rules while writing". You did not catch them all;
-nobody does on the first pass. After the draft is written, stop, and go through it again as
-if it were someone else's text you were hired to de-slop. Expect to cut or rewrite several
-sentences. If you find nothing, you did not look hard enough.
-
-Run every item:
-
-1. Read the whole thing aloud. Cut any sentence you would not say to a knowledgeable friend.
-2. Go line by line against the AI-tells blacklist: em dashes, balance templates ("not just
-   X but Y", antithesis reversals like "what was a sneer became a banner"), summary or lesson
-   kickers at paragraph ends, rule-of-three padding, trailing -ing significance clauses,
-   banned words, throat-clearing, puffery, fake-strong copulas.
-3. Check the first sentence of every section: a concrete image or fact, not a definition or
-   a reversal?
-4. Check the last sentence of every paragraph: lands on a point, not a tidy takeaway?
-5. Confirm every factual claim has a source, or is flagged as interpretation or uncertain.
-6. Grep what is greppable: em dashes (expect zero), the banned words, "not just", "not only".
-
-Only after this pass is the writing done.
+1. Read the draft aloud. Check openings, closers and successive lines for
+   repeated words or templates, staged reveals and runs of short sentences.
+2. Search for dashes, banned words, “not just,” “not only,” and commas before
+   pivot words. Read each hit in context.
+3. Check every edit against the source. Restore missing context and verify
+   that every factual claim still traces to its source.
 
 ## Sources (where the craft rules come from)
 
@@ -165,5 +144,5 @@ The craft rules above are taken from these, not from invention:
 - Lee Gutkind (creative nonfiction): scenes as the building blocks, made of action, detail,
   and real dialogue.
 
-The AI-tells blacklist is separate: it comes from documented patterns of machine-generated
-prose, not from these authors.
+See [Sentence-shape evidence](references/sentence-shape-evidence.md) for the
+research and the limits of the editorial checks.

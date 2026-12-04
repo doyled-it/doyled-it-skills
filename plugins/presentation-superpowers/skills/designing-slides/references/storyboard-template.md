@@ -14,6 +14,8 @@ Persona for the cold read: <one named reader: role, what they know, what they
   do not know, what they will be asked to decide>
 Familiarity with the topic: <none | some | expert>
 Purpose or decision: <what the audience must decide, approve or remember>
+Presenter's position: <confirmed position, or a blocking question with options>
+Presenter's decision rule: <criteria in their own words>
 One-sentence answer: <the sentence the deck exists to deliver>
 Format: <projected | read-ahead | both>
 Time slot and interruptions: <minutes; expect questions or not>
@@ -22,7 +24,9 @@ Prescribed structure: <the slides or topics the meeting mandates, with the
 Template deck: <path of the deck whose masters and layouts to reuse; or "none">
 Reviewed sources for every number: <file or run names; anything else is
   dropped or labelled as an estimate>
-Terms of art to define or replace: <list; this becomes the --jargon file>
+Terms to define or replace: <terms the presenter or persona may need explained;
+  include unfamiliar workflow terms such as internal stage names; this becomes
+  the --jargon file>
 ```
 
 ## 2. Main slides
@@ -31,24 +35,25 @@ One row per main slide. If the meeting prescribes slides, there is exactly one
 row per prescribed slide, in the prescribed order, and the count is the count.
 
 ```
-| # | Claim title (a full sentence the persona understands) | The single piece of evidence | Plain-language check | Speaker note (spoken story, source, exact caveat) | Appendix slides it points to |
-|---|---|---|---|---|---|
-| 1 | | | terms defined or replaced: | | A1, A2 |
-| 2 | | | | | |
+| # | Topic label | Claim title | Evidence and exact body text | Plain-language check | Speaker note | Appendix pointers |
+|---|---|---|---|---|---|---|
+| 1 | | | | | | A1, A2 |
+| 2 | | | | | | |
 ```
 
 Column rules:
 
-- **Claim title**: a sentence with a verb, at most about two lines, written as
-  the statement the speaker would say to introduce the slide. No colon
-  subtitle, no question, no label.
+- **Topic label** uses sentence case and names the prescribed topic when there
+  is one.
+- **Claim title** states one claim in one clause with one main verb, about
+  12 words or fewer and at most one number. Verify the claim against the source.
 - **Single piece of evidence**: one chart, one number with its comparison, one
   diagram, or one table. Within a prescribed structure, move secondary evidence
   to the appendix; otherwise a slide that needs two pieces becomes two slides.
 - **Plain-language check**: every term of art, acronym, metric name and tool
   name on the slide, and for each the plain words that define or replace it.
-- **Speaker note**: what is said, where each number comes from, and the exact
-  caveat that limits the claim. For a read-ahead the notes are also read.
+- **Speaker note** covers what is said, where each number comes from, the exact
+  caveat and any next step the presenter intends to state.
 - **Appendix slides it points to**: the backup slides that hold the method and
   the detail for this claim, by appendix number.
 
@@ -58,25 +63,19 @@ main slide, not an appendix item.
 
 ## 3. Ghost-deck test
 
-Write the titles only, in order, with nothing else:
+Write the labels and titles in order:
 
 ```
-1. <title>
-2. <title>
+1. <label> / <title>
+2. <label> / <title>
 ...
 ```
 
-Read them aloud as a paragraph. Pass when all of these hold:
-
-- The paragraph tells the whole argument and ends on the decision or ask.
-- A reader who sees only these lines could say what the deck concludes and
-  why.
-- No title needs the slide below it to make sense.
-- No two titles say the same thing; none is a label.
-- The prescribed structure (names, order, count) is visible in the titles.
-
-Fix the titles before filling in any evidence. If the test fails, the logic is
-wrong and charts will not repair it.
+Read the titles aloud. The sequence makes the conclusion and the decision or
+ask clear. Each claim adds something and uses plain words the persona knows.
+Read adjacent titles for repeated openings and sentence shapes. The labels
+carry the prescribed topics in order. When the value in a title needs a
+comparison, identify where the chart and notes will give it.
 
 ## 4. Appendix, organized by the audience's likely questions
 
@@ -101,11 +100,13 @@ optional. Group by question, not by the order the work was done.
 ## 5. Source map
 
 ```
-| Number on a main slide | Value | Named source (file, run, page) | Measured or estimate |
-|------------------------|-------|--------------------------------|----------------------|
+| Claim or figure | Value and denominator | Named source (file, run, page) | Measured, derived, or estimated |
+|-----------------|-----------------------|--------------------------------|---------------------------------|
 ```
 
 A number with no source is dropped or shown as an estimate with its basis.
+Record how derived values were calculated. If reviewed sources disagree, record
+which one governs the slide and why. Leave the source files intact.
 Uncertainty goes beside the number as a plain range plus one line of what the
 range means, for example "62% (57 to 67 across 5 runs)".
 
@@ -116,16 +117,12 @@ alignment, technical approach, findings, and limitations." The audience is
 leadership who do not know the task. Main slides, one per mandated topic:
 
 ```
-1. Mission alignment: "The benchmark tests whether a model can find known flaws
-   in programs, which is the first step to automated review."
-2. Technical approach: "We gave each model the same compiled programs and scored
-   how many of the known flaws it named."
-3. Findings: "The best model named about half of the known flaws, and it named
-   fewer when the programs were larger."
-4. Limitations: "The labels still need checking before we use these scores for a
-   decision."
+1. Mission alignment / Reviewers need to find known flaws without source code.
+2. Technical approach / We tested each model on the same programs.
+3. Findings / The best model named half the known flaws.
+4. Limitations / The benchmark needs verified answers before release.
 ```
 
-The mandated topic names stay recognizable in each title (the persona can match
-the slide to the invitation), but each title is a sentence that says something.
-Everything else goes behind the "Appendix" divider, ordered by question.
+The labels match the invitation. The bodies show the grading method, the
+comparison with a typical model and the limits that support the recommendation.
+Put supporting detail behind the "Appendix" divider, ordered by question.
