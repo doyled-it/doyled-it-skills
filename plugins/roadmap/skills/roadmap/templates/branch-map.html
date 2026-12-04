@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branch Map</title>
+<style>
+:root{
+  --bg:#fbfaf8; --fg:#1d1d1f; --muted:#6b6b70; --rule:#e3e1dc; --panel:#ffffff;
+  --main:#2563eb; --integration:#7c3aed; --combined:#15803d; --proposed:#c026d3;
+  --base:#8a7f72; --older-a:#d97706; --older-b:#0e7490; --local:#9ca3af;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141416; --fg:#ececf0; --muted:#9a9aa2; --rule:#2c2c31; --panel:#1b1b1f;
+    --main:#60a5fa; --integration:#a78bfa; --combined:#4ade80; --proposed:#e879f9;
+    --base:#b6ab9d; --older-a:#fbbf24; --older-b:#22d3ee; --local:#6b7280;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141416; --fg:#ececf0; --muted:#9a9aa2; --rule:#2c2c31; --panel:#1b1b1f;
+  --main:#60a5fa; --integration:#a78bfa; --combined:#4ade80; --proposed:#e879f9;
+  --base:#b6ab9d; --older-a:#fbbf24; --older-b:#22d3ee; --local:#6b7280;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 16px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 14px;font-size:13.5px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend svg{flex:none}
+.wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:8px 4px}
+.wrap svg{display:block;min-width:980px;width:100%;height:auto}
+text{fill:var(--fg);font-family:inherit}
+.name{font-size:14px;font-weight:650}
+.note{font-size:12px;fill:var(--muted)}
+.tag{font-size:12px;font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:18px}
+.box{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.box h2{font-size:15px;margin:0 0 8px}
+.box ol,.box ul{margin:0;padding-left:20px}
+.box li{margin:4px 0}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace}
+.foot{color:var(--muted);font-size:13px;margin-top:14px}
+</style>
+</head>
+<body>
+<!-- Branch map template from the roadmap skill (references/branch-map.md).
+     Replace every lane with measured facts. Lanes sit on fixed y values
+     (forward path 50, 115, 180, 245; older branches 340, 405, 470, 535);
+     the left column labels are at x=16 and the graph runs from x=270.
+     Solid = on the forge, dashed grey = local only, dotted accent = proposed.
+     Screenshot it and move any label that touches a line. -->
+<main>
+<h1>Branches and merge requests</h1>
+<p class="sub">As of YYYY-MM-DD. Left to right is roughly time, not to scale. Every merge request shown is a Draft.</p>
+
+<div class="legend">
+  <span><svg width="40" height="10"><line x1="0" y1="5" x2="40" y2="5" stroke="currentColor" stroke-width="3"/></svg>Branch on the forge</span>
+  <span><svg width="40" height="10"><line x1="0" y1="5" x2="40" y2="5" stroke="var(--local)" stroke-width="3" stroke-dasharray="7 5"/></svg>Only on this machine, not pushed</span>
+  <span><svg width="40" height="10"><line x1="0" y1="5" x2="40" y2="5" stroke="var(--proposed)" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/></svg>Proposed, does not exist yet</span>
+  <span><svg width="40" height="12"><line x1="2" y1="6" x2="32" y2="6" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M32 1 L40 6 L32 11 Z" fill="currentColor"/></svg>Merge request (!12 or #12)</span>
+</div>
+
+<div class="wrap">
+<svg viewBox="0 0 1100 600" role="img" aria-label="Git branch diagram of main, an integration branch, three merge requests, a local branch and a proposed branch">
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--fg)"/></marker>
+  <marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--proposed)"/></marker>
+  <marker id="ahl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--local)"/></marker>
+</defs>
+
+<!-- separator between the forward path and the older branches -->
+<line x1="10" y1="292" x2="1090" y2="292" stroke="var(--rule)" stroke-width="1"/>
+<text x="16" y="312" class="note">Older branches, still open</text>
+<text x="16" y="24" class="note">Forward path</text>
+
+<!-- ===== Left column labels ===== -->
+<text x="16" y="50" class="name" style="fill:var(--main)">main</text>
+<text x="16" y="66" class="note">team main line, unchanged</text>
+
+<text x="16" y="115" class="name" style="fill:var(--integration)">release/2.0</text>
+<text x="16" y="131" class="note">integration branch, same as main</text>
+
+<text x="16" y="180" class="name" style="fill:var(--combined)">feat/combined</text>
+<text x="16" y="196" class="note">Ana, today: !12 + !15 combined</text>
+
+<text x="16" y="245" class="name" style="fill:var(--proposed)">fix/combined-followup</text>
+<text x="16" y="261" class="note">proposed: the missing fixes</text>
+
+<text x="16" y="340" class="name" style="fill:var(--base)">feat/observability</text>
+<text x="16" y="356" class="note">Sam, 58 commits, no merge request</text>
+
+<text x="16" y="405" class="name" style="fill:var(--older-a)">fix/pause-resume</text>
+<text x="16" y="421" class="note">Ana: builds on it, plus 32 commits</text>
+
+<text x="16" y="470" class="name" style="fill:var(--older-b)">feat/new-provider</text>
+<text x="16" y="486" class="note">Lee: builds on it, plus 155 commits</text>
+
+<text x="16" y="535" class="name" style="fill:var(--local)">prep/local-merge</text>
+<text x="16" y="551" class="note">this machine only</text>
+
+<!-- ===== main ===== -->
+<line x1="270" y1="50" x2="1080" y2="50" stroke="var(--main)" stroke-width="4"/>
+<circle cx="360" cy="50" r="7" fill="var(--main)"/>
+<text x="346" y="36" class="note">a1b2c3d · Mar 2</text>
+<circle cx="1040" cy="50" r="8" fill="var(--bg)" stroke="var(--main)" stroke-width="3" stroke-dasharray="3 3"/>
+<text x="975" y="30" class="tag" style="fill:var(--main)">release lands here</text>
+
+<!-- ===== integration branch ===== -->
+<path d="M360 50 C 380 50, 380 115, 400 115" fill="none" stroke="var(--integration)" stroke-width="4"/>
+<line x1="400" y1="115" x2="990" y2="115" stroke="var(--integration)" stroke-width="4"/>
+<path d="M990 115 C 1015 115, 1015 50, 1036 52" fill="none" stroke="var(--integration)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+<text x="1000" y="138" class="note">one squash</text>
+<text x="1000" y="152" class="note">merge, later</text>
+
+<!-- ===== combining branch (!17) ===== -->
+<path d="M420 115 C 440 115, 440 180, 460 180" fill="none" stroke="var(--combined)" stroke-width="4"/>
+<line x1="460" y1="180" x2="920" y2="180" stroke="var(--combined)" stroke-width="4"/>
+<circle cx="520" cy="180" r="5" fill="var(--combined)"/>
+<circle cx="580" cy="180" r="5" fill="var(--combined)"/>
+<circle cx="640" cy="180" r="5" fill="var(--combined)"/>
+<circle cx="820" cy="180" r="7" fill="var(--combined)"/>
+<text x="470" y="168" class="note">19 commits, clean history</text>
+<text x="770" y="168" class="note">9f8e7d6 · today</text>
+<line x1="920" y1="180" x2="958" y2="121" stroke="var(--fg)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+<text x="936" y="160" class="tag">!17</text>
+<text x="936" y="174" class="note">CI running</text>
+
+<!-- ===== proposed branch ===== -->
+<path d="M820 180 C 835 180, 835 245, 850 245" fill="none" stroke="var(--proposed)" stroke-width="3.5" stroke-dasharray="2 6" stroke-linecap="round"/>
+<line x1="850" y1="245" x2="880" y2="245" stroke="var(--proposed)" stroke-width="3.5" stroke-dasharray="2 6" stroke-linecap="round"/>
+<circle cx="872" cy="245" r="7" fill="var(--bg)" stroke="var(--proposed)" stroke-width="3"/>
+<line x1="880" y1="245" x2="900" y2="187" stroke="var(--proposed)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#ahp)"/>
+<circle cx="902" cy="180" r="6" fill="var(--bg)" stroke="var(--proposed)" stroke-width="2.5"/>
+<text x="896" y="236" class="tag" style="fill:var(--proposed)">new merge request</text>
+<text x="896" y="252" class="note">into Ana's branch, she reviews</text>
+
+<!-- ===== shared base branch ===== -->
+<path d="M300 50 L 300 318 C 300 330, 305 340, 320 340" fill="none" stroke="var(--base)" stroke-width="4"/>
+<circle cx="300" cy="50" r="5" fill="var(--main)"/>
+<line x1="320" y1="340" x2="520" y2="340" stroke="var(--base)" stroke-width="4"/>
+<circle cx="380" cy="340" r="5" fill="var(--base)"/>
+<circle cx="450" cy="340" r="5" fill="var(--base)"/>
+<circle cx="520" cy="340" r="7" fill="var(--base)"/>
+<text x="335" y="328" class="note">Mar 3 to 18</text>
+
+<!-- ===== older branch A (!15) ===== -->
+<path d="M520 340 C 535 340, 535 405, 550 405" fill="none" stroke="var(--older-a)" stroke-width="4"/>
+<line x1="550" y1="405" x2="680" y2="405" stroke="var(--older-a)" stroke-width="4"/>
+<circle cx="610" cy="405" r="5" fill="var(--older-a)"/>
+<circle cx="680" cy="405" r="7" fill="var(--older-a)"/>
+<text x="600" y="425" class="note">Mar 24</text>
+<line x1="680" y1="398" x2="680" y2="123" stroke="var(--fg)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)" opacity=".55"/>
+<text x="674" y="285" class="tag" text-anchor="end">!15</text>
+<text x="674" y="299" class="note" text-anchor="end">never ran CI</text>
+
+<!-- ===== older branch B (!12) ===== -->
+<path d="M520 340 C 540 340, 540 470, 560 470" fill="none" stroke="var(--older-b)" stroke-width="4"/>
+<line x1="560" y1="470" x2="740" y2="470" stroke="var(--older-b)" stroke-width="4"/>
+<circle cx="620" cy="470" r="5" fill="var(--older-b)"/>
+<circle cx="740" cy="470" r="7" fill="var(--older-b)"/>
+<text x="572" y="490" class="note">history holds large binaries</text>
+<text x="732" y="458" class="note" text-anchor="end">Mar 22</text>
+<line x1="740" y1="463" x2="740" y2="123" stroke="var(--fg)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)" opacity=".55"/>
+<text x="746" y="370" class="tag">!12</text>
+<text x="746" y="384" class="note">CI green</text>
+
+<!-- ===== local unpushed branch ===== -->
+<path d="M740 470 C 760 470, 760 535, 780 535" fill="none" stroke="var(--local)" stroke-width="3.5" stroke-dasharray="7 5"/>
+<path d="M680 405 C 700 405, 790 470, 806 529" fill="none" stroke="var(--local)" stroke-width="2" stroke-dasharray="7 5"/>
+<line x1="780" y1="535" x2="880" y2="535" stroke="var(--local)" stroke-width="3.5" stroke-dasharray="7 5"/>
+<circle cx="810" cy="535" r="6" fill="var(--bg)" stroke="var(--local)" stroke-width="3"/>
+<circle cx="870" cy="535" r="6" fill="var(--bg)" stroke="var(--local)" stroke-width="3"/>
+<text x="776" y="560" class="note">5c4d3e2 merge of !15</text>
+<text x="850" y="580" class="note">6d5e4f3 the missing fixes</text>
+<path d="M878 528 C 960 470, 960 300, 878 253" fill="none" stroke="var(--proposed)" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#ahp)"/>
+<text x="962" y="400" class="note" style="fill:var(--proposed)">re-applied</text>
+<text x="962" y="414" class="note" style="fill:var(--proposed)">from here</text>
+</svg>
+</div>
+
+<div class="cols">
+  <div class="box">
+    <h2>What exists today</h2>
+    <ul>
+      <li><b>!12</b> (Lee) and <b>!15</b> (Ana) both build on the observability branch and both target <code>release/2.0</code>.</li>
+      <li><b>!17</b> (Ana, today) holds the same content as !12 + !15 on a fresh branch with a clean history.</li>
+      <li><b>prep/local-merge</b> is an unpushed merge. Only its last commit is missing from !17.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h2>Proposed order</h2>
+    <ol>
+      <li>Re-apply the missing commit on a new branch off !17's head.</li>
+      <li>Small draft merge request into Ana's branch; she merges it into !17.</li>
+      <li>!17 goes into <code>release/2.0</code>; close !12 and !15.</li>
+      <li><code>release/2.0</code> goes into <code>main</code> as one squash.</li>
+    </ol>
+  </div>
+</div>
+<p class="foot">Not shown: unrelated merge requests straight into main.</p>
+</main>
+</body>
+</html>
