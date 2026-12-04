@@ -116,6 +116,14 @@ ready issues, blockers and open gates. Include source and evidence identities
 such as issue link, reviewed revision, Run and task, and artifact paths. Keep
 the original failures and regression evidence accessible.
 
+## Show branches and merge requests
+
+When the lead cannot follow how branches and merge requests relate, such as
+several drafts aimed at one integration branch, one branch replacing others or
+work that exists only locally, draw a branch map from measured git and forge
+facts and open it beside the roadmap. [Branch map](references/branch-map.md) ·
+[Template](templates/branch-map.html)
+
 ## Write the timeline
 
 Add an event when an outcome, decision, blocker, scope or gate changes. Give it
