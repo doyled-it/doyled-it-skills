@@ -82,6 +82,14 @@
   Scenarios for `writing-software-docs` live in
   `plugins/nonfiction-superpowers/skills/writing-software-docs/references/evals.md`; consult
   them when revising that skill, never from the skill itself.
+- Keep `interface-craft` evals, including the skill selection matrix, in each of
+  its skills' `references/evals.md`; consult them when revising, never from the
+  skills. Keep the plugin split by surface: the entry skill owns the process,
+  quality floor and visual system and routes to `web-app-ui`, `landing-page-ui`,
+  `streamlit-ui` and `cli-ux`; each surface skill repeats a short core so it works
+  alone, and descriptions carry the tie-breaks that decide which skills load. Date
+  volatile facts (browser support, library and Streamlit APIs) with "Last reviewed"
+  and recheck them when revising. Keep the frontend-design NOTICE and license copy.
 - Work on feature branches; use Conventional Commits and the owner identity Michael Doyle <michaeldoyle1994@gmail.com> (not a work or noreply address).
   Do not add coauthors. Remote writes require explicit user authorization.
 - Ignore `.codegraph/`, `.superpowers/` and `.worktrees/`. Do not commit
