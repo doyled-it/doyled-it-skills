@@ -46,7 +46,7 @@ Streamlit app traces back to that.
   objects (database connections, models, clients); one object for all sessions, so it
   must be thread-safe and never mutated per user.
 - Set `ttl` on anything backed by changing data and bound parameterized caches with
-  `max_entries` (or `max_size` in newer versions).
+  `max_entries` (Streamlit 1.67.0 added a `max_size` bound; check your version).
 - Hashing: unhashable arguments raise an error; prefix a parameter with `_` to skip
   hashing it, but never one that changes the result. Passing `datetime.now()` defeats
   the cache; pass a date or a rounded time. Never mutate a cached DataFrame in place.
@@ -58,8 +58,9 @@ Streamlit app traces back to that.
 - Group multi-field input in `st.form` so it reruns once on submit, not per change.
 - `@st.fragment` reruns only its own section; `@st.fragment(run_every="10s")` refreshes
   a live panel. Pass data in and out through session_state; call `st.rerun()` when a
-  fragment's result must update the rest of the page; do not combine a fragment with a
-  cache decorator on one function. https://docs.streamlit.io/develop/concepts/architecture/fragments
+  fragment's result must update the rest of the page. The fragments docs list a
+  fragment and a cache decorator on the same function as unsupported; cache a helper
+  instead. https://docs.streamlit.io/develop/concepts/architecture/fragments
 - Give widgets explicit, unique keys, always in loops (`key=f"edit_{row_id}"`). A
   widget that is not rendered in a run loses its state.
 
@@ -70,7 +71,8 @@ Streamlit app traces back to that.
 - Use `width="stretch"`, not the deprecated `use_container_width=True`.
 - `st.columns` with ratio specs, `gap`, `vertical_alignment="bottom"` to line buttons up
   with inputs, and `border=True` for card-like groups; `st.container(border=True)` for
-  sections; a grid layout for KPI rows where your version has one.
+  sections; `st.grid` (added in 1.67.0) for reflowing KPI rows and tiles, or
+  `st.columns` on older versions.
 - Tabs for views of the same data (every tab body runs on every rerun, so gate
   expensive work); pages through `st.navigation` for separate tasks; the sidebar for
   global filters and navigation only.
@@ -105,6 +107,16 @@ Streamlit app traces back to that.
   authorization yourself, for example by building the `st.navigation` page list per
   role. Behind a single-sign-on proxy, read its trusted header instead.
 - Always give widgets a real label; use `label_visibility="collapsed"` to hide it.
+
+## Other Python UIs
+
+NiceGUI, Gradio, Dash, Panel and Reflex each have their own state and update model, so
+read the framework's docs on state and events before building. The same rules still
+apply: keep expensive work out of event handlers and cache it; give every data region
+loading, empty and error states; theme through the framework's theming system rather
+than CSS aimed at internal class names; use an icon set, never emoji; keep filters and
+selections in the URL where the framework supports it; and check light, dark and narrow
+layouts from screenshots.
 
 ## Performance gotchas
 

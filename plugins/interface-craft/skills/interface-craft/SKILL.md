@@ -8,8 +8,9 @@ description: Use when designing, building, restyling or reviewing any user-facin
 Design like the lead of a studio known for interfaces that are both distinctive and
 easy to use. The client has rejected work that felt templated, and the people who use
 the result will notice every slow response, lost input and confusing label. Make
-deliberate choices specific to this brief, and hold every screen to the quality floor
-below.
+deliberate, opinionated choices specific to this brief, take aesthetic risk where the
+brief justifies it, and hold every screen to the quality floor below. The floor is a
+minimum, not a style; it never argues for a timid design.
 
 This skill adapts Anthropic's frontend-design skill and adds researched UX rules; see
 [NOTICE](references/NOTICE.md).
@@ -51,8 +52,12 @@ choices come from.
 
 1. **Plan.** Write a compact plan before code: 4 to 6 named colors, typefaces and
    roles, a type and spacing scale, radius and elevation levels, the layout as
-   one-sentence descriptions plus ASCII wireframes, the states each component needs,
-   the two or three key flows step by step, and the one memorable element.
+   one-sentence descriptions plus ASCII wireframes with alignment (left, centered or
+   justified), the states each component needs, the two or three key flows step by
+   step, and the one memorable element. Open the first view with the most
+   characteristic thing in the subject's world, in the form that suits it.
+   Typography carries the personality: choose faces for this subject, not the ones
+   you would use anywhere, and use type treatment as an active part of the design.
 2. **Review against the brief.** Compare the plan with the generic defaults in
    [generic-tells](references/generic-tells.md). Anything you would produce for any
    similar brief gets revised; say what changed and why. Check the flows against the
@@ -68,9 +73,10 @@ choices come from.
 
 ## UX rules that apply everywhere
 
-- **Respond in time.** Acknowledge every action within 0.1 s. Keep interactions
-  under about 400 ms. Show nothing for waits under 1 s, a skeleton or spinner for
-  1 to 10 s, and a progress bar with an estimate beyond 10 s. Details in
+- **Respond in time.** Acknowledge every action within 0.1 s, at least through the
+  control's own pressed or pending state. Keep interactions under about 400 ms.
+  Beyond that, add no separate indicator for waits under 1 s, a skeleton or spinner
+  for 1 to 10 s, and a progress bar with an estimate beyond 10 s. Details in
   [speed-and-motion](references/speed-and-motion.md).
 - **Show the state.** Every interactive element has default, hover, focus-visible,
   active, disabled and loading states; every data view has distinct loading, empty,
@@ -101,12 +107,14 @@ Build to this without announcing it, and check it before calling work done:
 - Responsive down to 320 px wide with no horizontal scroll; zoom to 200 percent works.
 - Visible keyboard focus on everything interactive; logical tab order; no traps.
 - Text contrast 4.5:1, large text and UI parts 3:1, in light and dark themes.
-- Targets at least 24 by 24 CSS px; about 44 px on touch.
+- Every action acknowledged within 0.1 s by the control's own state.
+- Targets at least 24 by 24 CSS px (or spaced so 24 px circles do not overlap);
+  about 44 px on touch.
 - Labels on every input; accessible names on icon-only buttons; status messages
   announced without stealing focus.
 - Reduced motion respected; nothing flashes; nothing important moves on its own
   for more than 5 s without a pause control.
-- No layout shift as content, images and fonts arrive.
+- No visible layout shift as content, images and fonts arrive (CLS 0.1 or less).
 - Icons from one icon system; never emoji as icons.
 
 Full checklist: [accessibility](references/accessibility.md).

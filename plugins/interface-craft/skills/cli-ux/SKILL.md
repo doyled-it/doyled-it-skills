@@ -1,6 +1,6 @@
 ---
 name: cli-ux
-description: Use when building or changing a command-line tool, installer, setup wizard, interactive prompt flow or terminal UI (TUI), including its help text, errors, progress output, colors and configuration. Load together with interface-craft. For web or Python UIs use web-app-ui or streamlit-ui instead.
+description: Use when building or changing what people see and type in a command-line tool, installer, setup wizard, interactive prompt flow or terminal UI (TUI), including its help text, arguments, errors, progress output, colors and configuration. Not for a CLI's internal logic such as networking, retries or parsing. Load together with interface-craft. For web or Python UIs use web-app-ui or streamlit-ui instead.
 ---
 
 # CLI UX
@@ -27,7 +27,8 @@ errors that say what happened and how to fix it; never use emoji as icons or sta
   `...` for repeatable. https://github.com/cli/cli/blob/trunk/docs/command-line-syntax.md
 - Prefer flags to positional arguments except for the primary object. Every flag has a
   long form; single letters only for common ones; use standard names (`-f`, `-n`,
-  `-q`, `-v`, `--version`); support `-` for stdin and stdout.
+  `-q`, `--version`); support `-` for stdin and stdout. `-v` is ambiguous (verbose or
+  version) across tools: choose one meaning, document it, and keep `--version` long.
 - Subcommands keep one order (noun verb or verb noun) and avoid near-synonyms. No
   implicit abbreviations; offer "did you mean" suggestions but ask before running one.
 - Never take secrets as flag values (they appear in `ps` and shell history); read them
@@ -42,8 +43,10 @@ errors that say what happened and how to fix it; never use emoji as icons or sta
   output and `--plain` for stable one-record-per-line text. Adding fields is fine;
   changing or removing them is a breaking change. Human text may change, so tell
   scripters to use `--json` or `--plain`.
-- One color decision in one place: off when the stream is not a TTY, when `NO_COLOR` is
-  set and non-empty, when `TERM=dumb`, or with `--no-color`; `FORCE_COLOR` forces it on.
+- One color decision in one place, in this order: an explicit `--color` or
+  `--no-color` flag wins; then `NO_COLOR` set and non-empty turns color off; then
+  `FORCE_COLOR` turns it on; otherwise color only when the stream is a TTY and `TERM`
+  is not `dumb`.
   https://no-color.org/
 - Color carries meaning (red for errors, yellow for warnings), sparingly, from the 16
   ANSI colors so the user's terminal theme controls contrast. Never rely on color or a

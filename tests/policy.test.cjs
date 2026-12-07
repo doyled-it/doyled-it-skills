@@ -724,3 +724,14 @@ test('README documents interface-craft', () => {
   assert.match(readme, /interface-craft/u);
   for (const name of icSurfaces) assert.match(readme, new RegExp(name, 'u'));
 });
+
+test('interface-craft surface skills carry a standalone core and volatile facts carry review dates', () => {
+  for (const name of icSurfaces) {
+    assert.match(icSkill(name), /^## Load the foundations first$/mu, `${name} needs its standalone core`);
+  }
+  for (const file of [`${icPluginDir}/skills/streamlit-ui/SKILL.md`,
+    `${icPluginDir}/skills/interface-craft/references/modern-css.md`,
+    `${icPluginDir}/skills/interface-craft/references/speed-and-motion.md`]) {
+    assert.match(read(file), /Last reviewed: \d{4}-\d{2}-\d{2}/u, `${file} needs a review date`);
+  }
+});

@@ -19,16 +19,19 @@ unavailable, this core still applies:
   cards everywhere, stock library styling, "Submit" buttons); build with native
   elements; critique from screenshots at phone and desktop widths in light and dark,
   and walk the main flow by keyboard.
-- Respond within 0.1 s, keep interactions under about 400 ms, show nothing for waits
-  under 1 s. Every view has distinct loading, empty, no-results and error states.
+- Acknowledge every action within 0.1 s through the control's own state, keep
+  interactions under about 400 ms, and add no separate indicator for waits under
+  1 s. Every view has distinct loading, empty, no-results and error states.
 - Keep input through errors and navigation; prefer undo to confirm; label actions
-  by outcome; WCAG 2.2 AA, visible focus, 24 px minimum targets, reduced motion.
+  by outcome; WCAG 2.2 AA, visible focus, 24 px minimum targets (or equivalent
+  spacing), reduced motion.
 
 ## Navigation and structure
 
-- Apps put primary navigation in a left sidebar with text labels; websites put it on
-  top. Do not hide primary navigation behind a menu button on desktop, and do not
-  ship an icon-only sidebar without labels. https://www.nngroup.com/articles/menu-design/
+- Convention: apps with many destinations put primary navigation in a left sidebar
+  with text labels; websites and apps with a few flat sections put it on top. Do not
+  hide primary navigation behind a menu button on desktop, and do not ship an
+  icon-only sidebar without labels. https://www.nngroup.com/articles/menu-design/
 - Breadcrumbs show hierarchy, not history, and supplement navigation; the last crumb
   is the current page and not a link. Skip them in flat apps.
   https://www.nngroup.com/articles/breadcrumbs/
@@ -90,8 +93,8 @@ Source: https://www.nngroup.com/articles/data-tables/ and https://primer.style/p
 
 - Modal only for a short decision or something required to continue; a drawer to
   inspect a record while the list stays visible; a popover for small contextual
-  controls; inline or a full page for everything else. No create or edit flows of any
-  length, and nothing people will want to link to, inside a modal.
+  controls; inline or a full page for everything else. Avoid long create or edit flows
+  inside a modal, and never put content people will want to link to in one.
   https://www.nngroup.com/articles/modal-nonmodal-dialog/
 - Toasts are a last resort (contested). Often no confirmation is needed because the
   result is visible. Errors and anything with an action (such as Undo) stay until

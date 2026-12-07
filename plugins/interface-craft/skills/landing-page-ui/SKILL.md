@@ -1,6 +1,6 @@
 ---
 name: landing-page-ui
-description: Use when building or redesigning a landing page, marketing page, product or project homepage, launch page, README-style project site or explainer page whose job is to tell people what something is and get them to act. Load together with interface-craft. For app screens and dashboards use web-app-ui instead.
+description: Use when building or redesigning a landing page, marketing page, product or project homepage, launch page, README-style project site or explainer page whose job is to tell people what something is and get them to act. Load together with interface-craft, and with a prose-writing skill such as writing-nonfiction when the page is mostly long-form explanation. For app screens and dashboards use web-app-ui instead.
 ---
 
 # Landing page UI
@@ -92,7 +92,9 @@ Targets at the 75th percentile of real users: LCP 2.5 s or less, CLS 0.1 or less
   on every image; serve AVIF or WebP through `<picture>`; prefer SVG or CSS for flat
   graphics.
 - Fonts: WOFF2, subset, one or two preloaded files, `font-display: swap` for display
-  and `optional` for body, with a metric-matched fallback so the swap does not shift.
+  faces, with a metric-matched fallback so the swap does not shift. For body text,
+  `optional` avoids any shift but may show the fallback face on a first visit
+  (contested trade-off; pick per brand).
 - Static or server-rendered HTML first, minimal script, interactivity as islands;
   defer analytics, chat widgets and other third-party tags until after load.
 - Reserve space for announcement and cookie bars; never cover the hero on load.
