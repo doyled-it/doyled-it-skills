@@ -59,24 +59,6 @@
       "from": "stress-test",
       "to": "development-loop",
       "reason": "development-loop depends on stress-test; declaring it would close a cycle, and the dependency runs the other way"
-    },
-    {
-      "from": "development-loop",
-      "to": "llm-feature-loop",
-      "pending": true,
-      "reason": "pending Michael's decision on folding llm-feature-loop into development-loop; becomes a hard edge or disappears with the plugin"
-    },
-    {
-      "from": "llm-feature-loop",
-      "to": "development-loop",
-      "pending": true,
-      "reason": "pending the same decision on llm-feature-loop; a cycle-forced exception once development-loop depends on it"
-    },
-    {
-      "from": "llm-feature-loop",
-      "to": "stress-test",
-      "pending": true,
-      "reason": "pending the same decision on llm-feature-loop; a hard edge if the plugin stays"
     }
   ],
   "ignore": [

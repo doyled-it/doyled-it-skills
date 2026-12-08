@@ -1,7 +1,7 @@
 {
   "name": "development-loop",
-  "description": "A disciplined development loop for any feature or bugfix, single-repo or multi-repo: ground understanding in codegraph, compose the superpowers phases (brainstorm, plan, TDD, finish), and verify the full cross-repo surface. Start with the development-loop skill.",
-  "version": "1.7.0",
+  "description": "A disciplined development loop for any feature or bugfix, single-repo or multi-repo: ground understanding in codegraph, compose the superpowers phases (brainstorm, plan, TDD, finish), and verify the full cross-repo surface. Start with the development-loop skill. It also carries llm-feature-loop, for features where a language model does part of the work.",
+  "version": "1.8.0",
   "dependencies": ["superpowers", "codegraph", "cross-repo-completeness", "stress-test"],
   "author": {
     "name": "doyled-it"
@@ -19,6 +19,8 @@
     "cross-repo",
     "multi-repo",
     "orchestrator",
+    "llm",
+    "evaluation",
     "understanding",
     "definition-of-done",
     "roadmap"

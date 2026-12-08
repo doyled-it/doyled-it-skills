@@ -42,7 +42,7 @@
     },
     {
       "name": "development-loop",
-      "description": "A disciplined development loop for any feature or bugfix, single-repo or multi-repo: ground understanding in codegraph, compose the superpowers phases (brainstorm, plan, TDD, finish), and verify the full cross-repo surface. Start with the development-loop skill.",
+      "description": "A disciplined development loop for any feature or bugfix, single-repo or multi-repo: ground understanding in codegraph, compose the superpowers phases (brainstorm, plan, TDD, finish), and verify the full cross-repo surface. Start with the development-loop skill. It also carries llm-feature-loop, for features where a language model does part of the work.",
       "author": {
         "name": "doyled-it"
       },
@@ -54,15 +54,6 @@
         "cross-repo-completeness",
         "stress-test"
       ]
-    },
-    {
-      "name": "llm-feature-loop",
-      "description": "A workflow for building or improving features that use a language model. Measure a quick baseline, split the work into steps owned by code, a model, or a person, and improve the step that loses the most. Start with the llm-feature-loop skill.",
-      "author": {
-        "name": "doyled-it"
-      },
-      "category": "development",
-      "source": "./plugins/llm-feature-loop"
     },
     {
       "name": "stress-test",

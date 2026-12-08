@@ -92,7 +92,7 @@ Scale the design to the task. A bounded change can have a short in-chat design.
 Architectural work needs a written specification. Follow user restrictions on saving or
 committing generated planning documents.
 
-When a model does part of the feature's work, load `llm-feature-loop` (native name `llm-feature-loop:llm-feature-loop`).
+When a model does part of the feature's work, load `llm-feature-loop` (native name `development-loop:llm-feature-loop`).
 If unavailable, write the viability bar, run a baseline, assign each step to code, a model, or a person, score each step, and improve the weakest step one change at a time.
 
 For multi-repo work, use `cross-repo-completeness` at design time. List the real

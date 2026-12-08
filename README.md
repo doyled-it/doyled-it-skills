@@ -89,6 +89,8 @@ Invoke **using-codegraph** for this sequence, including code-understanding quest
 
 ### llm-feature-loop
 
+A second skill in the **development-loop** plugin (native name
+`development-loop:llm-feature-loop`); there is no separate plugin to install.
 Build or improve a feature that relies on a language model, such as a search
 assistant or a drafter that uses catalog data. Set a viability bar, run a quick
 baseline, and assign steps to code, a model, or a person. Score the saved
@@ -306,7 +308,6 @@ them with it:
 /plugin marketplace add doyled-it/doyled-it-skills
 /plugin install development-loop@doyled-it-skills
 /plugin install roadmap@doyled-it-skills
-/plugin install llm-feature-loop@doyled-it-skills
 /plugin install nonfiction-superpowers@doyled-it-skills
 /plugin install printable-parts@doyled-it-skills
 /plugin install interface-craft@doyled-it-skills
@@ -336,7 +337,7 @@ so its ten D&D skills load only in your game workspace, not in every session.
 Installing plugins exposes skills. Explicitly load the matching skill; mentioning a
 name in a plan is not an invocation. Native names are
 `development-loop:development-loop`, `codegraph:using-codegraph`,
-`cross-repo-completeness:cross-repo-completeness`, `llm-feature-loop:llm-feature-loop`,
+`cross-repo-completeness:cross-repo-completeness`, `development-loop:llm-feature-loop`,
 `stress-test:stress-test`, `roadmap:roadmap`, `interface-craft:interface-craft` (with
 `interface-craft:web-app-ui`, `interface-craft:landing-page-ui`,
 `interface-craft:streamlit-ui` and `interface-craft:cli-ux`), and `skill-craft:skill-craft`

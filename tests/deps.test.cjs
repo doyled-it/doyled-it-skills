@@ -176,7 +176,7 @@ test('optional exceptions are real cycle breakers with a reason', () => {
   };
   for (const o of policy().optional) {
     assert.ok(o.reason && o.reason.length > 10, `${o.from} -> ${o.to} needs a reason`);
-    assert.ok(reaches(o.to, o.from) || o.pending,
+    assert.ok(reaches(o.to, o.from),
       `${o.from} -> ${o.to} would not close a cycle, so it must be an edge`);
   }
 });
