@@ -118,6 +118,26 @@
       "source": "./plugins/skill-craft"
     },
     {
+      "name": "workspace-skills",
+      "description": "The development tools Michael uses that no other doyled-it plugin needs, pulled in as live dependencies: CLAUDE.md management, Claude Security, code review, code simplifier, MCP server development, Pyright and TypeScript language servers, Context7 and Playwright. Holds no skills of its own.",
+      "author": {
+        "name": "doyled-it"
+      },
+      "category": "development",
+      "source": "./plugins/workspace-skills",
+      "dependencies": [
+        "claude-md-management",
+        "claude-security",
+        "code-review",
+        "code-simplifier",
+        "mcp-server-dev",
+        "pyright-lsp",
+        "typescript-lsp",
+        "context7",
+        "playwright"
+      ]
+    },
+    {
       "name": "superpowers",
       "description": "An agentic skills framework and software development methodology: planning, TDD, debugging and collaboration workflows. Re-exported live from upstream (obra/superpowers) so doyled-it plugins can depend on it.",
       "category": "development",

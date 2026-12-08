@@ -292,6 +292,21 @@ install it project-scoped to keep the D&D skills out of unrelated sessions:
 claude plugin install dungeon-master-loop@doyled-it-skills --scope project
 ```
 
+## Workspace tools
+
+### workspace-skills
+
+A plugin with no skills of its own. It depends on nine upstream plugins that no other
+plugin here needs: `claude-md-management`, `claude-security`, `code-review`,
+`code-simplifier`, `mcp-server-dev`, `pyright-lsp`, `typescript-lsp`, `context7` and
+`playwright`. Each is a marketplace entry pointing at its upstream repository, so they
+follow upstream and install once. See the plugin's README for what each needs and for
+the Codex caveat (Codex ignores dependencies; use `scripts/plugin-set.cjs`).
+
+```
+claude plugin install workspace-skills@doyled-it-skills
+```
+
 ## Install with native plugins
 
 For modern Claude Code and Codex, prefer
@@ -312,6 +327,7 @@ them with it:
 /plugin install printable-parts@doyled-it-skills
 /plugin install interface-craft@doyled-it-skills
 /plugin install skill-craft@doyled-it-skills
+/plugin install workspace-skills@doyled-it-skills
 ```
 
 `development-loop` also brings `superpowers`, `codegraph`, `cross-repo-completeness`

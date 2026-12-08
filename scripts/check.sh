@@ -2,7 +2,7 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
-node --test tests/policy.test.cjs tests/deps.test.cjs tests/dungeon_master_test.cjs tests/skill_craft_check_test.cjs
+node --test tests/policy.test.cjs tests/deps.test.cjs tests/workspace_skills.test.cjs tests/dungeon_master_test.cjs tests/skill_craft_check_test.cjs
 bash tests/validate_marketplace.sh
 bash tests/deps_install_test.sh
 bash tests/install_test.sh
@@ -19,6 +19,7 @@ for script in scripts/check.sh scripts/install-skills.sh tests/install_test.sh \
 done
 node --check tests/policy.test.cjs
 node --check tests/deps.test.cjs
+node --check tests/workspace_skills.test.cjs
 node --check scripts/plugin-set.cjs
 node --check tests/dungeon_master_test.cjs
 node --check tests/skill_craft_check_test.cjs

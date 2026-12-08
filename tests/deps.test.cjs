@@ -32,6 +32,9 @@ const EDGES = {
   'nonfiction-superpowers': ['superpowers'],
   roadmap: ['development-loop', 'interface-craft', 'superpowers'],
   'printable-parts': ['text-to-cad'],
+  'workspace-skills': ['claude-md-management', 'claude-security', 'code-review',
+    'code-simplifier', 'context7', 'mcp-server-dev', 'playwright', 'pyright-lsp',
+    'typescript-lsp'],
 };
 
 test('upstream entries are exactly the expected re-exports, live and unpinned', () => {
