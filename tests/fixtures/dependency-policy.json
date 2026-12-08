@@ -89,6 +89,31 @@
       "plugin": "dungeon-master-loop",
       "name": "writing-nonfiction",
       "reason": "named as an example of how the loop is built, never invoked"
+    },
+    {
+      "plugin": "printable-parts",
+      "name": "nonfiction-superpowers",
+      "reason": "a path to a hook file used as a design pattern, not a skill invocation"
+    },
+    {
+      "plugin": "interface-craft",
+      "name": "writing-nonfiction",
+      "reason": "offered as one example of a prose skill to pair with, never required"
+    },
+    {
+      "plugin": "skill-craft",
+      "name": "systematic-debugging",
+      "reason": "appears inside an example description string used to teach description writing"
+    },
+    {
+      "plugin": "skill-craft",
+      "name": "writing-skills",
+      "reason": "named as a competing skill-writing guide in the selection matrix, never invoked"
+    },
+    {
+      "plugin": "skill-craft",
+      "name": "stress-test",
+      "reason": "the generic phrase 'stress-test step' in a skill type description, not the plugin"
     }
   ]
 }

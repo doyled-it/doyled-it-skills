@@ -306,6 +306,7 @@ them with it:
 /plugin marketplace add doyled-it/doyled-it-skills
 /plugin install development-loop@doyled-it-skills
 /plugin install roadmap@doyled-it-skills
+/plugin install llm-feature-loop@doyled-it-skills
 /plugin install nonfiction-superpowers@doyled-it-skills
 /plugin install printable-parts@doyled-it-skills
 /plugin install interface-craft@doyled-it-skills
@@ -316,9 +317,9 @@ them with it:
 and `stress-test`; `roadmap` brings `development-loop` and `interface-craft`;
 `printable-parts` brings `text-to-cad`. Superpowers and text-to-cad are not copied: the
 marketplace lists each upstream repository as its own entry (a git source with no ref
-and no sha), so they follow upstream. Claude Code updates a dependency through its own
+and no sha), so they follow upstream with no review: a broken or renamed upstream change reaches you on the next update. Claude Code updates a dependency through its own
 marketplace entry, not when its parent updates, so turn on auto-update for this
-marketplace. Because the same plugin reached through two marketplaces installs twice,
+marketplace (last reviewed 2026-12-07; the research behind this did not run auto-update). Because the same plugin reached through two marketplaces installs twice,
 remove `superpowers@superpowers-marketplace` and other copies from other marketplaces
 when you switch.
 

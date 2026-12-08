@@ -129,6 +129,12 @@ function mentions(plugin) {
       const owner = bare.get(m[1]);
       if (owner && !(m[1] in ambiguousNames && m[1] !== 'cad')) add(owner, m[1], file);
     }
+    // Plain prose: hyphenated names only, since single words such as "brainstorming" or
+    // "render" are ordinary English. Skipped inside backticks (already counted above).
+    for (const m of text.matchAll(/(?<![\w`:-])([a-z][a-z0-9]*(?:-[a-z0-9]+)+)(?![\w`:-])/gu)) {
+      const owner = bare.get(m[1]);
+      if (owner && !(m[1] in ambiguousNames)) add(owner, m[1], file);
+    }
   }
   return found;
 }
@@ -147,6 +153,17 @@ test('every named upstream or sibling skill has a dependency edge or a cycle-for
     }
   }
   assert.deepEqual(failures, []);
+});
+
+test('every optional and ignore exception still matches a mention in the text', () => {
+  const { optional, ignore } = policy();
+  for (const o of optional) {
+    assert.ok(mentions(o.from).has(o.to), `stale optional ${o.from} -> ${o.to}`);
+  }
+  for (const i of ignore) {
+    const hits = [...mentions(i.plugin).values()].flat();
+    assert.ok(hits.some((h) => h.startsWith(`${i.name} `)), `stale ignore ${i.plugin} ${i.name}`);
+  }
 });
 
 test('optional exceptions are real cycle breakers with a reason', () => {

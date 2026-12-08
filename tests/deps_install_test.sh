@@ -9,7 +9,8 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 if ! command -v claude >/dev/null 2>&1; then
-  echo "SKIP: claude CLI not found; install proof not run"
+  if [ -n "${CI:-}" ]; then echo "FAIL: claude CLI not found in CI; install proof cannot run" >&2; exit 1; fi
+  echo "SKIP: claude CLI not found; install proof NOT run, so dependency installation is unproven here"
   exit 0
 fi
 scratch=$(mktemp -d)
@@ -44,16 +45,16 @@ claude_run plugin marketplace add "$scratch/mkt" >/dev/null
 expected=$(node "$ROOT/scripts/plugin-set.cjs" --json development-loop | node -e '
   const o = JSON.parse(require("fs").readFileSync(0, "utf8"));
   console.log(o.plugins.map((p) => p.name).filter((n) => n !== "development-loop").sort().join(", "));')
-count=$(printf '%s' "$expected" | tr ',' '\n' | wc -l | tr -d ' ')
+[ -n "$expected" ] || { echo "FAIL: plugin-set predicted no dependencies" >&2; exit 1; }
 out=$(claude_run plugin install development-loop@doyled-it-skills 2>&1)
 printf '%s\n' "$out" | tail -1
 got=$(printf '%s' "$out" | sed -n 's/.*(+ [0-9]* dependenc[a-z]*: \(.*\)).*/\1/p' |
   tr ',' '\n' | sed 's/^ *//' | sort | paste -sd, - | sed 's/,/, /g')
 if [ "$got" != "$expected" ]; then
-  echo "FAIL: development-loop pulled [$got], plugin-set predicted [$expected]" >&2
+  echo "FAIL: development-loop pulled [$got], plugin-set predicted [$expected]; install output:" >&2
+  printf '%s\n' "$out" >&2
   exit 1
 fi
-[ "$count" -ge 1 ]
 for name in $(node "$ROOT/scripts/plugin-set.cjs" | sed 's/@.*//'); do
   claude_run plugin install "$name@doyled-it-skills" >/dev/null 2>&1 || {
     echo "FAIL: install $name" >&2; exit 1; }

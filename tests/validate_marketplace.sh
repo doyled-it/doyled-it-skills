@@ -10,7 +10,8 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 ALLOWED_RESERVED="claude-md-management claude-security"
 if ! command -v claude >/dev/null 2>&1; then
-  echo "SKIP: claude CLI not found; marketplace validation not run"
+  if [ -n "${CI:-}" ]; then echo "FAIL: claude CLI not found in CI; validation cannot run" >&2; exit 1; fi
+  echo "SKIP: claude CLI not found; marketplace validation NOT run"
   exit 0
 fi
 scratch=$(mktemp -d)

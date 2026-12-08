@@ -11,6 +11,8 @@ const root = path.resolve(__dirname, '..');
 const marketplace = JSON.parse(
   fs.readFileSync(path.join(root, '.claude-plugin', 'marketplace.json'), 'utf8'));
 const byName = new Map(marketplace.plugins.map((p) => [p.name, p]));
+const depNames = (entry) =>
+  (entry.dependencies ?? []).map((d) => (typeof d === 'string' ? d : d.name));
 
 function fail(message) {
   process.stderr.write(`plugin-set: ${message}\n`);
@@ -35,7 +37,7 @@ function visit(name, trail) {
   const entry = byName.get(name);
   if (!entry) fail(`${trail.at(-1)} depends on unknown plugin ${name}`);
   state.set(name, 'open');
-  for (const dep of entry.dependencies ?? []) visit(dep, [...trail, name]);
+  for (const dep of depNames(entry)) visit(dep, [...trail, name]);
   state.set(name, 'done');
   order.push(name);
 }
@@ -49,7 +51,7 @@ if (json) {
       name,
       id: id(name),
       kind: typeof entry.source === 'string' ? 'own' : 'upstream',
-      requires: [...(entry.dependencies ?? [])],
+      requires: depNames(entry),
     };
   });
   process.stdout.write(`${JSON.stringify({ marketplace: marketplace.name, plugins }, null, 2)}\n`);

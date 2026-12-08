@@ -23,7 +23,7 @@ echo "HOME=$scratch/home"
 case "$mode" in
 install)
   sandbox claude plugin marketplace add "$ROOT" >/dev/null
-  sandbox codex plugin marketplace add "$ROOT" >/dev/null 2>&1
+  sandbox codex plugin marketplace add "$ROOT" >/dev/null 2>&1 || { echo "codex marketplace add failed" >&2; exit 1; }
   claude_fail=0; codex_fail=0
   for name in $(node "$ROOT/scripts/plugin-set.cjs" | sed 's/@.*//'); do
     if sandbox claude plugin install "$name@doyled-it-skills" >/dev/null 2>&1; then c=ok; else c=FAIL; claude_fail=1; fi
