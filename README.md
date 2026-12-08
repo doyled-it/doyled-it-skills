@@ -105,6 +105,28 @@ for the approval dialog or report. Use it on request for other proposals.
 The preview names the reviewer and gives the reason when the proposer self-reviews.
 The automatic triggers follow the development loop's trivial-change rule.
 
+### skill-craft
+
+Create, test, review and package agent skills and plugins. Start with **skill-craft**: it
+decides whether a skill is the right tool at all (or a hook, a script, an MCP server, a
+subagent or a line in AGENTS.md), classifies the skill by the failure it prevents (nine
+types, from discipline rules to integrations, each with its own structure and tests),
+runs a baseline before writing, and writes descriptions that load at the right time.
+Three companion skills cover the rest:
+
+- **skill-testing**: deterministic checks (a bundled `check-skill.cjs` validator),
+  selection matrices with near-miss negatives, behavior tests with and without the skill,
+  pressure scenarios and honest evidence tables.
+- **skill-review**: an independent review round by the bundled `skill-reviewer` agent,
+  with a rubric, severity-tagged findings and a fresh reviewer per round.
+- **plugin-packaging**: components, versions and caches, hooks, bundled software, MCP
+  servers and Codex portability.
+
+Skills that do big things or drive complex software must build in a fresh review subagent
+of their own work. It is meant to replace superpowers `writing-skills`, Anthropic's
+`skill-creator` and `plugin-dev` as this library's skill-authoring guidance (credited in its
+NOTICE); its evals record how well its descriptions win against them.
+
 ### cross-repo-completeness
 
 Map and verify a change's full surface across a multi-repo system, so it does not ship wired in
@@ -291,6 +313,7 @@ For manual Claude Code installation, add both marketplaces and install the plugi
 /plugin install nonfiction-superpowers@doyled-it-skills
 /plugin install printable-parts@doyled-it-skills
 /plugin install interface-craft@doyled-it-skills
+/plugin install skill-craft@doyled-it-skills
 ```
 
 The **dungeon-master-loop** plugin installs project-scoped instead (see Tabletop above),
@@ -300,9 +323,11 @@ Installing plugins exposes skills. Explicitly load the matching skill; mentionin
 name in a plan is not an invocation. Native names are
 `development-loop:development-loop`, `codegraph:using-codegraph`,
 `cross-repo-completeness:cross-repo-completeness`, `llm-feature-loop:llm-feature-loop`,
-`stress-test:stress-test`, `roadmap:roadmap`, and `interface-craft:interface-craft` (with
+`stress-test:stress-test`, `roadmap:roadmap`, `interface-craft:interface-craft` (with
 `interface-craft:web-app-ui`, `interface-craft:landing-page-ui`,
-`interface-craft:streamlit-ui` and `interface-craft:cli-ux`). Shared fallback installs expose
+`interface-craft:streamlit-ui` and `interface-craft:cli-ux`), and `skill-craft:skill-craft`
+(with `skill-craft:skill-testing`, `skill-craft:skill-review` and
+`skill-craft:plugin-packaging`). Shared fallback installs expose
 the bare skill names. Use the runtime's skill loader, or read the SKILL.md when no
 loader exists. Report unavailable skills and carry out the phase directly.
 
