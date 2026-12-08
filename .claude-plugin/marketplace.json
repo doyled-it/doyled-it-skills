@@ -119,7 +119,7 @@
     },
     {
       "name": "workspace-skills",
-      "description": "Development tools that no other doyled-it plugin needs, pulled in as live dependencies: CLAUDE.md management, Claude Security, code review, code simplifier, MCP server development, Pyright and TypeScript language servers, Context7 and Playwright. Holds no skills of its own.",
+      "description": "Development tools that no other doyled-it plugin needs, pulled in as live dependencies: CLAUDE.md management, Claude Security, code review, code simplifier, MCP server development, and Pyright and TypeScript language servers. Holds no skills of its own.",
       "author": {
         "name": "doyled-it"
       },
@@ -132,9 +132,7 @@
         "code-simplifier",
         "mcp-server-dev",
         "pyright-lsp",
-        "typescript-lsp",
-        "context7",
-        "playwright"
+        "typescript-lsp"
       ]
     },
     {
@@ -223,26 +221,6 @@
         "source": "git-subdir",
         "url": "https://github.com/anthropics/claude-plugins-official.git",
         "path": "plugins/typescript-lsp"
-      }
-    },
-    {
-      "name": "context7",
-      "description": "Context7 documentation lookup MCP server (hosted). Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
-      "category": "development",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/anthropics/claude-plugins-official.git",
-        "path": "external_plugins/context7"
-      }
-    },
-    {
-      "name": "playwright",
-      "description": "Playwright browser automation MCP server (runs npx @playwright/mcp). Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
-      "category": "testing",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/anthropics/claude-plugins-official.git",
-        "path": "external_plugins/playwright"
       }
     }
   ]

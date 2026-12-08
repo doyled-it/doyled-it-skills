@@ -103,6 +103,9 @@
   generated designs, plans, transcripts, private configuration, or internal
   source. Keep prose free of em dashes and emoji. Update these instructions with
   new repo conventions.
+- workspace-skills does not depend on context7 or playwright: context7 needs OAuth at every
+  startup and agentic-dev-setup replaces the thin playwright plugin with a pinned MCP server
+  and retires it. Do not re-add either as an entry or dependency.
 - Plugin dependencies: a plugin that names another plugin's skill declares it in
   `dependencies` in both its plugin.json and its marketplace entry. Upstream plugins
   are re-exported as marketplace entries named exactly as upstream's plugin.json, with

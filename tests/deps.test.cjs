@@ -22,9 +22,6 @@ const UPSTREAM = {
     'code-simplifier', 'mcp-server-dev', 'pyright-lsp', 'typescript-lsp'].map((n) => [n,
     { source: 'git-subdir', url: 'https://github.com/anthropics/claude-plugins-official.git',
       path: `plugins/${n}` }])),
-  ...Object.fromEntries(['context7', 'playwright'].map((n) => [n,
-    { source: 'git-subdir', url: 'https://github.com/anthropics/claude-plugins-official.git',
-      path: `external_plugins/${n}` }])),
 };
 const EDGES = {
   'development-loop': ['codegraph', 'cross-repo-completeness', 'stress-test', 'superpowers'],
@@ -33,8 +30,7 @@ const EDGES = {
   roadmap: ['development-loop', 'interface-craft', 'superpowers'],
   'printable-parts': ['text-to-cad'],
   'workspace-skills': ['claude-md-management', 'claude-security', 'code-review',
-    'code-simplifier', 'context7', 'mcp-server-dev', 'playwright', 'pyright-lsp',
-    'typescript-lsp'],
+    'code-simplifier', 'mcp-server-dev', 'pyright-lsp', 'typescript-lsp'],
 };
 
 test('upstream entries are exactly the expected re-exports, live and unpinned', () => {

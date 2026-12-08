@@ -296,10 +296,10 @@ claude plugin install dungeon-master-loop@doyled-it-skills --scope project
 
 ### workspace-skills
 
-A plugin with no skills of its own. It depends on nine upstream plugins that no other
+A plugin with no skills of its own. It depends on seven upstream plugins that no other
 plugin here needs: `claude-md-management`, `claude-security`, `code-review`,
-`code-simplifier`, `mcp-server-dev`, `pyright-lsp`, `typescript-lsp`, `context7` and
-`playwright`. Each is a marketplace entry pointing at its upstream repository, so they
+`code-simplifier`, `mcp-server-dev`, `pyright-lsp` and `typescript-lsp`. Context7 and
+Playwright are left out on purpose (see the plugin's README). Each is a marketplace entry pointing at its upstream repository, so they
 follow upstream and install once from this marketplace (copies from `claude-plugins-official` stay separate; see the plugin's README). See the plugin's README for what each needs and for
 the Codex caveat (Codex ignores dependencies; use `scripts/plugin-set.cjs`).
 

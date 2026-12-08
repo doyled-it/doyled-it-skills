@@ -1,7 +1,7 @@
 {
   "name": "workspace-skills",
-  "description": "Development tools that no other doyled-it plugin needs, pulled in as live dependencies: CLAUDE.md management, Claude Security, code review, code simplifier, MCP server development, Pyright and TypeScript language servers, Context7 and Playwright. Holds no skills of its own.",
-  "version": "1.0.0",
+  "description": "Development tools that no other doyled-it plugin needs, pulled in as live dependencies: CLAUDE.md management, Claude Security, code review, code simplifier, MCP server development, and Pyright and TypeScript language servers. Holds no skills of its own.",
+  "version": "1.1.0",
   "dependencies": [
     "claude-md-management",
     "claude-security",
@@ -9,13 +9,11 @@
     "code-simplifier",
     "mcp-server-dev",
     "pyright-lsp",
-    "typescript-lsp",
-    "context7",
-    "playwright"
+    "typescript-lsp"
   ],
   "author": {
     "name": "doyled-it"
   },
   "license": "SEE LICENSE IN LICENSE",
-  "keywords": ["workspace", "dependencies", "claude-md", "security", "code-review", "lsp", "mcp", "playwright", "context7"]
+  "keywords": ["workspace", "dependencies", "claude-md", "security", "code-review", "lsp", "mcp"]
 }
