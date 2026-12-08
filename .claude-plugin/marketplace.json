@@ -13,7 +13,10 @@
         "name": "doyled-it"
       },
       "category": "writing",
-      "source": "./plugins/nonfiction-superpowers"
+      "source": "./plugins/nonfiction-superpowers",
+      "dependencies": [
+        "superpowers"
+      ]
     },
     {
       "name": "codegraph",
@@ -31,7 +34,11 @@
         "name": "doyled-it"
       },
       "category": "development",
-      "source": "./plugins/cross-repo-completeness"
+      "source": "./plugins/cross-repo-completeness",
+      "dependencies": [
+        "superpowers",
+        "codegraph"
+      ]
     },
     {
       "name": "development-loop",
@@ -40,7 +47,13 @@
         "name": "doyled-it"
       },
       "category": "development",
-      "source": "./plugins/development-loop"
+      "source": "./plugins/development-loop",
+      "dependencies": [
+        "superpowers",
+        "codegraph",
+        "cross-repo-completeness",
+        "stress-test"
+      ]
     },
     {
       "name": "llm-feature-loop",
@@ -67,7 +80,12 @@
         "name": "doyled-it"
       },
       "category": "development",
-      "source": "./plugins/roadmap"
+      "source": "./plugins/roadmap",
+      "dependencies": [
+        "development-loop",
+        "superpowers",
+        "interface-craft"
+      ]
     },
     {
       "name": "printable-parts",
@@ -76,7 +94,10 @@
         "name": "doyled-it"
       },
       "category": "fabrication",
-      "source": "./plugins/printable-parts"
+      "source": "./plugins/printable-parts",
+      "dependencies": [
+        "text-to-cad"
+      ]
     },
     {
       "name": "dungeon-master-loop",
@@ -104,6 +125,114 @@
       },
       "category": "development",
       "source": "./plugins/skill-craft"
+    },
+    {
+      "name": "superpowers",
+      "description": "An agentic skills framework and software development methodology: planning, TDD, debugging and collaboration workflows. Re-exported live from upstream (obra/superpowers) so doyled-it plugins can depend on it.",
+      "category": "development",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/obra/superpowers.git"
+      }
+    },
+    {
+      "name": "text-to-cad",
+      "description": "Local workflows for generating 3D models as STEP, GLB, STL or 3MF, drawings and fabrication checks. Re-exported live from upstream (earthtojake/text-to-cad) for printable-parts.",
+      "category": "fabrication",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/earthtojake/text-to-cad.git"
+      }
+    },
+    {
+      "name": "claude-md-management",
+      "description": "Audit and improve CLAUDE.md files and capture session learnings. Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/claude-md-management"
+      }
+    },
+    {
+      "name": "claude-security",
+      "description": "Scan code for vulnerabilities, triage findings and suggest patches. Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
+      "category": "security",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/claude-security"
+      }
+    },
+    {
+      "name": "code-review",
+      "description": "Automated pull request review with multiple agents. Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/code-review"
+      }
+    },
+    {
+      "name": "code-simplifier",
+      "description": "An agent that simplifies and refines code while preserving behavior. Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/code-simplifier"
+      }
+    },
+    {
+      "name": "mcp-server-dev",
+      "description": "Skills for designing and building MCP servers and MCP apps. Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/mcp-server-dev"
+      }
+    },
+    {
+      "name": "pyright-lsp",
+      "description": "Python language server (Pyright) for type checking and code intelligence. Needs pyright-langserver on PATH. Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/pyright-lsp"
+      }
+    },
+    {
+      "name": "typescript-lsp",
+      "description": "TypeScript and JavaScript language server. Needs typescript-language-server on PATH. Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/typescript-lsp"
+      }
+    },
+    {
+      "name": "context7",
+      "description": "Context7 documentation lookup MCP server (hosted). Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "external_plugins/context7"
+      }
+    },
+    {
+      "name": "playwright",
+      "description": "Playwright browser automation MCP server (runs npx @playwright/mcp). Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
+      "category": "testing",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "external_plugins/playwright"
+      }
     }
   ]
 }

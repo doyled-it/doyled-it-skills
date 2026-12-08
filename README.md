@@ -298,23 +298,36 @@ marketplace, upstream Superpowers, CodeGraph, and canonical global instructions.
 its core install by default; its extended plugin set is optional. It does not crawl
 unrelated workspaces. The agent closes index gaps in relevant repos during actual work.
 
-For manual Claude Code installation, add both marketplaces and install the plugins:
+For manual Claude Code installation, add this marketplace and install what you want.
+Each plugin declares the plugins it needs as `dependencies`, and Claude Code installs
+them with it:
 
 ```
-/plugin marketplace add obra/superpowers-marketplace
-/plugin install superpowers@superpowers-marketplace
-/plugin marketplace add doyled-it/claude-skills
+/plugin marketplace add doyled-it/doyled-it-skills
 /plugin install development-loop@doyled-it-skills
-/plugin install llm-feature-loop@doyled-it-skills
-/plugin install stress-test@doyled-it-skills
-/plugin install codegraph@doyled-it-skills
-/plugin install cross-repo-completeness@doyled-it-skills
 /plugin install roadmap@doyled-it-skills
 /plugin install nonfiction-superpowers@doyled-it-skills
 /plugin install printable-parts@doyled-it-skills
 /plugin install interface-craft@doyled-it-skills
 /plugin install skill-craft@doyled-it-skills
 ```
+
+`development-loop` also brings `superpowers`, `codegraph`, `cross-repo-completeness`
+and `stress-test`; `roadmap` brings `development-loop` and `interface-craft`;
+`printable-parts` brings `text-to-cad`. Superpowers and text-to-cad are not copied: the
+marketplace lists each upstream repository as its own entry (a git source with no ref
+and no sha), so they follow upstream. Claude Code updates a dependency through its own
+marketplace entry, not when its parent updates, so turn on auto-update for this
+marketplace. Because the same plugin reached through two marketplaces installs twice,
+remove `superpowers@superpowers-marketplace` and other copies from other marketplaces
+when you switch.
+
+Codex ignores `dependencies`. Print the set to install there with
+`node scripts/plugin-set.cjs [--json] [plugin ...]` (dependencies first, as
+`name@doyled-it-skills` ids) and run `codex plugin add <id>` for each. Claude Code
+reserves names that start with `claude-`, so `claude plugin validate --strict` reports
+the re-export entries `claude-md-management` and `claude-security`; installing them
+works, and `tests/validate_marketplace.sh` allows exactly those two.
 
 The **dungeon-master-loop** plugin installs project-scoped instead (see Tabletop above),
 so its ten D&D skills load only in your game workspace, not in every session.
@@ -390,15 +403,22 @@ marketplace command until it is published; test a local plugin path for local ed
 
 Run `bash scripts/check.sh` with Bash, Node.js 18+, uv or Python 3.11+, and ShellCheck
 installed. It checks policy conflicts, plugin metadata, installer behavior in
-disposable homes, the roadmap command against recorded forge responses, syntax,
+disposable homes, plugin dependencies (`tests/deps.test.cjs`, marketplace validation and a
+disposable-home install), the roadmap command against recorded forge responses, syntax,
 and shell lint. No actual plugin installation or account configuration
-is performed by those tests.
+is performed against your own accounts. `tests/deps_install_test.sh` installs the real
+manifests into a disposable `HOME` with local stand-ins for the upstream sources.
 
 Run `bash tests/codegraph_smoke.sh` with CodeGraph and uv installed for real CLI
 fixtures: cold and stale indexes, a hub with sibling indexes, an unsupported-only
 repo, and scaffold idempotence. All generated files stay in an ignored temporary
 directory in this repo. The fixture checks verify commands and artifacts; they do
 not prove that a fresh agent selects or invokes a skill correctly.
+
+Run `bash tests/deps_smoke.sh` (network) to install every plugin from the real upstream
+sources on Claude Code and Codex in a disposable home, `--check-upstream` to compare
+upstream plugin names and skill lists with `tests/fixtures/dependency-policy.json`, and
+`--bad-path` to see what a broken upstream path does.
 
 Behavioral evaluation instructions are in each development skill's
 `references/evals.md`. Record loader events or SKILL.md reads, commands, exit

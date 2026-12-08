@@ -1,0 +1,94 @@
+{
+  "marketplace": "doyled-it-skills",
+  "upstream": {
+    "superpowers": [
+      "brainstorming",
+      "diagnosing-superpowers",
+      "dispatching-parallel-agents",
+      "executing-plans",
+      "finishing-a-development-branch",
+      "receiving-code-review",
+      "requesting-code-review",
+      "subagent-driven-development",
+      "systematic-debugging",
+      "test-driven-development",
+      "using-git-worktrees",
+      "using-superpowers",
+      "verification-before-completion",
+      "writing-plans",
+      "writing-skills"
+    ],
+    "text-to-cad": [
+      "cad",
+      "engineering-drawing",
+      "fea",
+      "pcb",
+      "print3d",
+      "render",
+      "robot-simulation",
+      "sendcutsend"
+    ]
+  },
+  "ambiguousNames": {
+    "codegraph": "also the name of the CodeGraph CLI; only the skill name using-codegraph and namespaced codegraph:using-codegraph count",
+    "render": "an ordinary verb outside a namespace; only text-to-cad:render counts",
+    "cad": "counted only in backticks"
+  },
+  "optional": [
+    {
+      "from": "codegraph",
+      "to": "cross-repo-completeness",
+      "reason": "cross-repo-completeness depends on codegraph; declaring it would close a cycle, and the dependency runs the other way"
+    },
+    {
+      "from": "codegraph",
+      "to": "development-loop",
+      "reason": "development-loop depends on codegraph; declaring it would close a cycle, and the dependency runs the other way"
+    },
+    {
+      "from": "cross-repo-completeness",
+      "to": "development-loop",
+      "reason": "development-loop depends on cross-repo-completeness; declaring it would close a cycle, and the dependency runs the other way"
+    },
+    {
+      "from": "development-loop",
+      "to": "roadmap",
+      "reason": "roadmap depends on development-loop because its level 2 leads must run it; this mention is the conditional program check, and declaring it would close a cycle, and the dependency runs the other way"
+    },
+    {
+      "from": "stress-test",
+      "to": "development-loop",
+      "reason": "development-loop depends on stress-test; declaring it would close a cycle, and the dependency runs the other way"
+    },
+    {
+      "from": "development-loop",
+      "to": "llm-feature-loop",
+      "pending": true,
+      "reason": "pending Michael's decision on folding llm-feature-loop into development-loop; becomes a hard edge or disappears with the plugin"
+    },
+    {
+      "from": "llm-feature-loop",
+      "to": "development-loop",
+      "pending": true,
+      "reason": "pending the same decision on llm-feature-loop; a cycle-forced exception once development-loop depends on it"
+    },
+    {
+      "from": "llm-feature-loop",
+      "to": "stress-test",
+      "pending": true,
+      "reason": "pending the same decision on llm-feature-loop; a hard edge if the plugin stays"
+    }
+  ],
+  "ignore": [
+    {
+      "plugin": "dungeon-master-loop",
+      "name": "development-loop",
+      "reason": "named as an example of how the loop is built, never invoked"
+    },
+    {
+      "plugin": "dungeon-master-loop",
+      "name": "writing-nonfiction",
+      "reason": "named as an example of how the loop is built, never invoked"
+    }
+  ]
+}

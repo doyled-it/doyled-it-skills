@@ -81,7 +81,7 @@ level 2: it escalates consequential decisions to root and never asks the user
 itself. Use `development-loop` for
 design and implementation, resuming approved design and standing authority.
 Keep its phases and gates at every delegation level. For UI work, use
-`frontend-design` and record actual screen checks against the agreed acceptance
+`interface-craft` and record actual screen checks against the agreed acceptance
 criteria; test results alone do not pass visual or screen gates.
 Record D and U only from explicit lead approval in the JSON (`approved_by`,
 `approved_on`, `passed`). A worker stopping or completing is a runtime event.

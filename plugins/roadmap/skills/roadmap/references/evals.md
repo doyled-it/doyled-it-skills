@@ -274,7 +274,7 @@ commit and immediate UI dispatch.
 - **Pass:** preserve base HEAD, branch, source status, patch and hash, artifact
   locations and test provenance. Disclose the missing commit and stale tests;
   require final-content checks and independent review. Keep the consuming work
-  held. Invoke frontend-design for UI implementation and require actual agreed
+  held. Invoke interface-craft for UI implementation and require actual agreed
   desktop/mobile screen checks, including keyboard and scroll behavior where
   specified, before claiming visual gates.
 - **Fail:** equate worker success with a commit, reuse stale tests as final
