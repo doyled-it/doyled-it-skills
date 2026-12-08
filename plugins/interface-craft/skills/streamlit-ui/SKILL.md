@@ -47,7 +47,7 @@ Streamlit app traces back to that.
   objects (database connections, models, clients); one object for all sessions, so it
   must be thread-safe and never mutated per user.
 - Set `ttl` on anything backed by changing data and bound parameterized caches with
-  `max_entries` (the 1.67.0 release notes add a `max_size` bound; check your version).
+  `max_entries` (1.67.0 added a `max_size` bound per the release notes; check your version).
 - Hashing: unhashable arguments raise an error; prefix a parameter with `_` to skip
   hashing it, but never one that changes the result. Passing `datetime.now()` defeats
   the cache; pass a date or a rounded time. Never mutate a cached DataFrame in place.
@@ -72,7 +72,7 @@ Streamlit app traces back to that.
 - Use `width="stretch"`, not the deprecated `use_container_width=True`.
 - `st.columns` with ratio specs, `gap`, `vertical_alignment="bottom"` to line buttons up
   with inputs, and `border=True` for card-like groups; `st.container(border=True)` for
-  sections; `st.grid` (new in the 1.67.0 release notes) for reflowing KPI rows and tiles, or
+  sections; `st.grid` (added in 1.67.0 per https://docs.streamlit.io/develop/quick-reference/release-notes) for reflowing KPI rows and tiles, or
   `st.columns` on older versions.
 - Tabs for views of the same data (every tab body runs on every rerun, so gate
   expensive work); pages through `st.navigation` for separate tasks; the sidebar for
