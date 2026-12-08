@@ -82,6 +82,13 @@
   Scenarios for `writing-software-docs` live in
   `plugins/nonfiction-superpowers/skills/writing-software-docs/references/evals.md`; consult
   them when revising that skill, never from the skill itself.
+- Keep `skill-craft` evals, including its selection matrix against competing
+  skill-writing guides, in each of its skills' `references/evals.md`; consult them when
+  revising, never from the skills. Create and revise skills in this repo with
+  `skill-craft`: baseline first, the bundled checker, a selection matrix, behavior
+  evals for risky types, and a `skill-review` round. Any skill that does big things,
+  drives complex software or changes external state must instruct a fresh
+  review subagent to check its finished work, with a disclosed fallback.
 - Work on feature branches; use Conventional Commits and the owner identity Michael Doyle <michaeldoyle1994@gmail.com> (not a work or noreply address).
   Do not add coauthors. Remote writes require explicit user authorization.
 - Ignore `.codegraph/`, `.superpowers/` and `.worktrees/`. Do not commit
