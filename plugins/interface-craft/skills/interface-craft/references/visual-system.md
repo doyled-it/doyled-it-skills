@@ -3,6 +3,17 @@
 Last reviewed: 2026-12-07. Values here are conventions and starting points; the
 brief and the subject decide the final look.
 
+## Contents
+
+- Tokens in three tiers
+- Color
+- Dark mode, designed
+- Type
+- Spacing and layout
+- Radius and elevation
+- Density
+- Icons and detail
+
 ## Tokens in three tiers
 
 - **Primitive:** raw values (`--blue-600`, `--space-4`).

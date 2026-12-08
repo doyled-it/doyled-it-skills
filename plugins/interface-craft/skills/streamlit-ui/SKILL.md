@@ -12,8 +12,9 @@ marked newer here.
 ## Load the foundations first
 
 Load `interface-craft:interface-craft` first (`interface-craft` in a shared install)
-for the design process, quality floor and shared UX rules, and `web-app-ui` for
-dashboard, form and table patterns. If they are unavailable, this core still applies:
+for the design process, quality floor and shared UX rules, and
+`interface-craft:web-app-ui` (`web-app-ui` in a shared install) for dashboard, form and
+table patterns. If they are unavailable, this core still applies:
 ground the design in the users and their main question; plan the layout and states
 before code; every data region has loading, empty and error states; KPIs carry unit,
 comparison, time range and freshness; no emoji as icons; check light and dark themes
@@ -46,7 +47,7 @@ Streamlit app traces back to that.
   objects (database connections, models, clients); one object for all sessions, so it
   must be thread-safe and never mutated per user.
 - Set `ttl` on anything backed by changing data and bound parameterized caches with
-  `max_entries` (Streamlit 1.67.0 added a `max_size` bound; check your version).
+  `max_entries` (the 1.67.0 release notes add a `max_size` bound; check your version).
 - Hashing: unhashable arguments raise an error; prefix a parameter with `_` to skip
   hashing it, but never one that changes the result. Passing `datetime.now()` defeats
   the cache; pass a date or a rounded time. Never mutate a cached DataFrame in place.
@@ -71,7 +72,7 @@ Streamlit app traces back to that.
 - Use `width="stretch"`, not the deprecated `use_container_width=True`.
 - `st.columns` with ratio specs, `gap`, `vertical_alignment="bottom"` to line buttons up
   with inputs, and `border=True` for card-like groups; `st.container(border=True)` for
-  sections; `st.grid` (added in 1.67.0) for reflowing KPI rows and tiles, or
+  sections; `st.grid` (new in the 1.67.0 release notes) for reflowing KPI rows and tiles, or
   `st.columns` on older versions.
 - Tabs for views of the same data (every tab body runs on every rerun, so gate
   expensive work); pages through `st.navigation` for separate tasks; the sidebar for
@@ -140,4 +141,6 @@ behind a load balancer; set `server.baseUrlPath` under a path prefix.
 Run the app and screenshot it wide and narrow, light and dark; click through every
 filter and confirm there is no full-page flicker; check loading, empty and error
 states; confirm caches have `ttl` and bounds, loop widgets have keys, and nothing uses
-`use_container_width` or emoji.
+`use_container_width` or emoji. Then have a fresh review subagent check the finished work
+against the brief and the quality floor (or do a disclosed self-review when no subagent
+can run).

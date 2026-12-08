@@ -134,4 +134,6 @@ and can be turned off. No telemetry without consent.
 
 `--help` with examples; `--version`; stdout and stderr split; exit codes checked; output
 piped through `cat` contains no escape codes; `NO_COLOR=1` respected; every prompt has
-a flag and `--no-input` works; Ctrl+C mid-run leaves a clean terminal and a safe state.
+a flag and `--no-input` works; Ctrl+C mid-run leaves a clean terminal and a safe state. Then have a fresh review subagent check the finished work
+against the brief and the quality floor (or do a disclosed self-review when no subagent
+can run).

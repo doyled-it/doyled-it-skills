@@ -113,7 +113,8 @@ Source: https://www.nngroup.com/articles/data-tables/ and https://primer.style/p
 - A KPI is a value with its unit, a comparison (previous period or target) with
   direction, the time range, and an "as of" time. A bare number is not a KPI.
 - One global time-range control in the header, stored in the URL.
-- Charts: line for time, bar for comparing categories (sorted, axis at zero), a table
+- Charts (load a data-visualization skill too when one is installed, for chart design):
+  line for time, bar for comparing categories (sorted, axis at zero), a table
   when exact values matter. Avoid pie, donut, gauge and 3D charts for comparison;
   never encode a quantity by color alone; label directly instead of legends where
   possible; remove gradients, heavy borders and decorative icons.
@@ -150,4 +151,6 @@ Source: https://www.nngroup.com/articles/data-tables/ and https://primer.style/p
 Screenshots of every view in loading, empty, error and populated states, light and
 dark, at 320 px and desktop widths; a keyboard pass of the main task; Back and reload
 keep the view; long and missing values do not break layouts; INP stays under 200 ms
-on the busiest interaction.
+on the busiest interaction. Then have a fresh review subagent check the finished work
+against the brief and the quality floor (or do a disclosed self-review when no subagent
+can run).

@@ -735,3 +735,10 @@ test('interface-craft surface skills carry a standalone core and volatile facts 
     assert.match(read(file), /Last reviewed: \d{4}-\d{2}-\d{2}/u, `${file} needs a review date`);
   }
 });
+
+test('interface-craft skills build in an independent review of the finished work', () => {
+  for (const name of icSkills) {
+    assert.match(icSkill(name), /fresh review\s+subagent/iu, `${name} must ask for a fresh review subagent`);
+    assert.match(icSkill(name), /self-review/iu, `${name} must disclose a self-review fallback`);
+  }
+});

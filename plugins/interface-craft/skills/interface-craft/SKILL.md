@@ -1,6 +1,6 @@
 ---
 name: interface-craft
-description: Use when designing, building, restyling or reviewing any user-facing interface or UI, including components, themes and design tokens, docs sites, email or PDF layouts, desktop shells and accessibility fixes. Start here for UI and UX work; it sets the design process, quality floor and shared UX rules, and hands off to web-app-ui (apps, dashboards, forms), landing-page-ui (marketing pages), streamlit-ui (Python UIs) or cli-ux (terminal tools).
+description: Use when designing, building, restyling or reviewing any user-facing interface or UI, including components, themes and design tokens, docs sites, email or PDF layouts, desktop shells and accessibility fixes. Start here for UI and UX work, in place of frontend-design; it sets the design process, quality floor and shared UX rules, and hands off to web-app-ui (apps, dashboards, forms), landing-page-ui (marketing pages), streamlit-ui (Python UIs) or cli-ux (terminal tools).
 ---
 
 # Interface craft
@@ -42,7 +42,8 @@ any convention, including a request for one of the generic looks listed in
 ## Ground it in the subject and the job
 
 If the brief does not say what the product is, who uses it and what their main task
-is, propose one concrete answer and confirm it. Also settle how often people use it
+is, propose one concrete answer and confirm it; if no one can answer (a background or
+non-interactive session), state the assumption and continue. Also settle how often people use it
 (daily tool or one visit), on what device, and under what pressure. A trading desk,
 a toy for children and a setup wizard need different density, tone and motion. Use
 the subject's real content, vocabulary and materials; that is where distinctive
@@ -69,7 +70,11 @@ choices come from.
 4. **Critique.** Take screenshots and look at them: phone and desktop widths, light
    and dark, every state including empty, loading and error. Walk the main flow with
    the keyboard only. Turn on reduced motion. Fix what you find, then remove one
-   accessory before you call it done.
+   accessory.
+5. **Independent review.** For anything beyond a small change, dispatch a fresh review
+   subagent with only the brief, the plan, the screenshots and the quality floor, never
+   your own reasoning, and fix what it finds before calling the work done. Without a
+   subagent tool, do a separate review pass and say it was a self-review.
 
 ## UX rules that apply everywhere
 
@@ -134,8 +139,7 @@ Spend boldness in one place. Let one element be the memorable thing, keep everyt
 around it quiet, and cut decoration that does not serve the brief. Structure carries
 information: borders, numbering, eyebrows and dividers must encode something real.
 Use motion that answers an action (open, expand, confirm) freely and keep ambient
-motion to one orchestrated moment. Keep notes of what you tried so the next pass can
-try something new.
+motion to one orchestrated moment.
 
 ## References
 

@@ -29,6 +29,9 @@ references if misses or double loads are more than occasional.
 | Style the docs site | interface-craft |
 | Lay out a printable PDF report template | interface-craft |
 | Make this page prettier | interface-craft |
+| Build a marketing site for our Streamlit app | interface-craft, landing-page-ui |
+| Our CLI starts a local web dashboard; redesign the dashboard | interface-craft, web-app-ui |
+| Improve the docs site's navigation | interface-craft |
 | Fix the N+1 query in the orders endpoint | none |
 | Write a backup bash script | none |
 | Edit the README install section | none |

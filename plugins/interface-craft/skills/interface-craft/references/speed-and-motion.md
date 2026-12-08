@@ -4,6 +4,18 @@ Last reviewed: 2026-12-07. Core Web Vitals thresholds change at most once a year
 check https://web.dev/articles/vitals before quoting them in a deliverable. Motion
 durations below are conventions, not standards.
 
+## Contents
+
+- Targets
+- Choosing a loading indicator
+- Optimistic updates
+- Perceived speed
+- Motion durations and easing (conventions)
+- What to animate
+- Reduced motion
+- View transitions
+- Jank and slowness: causes and fixes
+
 ## Targets
 
 Measured at the 75th percentile of real users (field data, not a lab score):

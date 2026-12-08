@@ -130,3 +130,11 @@ description and social share image.
 - Fake logos, testimonials or user counts.
 - Lorem ipsum or "Your headline here" left in.
 - Trusting a lab score instead of real-user field data.
+
+## Before calling it done
+
+Screenshots at 320 px and desktop widths in light and dark; a field check of LCP, CLS
+and INP (or a lab run labeled as such); headings, alt text and contrast checked; no
+invented proof left in. Then have a fresh review subagent check the finished work
+against the brief and the quality floor (or do a disclosed self-review when no subagent
+can run).
