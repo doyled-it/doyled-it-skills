@@ -300,7 +300,7 @@ A plugin with no skills of its own. It depends on nine upstream plugins that no 
 plugin here needs: `claude-md-management`, `claude-security`, `code-review`,
 `code-simplifier`, `mcp-server-dev`, `pyright-lsp`, `typescript-lsp`, `context7` and
 `playwright`. Each is a marketplace entry pointing at its upstream repository, so they
-follow upstream and install once. See the plugin's README for what each needs and for
+follow upstream and install once from this marketplace (copies from `claude-plugins-official` stay separate; see the plugin's README). See the plugin's README for what each needs and for
 the Codex caveat (Codex ignores dependencies; use `scripts/plugin-set.cjs`).
 
 ```

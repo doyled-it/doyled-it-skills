@@ -13,9 +13,9 @@ no files; it only declares them as `dependencies`. Each one is listed in the
 | `code-simplifier` | Agent that simplifies code while preserving behavior | anthropics/claude-plugins-official |
 | `mcp-server-dev` | Skills for building MCP servers and MCP apps | anthropics/claude-plugins-official |
 | `pyright-lsp` | Python language server plugin; needs `pyright-langserver` on PATH | anthropics/claude-plugins-official |
-| `typescript-lsp` | TypeScript and JavaScript language server plugin; needs `typescript-language-server` on PATH | anthropics/claude-plugins-official |
-| `context7` | Documentation lookup MCP server (hosted; sign in when prompted) | anthropics/claude-plugins-official, external_plugins |
-| `playwright` | Browser automation MCP server; starts `npx @playwright/mcp@latest` when enabled | anthropics/claude-plugins-official, external_plugins |
+| `typescript-lsp` | TypeScript and JavaScript language server plugin; needs `typescript-language-server` and `typescript` installed globally (npm install -g typescript-language-server typescript) | anthropics/claude-plugins-official |
+| `context7` | Documentation lookup MCP server (hosted, no local install) | anthropics/claude-plugins-official, external_plugins |
+| `playwright` | Browser automation MCP server; needs Node and `npx` on PATH and downloads `@playwright/mcp@latest` on first start | anthropics/claude-plugins-official, external_plugins |
 
 ## Installing
 

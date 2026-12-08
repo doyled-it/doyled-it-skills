@@ -48,7 +48,9 @@ test('every dependency is a re-exported upstream entry, once, and no other own p
 
 test('README names every dependency and states the Codex and install caveats', () => {
   const text = read('plugins/workspace-skills/README.md');
-  for (const dep of WORKSPACE) assert.ok(text.includes(`\`${dep}\``), dep);
+  for (const dep of WORKSPACE) {
+    assert.match(text, new RegExp(`^\\| \`${dep}\` \\|`, 'mu'), `README table row for ${dep}`);
+  }
   assert.match(text, /Codex/u);
   assert.match(text, /claude-plugins-official/u);
   assert.match(text, /pyright-langserver/u);
