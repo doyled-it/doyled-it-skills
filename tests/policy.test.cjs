@@ -598,3 +598,147 @@ test('nonfiction-superpowers: hook, README and writing-nonfiction route software
 test('writing-software-docs: evals are referenced from AGENTS.md, not the skill', () => {
   assert.match(read('AGENTS.md'), /writing-software-docs\/references\/evals\.md/u);
 });
+
+// --- interface-craft plugin -------------------------------------------------
+
+const icPluginDir = 'plugins/interface-craft';
+const icSurfaces = ['web-app-ui', 'landing-page-ui', 'streamlit-ui', 'cli-ux'];
+const icSkills = ['interface-craft', ...icSurfaces];
+const icSkill = (name) => read(`${icPluginDir}/skills/${name}/SKILL.md`);
+const icParts = (name) => {
+  const [, frontmatter = '', body = ''] = icSkill(name).split(/^---\r?$/mu, 3);
+  return { frontmatter, body, description: frontmatter.match(/^description: (.+)$/mu)?.[1] ?? '' };
+};
+
+test('interface-craft plugin is registered', () => {
+  const plugin = JSON.parse(read(`${icPluginDir}/.claude-plugin/plugin.json`));
+  const entry = marketplace().plugins.find(({ name }) => name === 'interface-craft');
+  assert.equal(plugin.name, 'interface-craft');
+  assert.equal(plugin.version, '1.0.0');
+  assert.equal(plugin.license, 'AGPL-3.0-only');
+  assert.ok(entry, 'interface-craft missing from marketplace.json');
+  assert.equal(entry.source, `./${icPluginDir}`);
+  assert.equal(entry.description, plugin.description);
+  assert.equal(entry.category, 'design');
+});
+
+test('interface-craft skills say when to use them, by surface', () => {
+  const triggers = {
+    'interface-craft': /interface|UI/u,
+    'web-app-ui': /dashboard[\s\S]*form|form[\s\S]*dashboard/iu,
+    'landing-page-ui': /landing page[\s\S]*marketing|marketing[\s\S]*landing page/iu,
+    'streamlit-ui': /Streamlit/u,
+    'cli-ux': /command-line[\s\S]*(?:prompt|wizard)|(?:prompt|wizard)[\s\S]*command-line/iu,
+  };
+  for (const name of icSkills) {
+    const { frontmatter, description } = icParts(name);
+    assert.match(frontmatter, new RegExp(`^name: ${name}$`, 'mu'), name);
+    assert.match(description, /^Use when/u, `${name} description must open with "Use when"`);
+    assert.match(description, triggers[name], `${name} description names its surface`);
+    assert.ok(description.length <= 1024, `${name} description too long`);
+  }
+});
+
+test('interface-craft routes to every surface skill and each surface loads it first', () => {
+  const entry = icParts('interface-craft').body;
+  for (const name of icSurfaces) assert.match(entry, new RegExp(`\\b${name}\\b`, 'u'), `entry must route to ${name}`);
+  for (const name of icSurfaces) {
+    const { body } = icParts(name);
+    assert.match(body, /interface-craft:interface-craft/u, `${name} must name the entry skill`);
+    assert.match(body, /load[\s\S]{0,80}first|first[\s\S]{0,80}load/iu, `${name} must load the entry first`);
+  }
+});
+
+test('interface-craft keeps the process, quality floor and researched rules', () => {
+  const entry = icParts('interface-craft').body.toLowerCase();
+  for (const phrase of ['plan', 'review', 'critique', 'screenshot', 'quality floor', 'reduced motion',
+    'keyboard', 'empty', 'error', 'loading', 'undo']) {
+    assert.ok(entry.includes(phrase), `entry missing ${phrase}`);
+  }
+  const refs = `${icPluginDir}/skills/interface-craft/references`;
+  for (const [file, phrases] of Object.entries({
+    'ux-principles.md': ['0.1', '10 s', 'progressive disclosure', 'recognition'],
+    'speed-and-motion.md': ['inp', 'lcp', 'cls', 'transform', 'opacity', 'prefers-reduced-motion', 'skeleton'],
+    'accessibility.md': ['wcag 2.2', '24', 'focus-visible', 'aria-describedby', 'role="status"'],
+    'visual-system.md': ['oklch', 'type scale', 'radius', 'dark mode', 'tabular-nums'],
+    'modern-css.md': ['baseline', '@supports', 'container', ':has(', 'popover', 'dialog'],
+    'generic-tells.md': ['default', 'card'],
+    'writing.md': ['active voice', 'error'],
+  })) {
+    const text = read(`${refs}/${file}`).toLowerCase();
+    for (const phrase of phrases) assert.ok(text.includes(phrase), `${file} missing ${phrase}`);
+  }
+});
+
+test('interface-craft references are linked one level deep and exist', () => {
+  for (const name of icSkills) {
+    const skill = icSkill(name);
+    const links = [...skill.matchAll(/\]\((references\/[^)#]+)/gu)].map((match) => match[1]);
+    assert.ok(links.length > 0 || name !== 'interface-craft', `${name} links no references`);
+    for (const link of links) {
+      assert.ok(fs.existsSync(path.join(root, icPluginDir, 'skills', name, link)), `${name}: missing ${link}`);
+      assert.doesNotMatch(link, /references\/[^/]+\//u, `${name}: ${link} nests too deep`);
+    }
+    assert.ok(skill.trimEnd().split('\n').length < 180, `${name} should stay under 180 lines`);
+  }
+});
+
+test('interface-craft surface skills carry their own rules and gotchas', () => {
+  const expectations = {
+    'web-app-ui': ['table', 'form', 'modal', 'toast', 'url', 'kpi', 'empty'],
+    'landing-page-ui': ['hero', 'fetchpriority', 'lazy', 'cta', 'proof', 'reduced motion'],
+    'streamlit-ui': ['st.cache_data', 'st.cache_resource', 'st.fragment', 'st.form', 'session_state',
+      'config.toml', ':material/', 'width="stretch"'],
+    'cli-ux': ['--help', 'stderr', 'no_color', '--json', 'exit code', '--no-input', 'ctrl+c'],
+  };
+  for (const [name, phrases] of Object.entries(expectations)) {
+    const text = icSkill(name).toLowerCase();
+    for (const phrase of phrases) assert.ok(text.includes(phrase.toLowerCase()), `${name} missing ${phrase}`);
+  }
+});
+
+test('interface-craft evals exist for every skill and are referenced from AGENTS.md', () => {
+  for (const name of icSkills) {
+    const evals = read(`${icPluginDir}/skills/${name}/references/evals.md`);
+    assert.match(evals, /pass/iu, `${name} evals need pass criteria`);
+    assert.match(evals, /fail/iu, `${name} evals need fail criteria`);
+    assert.doesNotMatch(icSkill(name), /references\/evals\.md/u, `${name} must not link its evals`);
+  }
+  assert.match(read('AGENTS.md'), /interface-craft[\s\S]{0,200}evals/iu);
+});
+
+test('interface-craft credits its source', () => {
+  assert.match(icSkill('interface-craft'), /adapt[\s\S]{0,80}frontend-design/iu);
+  const notice = read(`${icPluginDir}/skills/interface-craft/references/NOTICE.md`);
+  assert.match(notice, /Apache License/u);
+  assert.match(notice, /frontend-design/u);
+  assert.match(notice, /changed|changes/iu);
+});
+
+test('interface-craft public files carry no internal names or em dashes', () => {
+  assertPublicPluginFiles(icPluginDir);
+});
+
+test('README documents interface-craft', () => {
+  const readme = read('README.md');
+  assert.match(readme, /interface-craft/u);
+  for (const name of icSurfaces) assert.match(readme, new RegExp(name, 'u'));
+});
+
+test('interface-craft surface skills carry a standalone core and volatile facts carry review dates', () => {
+  for (const name of icSurfaces) {
+    assert.match(icSkill(name), /^## Load the foundations first$/mu, `${name} needs its standalone core`);
+  }
+  for (const file of [`${icPluginDir}/skills/streamlit-ui/SKILL.md`,
+    `${icPluginDir}/skills/interface-craft/references/modern-css.md`,
+    `${icPluginDir}/skills/interface-craft/references/speed-and-motion.md`]) {
+    assert.match(read(file), /Last reviewed: \d{4}-\d{2}-\d{2}/u, `${file} needs a review date`);
+  }
+});
+
+test('interface-craft skills build in an independent review of the finished work', () => {
+  for (const name of icSkills) {
+    assert.match(icSkill(name), /fresh review\s+subagent/iu, `${name} must ask for a fresh review subagent`);
+    assert.match(icSkill(name), /self-review/iu, `${name} must disclose a self-review fallback`);
+  }
+});

@@ -161,6 +161,27 @@ Source checks, fresh-session workflow evaluation and native installation
 acceptance each need their own evidence. Fresh-session and per-account host
 acceptance for this workflow remain pending.
 
+## Design
+
+### interface-craft
+
+Researched UX and UI guidance, split by surface so the right guidance loads for what
+you are building. Start with **interface-craft**: it sets the design process (plan,
+review against generic defaults, build, critique from screenshots), the quality floor
+(accessibility, speed, states, never losing input), the visual system (tokens, OKLCH
+color, type, spacing, radius, elevation, dark mode) and modern CSS with a support
+rule. It hands off to four surface skills that each carry their own patterns and
+gotchas:
+
+- **web-app-ui**: apps, internal tools, dashboards, forms, tables, settings, navigation.
+- **landing-page-ui**: marketing, landing, product and project pages.
+- **streamlit-ui**: Streamlit and other Python web UIs (NiceGUI, Gradio, Dash, Panel, Reflex).
+- **cli-ux**: command-line tools, installers, setup wizards, prompts and TUIs.
+
+Each surface skill repeats a short core of the process so it still works when loaded
+alone. It adapts Anthropic's frontend-design skill (Apache 2.0, notice included) and
+is meant to replace it: install this plugin and disable or uninstall `frontend-design`.
+
 ## Fabrication
 
 ### printable-parts
@@ -269,6 +290,7 @@ For manual Claude Code installation, add both marketplaces and install the plugi
 /plugin install roadmap@doyled-it-skills
 /plugin install nonfiction-superpowers@doyled-it-skills
 /plugin install printable-parts@doyled-it-skills
+/plugin install interface-craft@doyled-it-skills
 ```
 
 The **dungeon-master-loop** plugin installs project-scoped instead (see Tabletop above),
@@ -278,7 +300,9 @@ Installing plugins exposes skills. Explicitly load the matching skill; mentionin
 name in a plan is not an invocation. Native names are
 `development-loop:development-loop`, `codegraph:using-codegraph`,
 `cross-repo-completeness:cross-repo-completeness`, `llm-feature-loop:llm-feature-loop`,
-`stress-test:stress-test`, and `roadmap:roadmap`. Shared fallback installs expose
+`stress-test:stress-test`, `roadmap:roadmap`, and `interface-craft:interface-craft` (with
+`interface-craft:web-app-ui`, `interface-craft:landing-page-ui`,
+`interface-craft:streamlit-ui` and `interface-craft:cli-ux`). Shared fallback installs expose
 the bare skill names. Use the runtime's skill loader, or read the SKILL.md when no
 loader exists. Report unavailable skills and carry out the phase directly.
 
