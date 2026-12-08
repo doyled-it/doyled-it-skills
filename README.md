@@ -123,8 +123,9 @@ Three companion skills cover the rest:
   servers and Codex portability.
 
 Skills that do big things or drive complex software must build in a fresh review subagent
-of their own work. skill-craft supersedes superpowers `writing-skills`, Anthropic's
-`skill-creator` and `plugin-dev` for skill authoring (credited in its NOTICE).
+of their own work. It is meant to replace superpowers `writing-skills`, Anthropic's
+`skill-creator` and `plugin-dev` as this library's skill-authoring guidance (credited in its
+NOTICE); its evals record how well its descriptions win against them.
 
 ### cross-repo-completeness
 

@@ -1,7 +1,10 @@
 # Components
 
-Last reviewed: 2026-12-07. Source: Claude Code plugin reference
-(https://code.claude.com/docs/en/plugins-reference) and Codex plugin documentation.
+Last reviewed: 2026-12-07. Sources: Claude Code plugin reference
+(https://code.claude.com/docs/en/plugins-reference), plugin loading
+(https://code.claude.com/docs/en/plugins/loading) and Codex plugin documentation
+(https://developers.openai.com/codex/plugins/build). Claims not confirmed in a run are
+marked.
 
 ## Layout
 
@@ -23,17 +26,21 @@ my-plugin/
   secure store.
 - Listing `commands` or `agents` in the manifest replaces the default folder scan;
   listing `skills` adds to it; hooks and MCP servers merge.
-- Unknown top-level keys are dropped with a warning; unknown keys inside nested blocks
-  can stop the plugin loading.
-- Plugin names must not start with reserved prefixes such as `claude-` or `anthropic-`.
+- Unknown top-level keys are dropped with a warning; per the plugin reference, unknown keys
+  inside some nested blocks (user configuration, LSP servers) stop the plugin loading.
+  `claude plugin validate --strict` reports both.
+- Per the plugin reference, the validator rejects plugin names that start with reserved
+  prefixes such as `claude-` or `anthropic-`; run the validator rather than relying on
+  this list.
 
 ## Versions and caches
 
 - Installed plugins are copied to a cache folder keyed by version. A pinned `version`
   blocks updates until it changes; bump it on every release.
-- Local-path marketplaces load plugins in place, so edits apply after a reload without a
-  bump; that makes local testing easy and hides version mistakes, so test once through a
-  real install.
+- Plugins from git or remote marketplaces are copied into the cache. Per the loading
+  documentation, plugins from a local-path marketplace (and `--plugin-dir`) load in
+  place, so edits apply after a reload without a bump; that makes local testing easy and
+  hides version mistakes, so test once through a real install from the remote source.
 - After an update mid-session, hooks and MCP servers keep the old path until
   `/reload-plugins`.
 - If two enabled plugins share a name, one's hooks are dropped.

@@ -22,11 +22,16 @@ pass rule (expected skills load; nothing unrelated loads).
 
 ## Running it
 
-1. **`claude plugin eval`.** One case folder per request with `prompt.md` (the request as
-   a person would type it) and a `tool_used` grader for the Skill tool matching the skill
-   name; for "must not load" rows use a grader that requires zero calls in both arms.
-   Runs are isolated (no personal CLAUDE.md, memory or other plugins) and repeated three
-   times by default.
+1. **`claude plugin eval`.** Cases live in the plugin's `evals/` folder (or the folder
+   the manifest names), one folder per request with `prompt.md` (the request as a person
+   would type it) and `graders/*.md`. `claude plugin eval init` drafts a suite. Runs are
+   isolated (no personal CLAUDE.md, memory or other plugins) and repeated three times by
+   default. With the default no-plugin baseline arm, a `tool_used` grader on the Skill
+   tool is reported only as an indicator, not scored; for selection runs use
+   `--ablation none` so it counts, and check `claude plugin eval --help` for the grader
+   fields your version supports for "must not load" rows (verified against Claude Code
+   2.1.333). A prose table in a skill's evals file documents the matrix; runnable cases
+   belong in `evals/`.
 2. **Scripted real sessions.** `claude -p "<request>" --output-format stream-json` with the
    plugin loaded (`--plugin-dir`) and an isolated HOME, then detect the Skill tool call
    naming the skill. Count tool calls made before the skill loaded as premature action.

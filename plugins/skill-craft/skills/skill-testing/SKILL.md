@@ -1,6 +1,6 @@
 ---
 name: skill-testing
-description: Use when adding, running or reviewing tests and evals for an agent skill or plugin, including checking that a skill loads for the right requests, comparing behavior with and without it, pressure-testing a discipline rule, or deciding what evidence a release needs. Load together with skill-craft when creating a skill.
+description: Use when adding, running or reviewing tests and evals for an agent skill or plugin, including validating a skill's structure, checking that a skill loads for the right requests, comparing behavior with and without it, pressure-testing a discipline rule, or deciding what evidence a release needs. Load together with skill-craft when creating a skill.
 ---
 
 # Skill testing
@@ -28,7 +28,8 @@ reference, writing and design skills run at least one with-and-without compariso
   skill's folder (add `--house` for this library's style rules, `--json` for machines).
   It checks name, description limits, YAML pitfalls, body length, links one level deep,
   missing tables of contents and backslash paths. Exit 1 means fix before continuing.
-- In a plugin, also run `claude plugin validate <dir> --strict` where available.
+- In a plugin, also run `claude plugin validate <dir> --strict` and record it in the
+  evidence table.
 - Put rules the agent depends on into the repository's own tests (for example a regex
   that the rule's sentence still exists), and test every bundled script like normal code.
 - Passing this layer proves shape only.

@@ -26,8 +26,9 @@ server provides the connection, the skill teaches the workflow.
   folder. A remote HTTP server with OAuth is the most portable choice: it needs no local
   install, carries no secrets in the plugin, and also works as a connector in chat apps;
   local stdio servers run only in clients that spawn them.
-- Codex uses its own MCP file format in portable plugins; do not just rename the Claude
-  file. A standalone Codex skill can declare tool dependencies in `agents/openai.yaml`.
+- Codex uses its own MCP file format in portable plugins (a root `mcp.json` whose servers
+  carry a `type`, per the Codex plugin documentation at the review date); do not just
+  rename the Claude `.mcp.json`. A standalone Codex skill can declare tool dependencies in `agents/openai.yaml`.
 - Some clients can now deliver skills from an MCP server; treat that as optional, not the
   baseline.
 

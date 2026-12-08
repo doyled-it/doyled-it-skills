@@ -19,7 +19,7 @@ component only for a need the skill cannot meet.
 | Guidance applied with judgment | Skill |
 | Must hold every time, no model choice | Hook |
 | Isolated context or restricted tools for a side task | Subagent (`agents/*.md`) |
-| A command the person types | Skill with model invocation turned off |
+| A command the person types | Skill with model invocation turned off (Claude Code only) |
 | A command the agent runs by name | `bin/` (Claude Code only; not installed on chat apps) |
 | Deterministic work the skill needs | Script inside the skill |
 | Live access to an external system, auth, or state between calls | MCP server |
@@ -48,10 +48,11 @@ Details: [components](references/components.md). Bundling code:
 - **No secrets** in any plugin file. Use the client's sensitive configuration or
   environment variables.
 - **Repository instructions** in a plugin root are not loaded; guidance belongs in skills.
-- **Codex:** reads Claude-style marketplaces, sets the same root variables for hooks,
-  treats hooks as needing user trust, and uses its own MCP file format. Write skills to
-  the Agent Skills specification and state how the plugin degrades where hooks, `bin/` or
-  local MCP are missing.
+- **Codex** (per https://developers.openai.com/codex/plugins/build at the review date;
+  recheck before relying on it): reads Claude-style marketplaces, sets the same root
+  variables for hooks, treats hooks as needing user trust, and uses its own MCP file
+  format. Write skills to the Agent Skills specification and state how the plugin degrades
+  where hooks, `bin/` or local MCP are missing.
 
 ## Verify
 

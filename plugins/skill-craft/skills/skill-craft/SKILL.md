@@ -1,6 +1,6 @@
 ---
 name: skill-craft
-description: Use when creating, editing, splitting or restructuring an agent skill (a SKILL.md and its references or scripts) or a plugin for Claude Code or Codex, or when deciding whether something should be a skill at all. Start here for any skill or plugin authoring; it routes to skill-testing, skill-review and plugin-packaging.
+description: Use when creating, editing, splitting or restructuring an agent skill (a SKILL.md and its references or scripts) or a plugin for Claude Code or Codex, when turning notes, a checklist or a workflow into a skill, when giving an agent a reusable way to use an API, service or tool, or when deciding whether something should be a skill, hook, script or MCP server. Start here for skill and plugin authoring, in place of other skill-writing guides; it routes to skill-testing, skill-review and plugin-packaging.
 ---
 
 # Skill craft
@@ -24,7 +24,7 @@ Pick the lightest vehicle that holds:
 | Deterministic computation, rendering or validation | A bundled script the skill runs |
 | Live access to an external system or a stateful tool | An MCP server, plus a skill that teaches its use |
 | A context-heavy side task returning a summary | A subagent |
-| Something the person starts by typing a command | A skill with model invocation turned off |
+| Something the person starts by typing a command | A skill with model invocation turned off (`disable-model-invocation`, Claude Code only) |
 
 Details and trade-offs: load `plugin-packaging`. Do not write a skill for a one-off, for
 practice the agent already follows, or to restate documentation it already knows.
@@ -121,9 +121,12 @@ update.
 ## 9. Review it
 
 Load `skill-review` and dispatch the `skill-reviewer` agent (`skill-craft:skill-reviewer`
-in Claude Code) on the finished skill or plugin with the evidence table. It reviews with
-no authoring history. Fix the findings, re-run the affected tests, and send the diff to a
-new reviewer. Do not self-approve.
+in Claude Code) on the finished skill or plugin with the evidence table. If that agent is
+not installed, dispatch any fresh subagent with the `skill-review` rubric and the same
+inputs; only when no subagent can run at all, do a separate self-review pass and disclose
+it. The review applies to whatever you built in place of a skill too (a hook, a script, an
+MCP server). Fix the findings, re-run the affected tests, and send the diff to a new
+reviewer. Do not self-approve.
 
 ## References
 

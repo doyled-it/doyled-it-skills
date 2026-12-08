@@ -27,6 +27,10 @@ expected skill-craft skills load and win over competitors; nothing loads for "no
 | Review this pull request that changes the payment service | none |
 | Write a CLAUDE.md for this repository | none |
 | Configure an MCP server in my user settings | none |
+| Write a subagent definition that reviews migrations | plugin-packaging |
+| Document our REST API for other developers | none |
+| Write a system prompt for our support chatbot | none |
+| Create a GitHub Actions workflow that runs our tests | none |
 
 ## Behavior scenarios
 
