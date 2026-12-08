@@ -89,5 +89,5 @@ test('context7 and playwright are not re-exported, depended on, or named as depe
     assert.doesNotMatch(plugin.description, new RegExp(name, 'iu'));
   }
   assert.match(read('plugins/workspace-skills/README.md'), /agentic-dev-setup/u);
-  assert.match(read('AGENTS.md'), /context7[\s\S]{0,200}playwright/u);
+  assert.match(read('AGENTS.md'), /does not depend on context7 or playwright[\s\S]{0,300}Do not re-add either/u);
 });
