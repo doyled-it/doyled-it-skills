@@ -29,8 +29,8 @@ read -r -d '' BLOCK <<'BLOCK_EOF' || true
 
 - Invoke `development-loop` for features and bugfixes, `using-codegraph` for code
   understanding, and `cross-repo-completeness` at multi-repo design and finish.
-  Native plugin names: `development-loop:development-loop`, `codegraph:using-codegraph`,
-  and `cross-repo-completeness:cross-repo-completeness`. Load the skill; a name in
+  Native plugin names: `development-loop:development-loop`, `development-loop:llm-feature-loop`,
+  `codegraph:using-codegraph`, and `cross-repo-completeness:cross-repo-completeness`. Load the skill; a name in
   the plan alone is not an invocation.
 - Load `llm-feature-loop` at design and evaluation when a model does part of the feature's work.
 - Run `stress-test` once before design approval or proposing the same kind of fix a second time after a failed gate, review, or spike. Apply the development loop's trivial-change rule.

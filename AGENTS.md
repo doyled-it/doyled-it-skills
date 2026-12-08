@@ -103,3 +103,9 @@
   generated designs, plans, transcripts, private configuration, or internal
   source. Keep prose free of em dashes and emoji. Update these instructions with
   new repo conventions.
+- Plugin dependencies: a plugin that names another plugin's skill declares it in
+  `dependencies` in both its plugin.json and its marketplace entry. Upstream plugins
+  are re-exported as marketplace entries named exactly as upstream's plugin.json, with
+  no ref, sha or version. A cycle fails installs, so a mention that would close one is an
+  `optional` entry with a reason in `tests/fixtures/dependency-policy.json`. Keep
+  `scripts/plugin-set.cjs --json` stable: the installer reads it for Codex.

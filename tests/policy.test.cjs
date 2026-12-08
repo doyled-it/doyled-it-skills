@@ -112,7 +112,7 @@ test('development loop owns stress-test routing before approval and repeat fixes
   }
   assert.match(text, /same kind of (?:fix|change)[\s\S]{0,80}second/iu);
   assert.match(block, /`stress-test`/u);
-  const llm = read('plugins/llm-feature-loop/skills/llm-feature-loop/SKILL.md');
+  const llm = read('plugins/development-loop/skills/llm-feature-loop/SKILL.md');
   const stepFive = llm.split(/^5\. /mu)[1]?.split(/^6\. /mu)[0] ?? '';
   assert.match(stepFive, /`development-loop`[^.]{0,80}trigger[^.]{0,100}`stress-test`/u);
   assert.match(stepFive, /once per decision/iu);
@@ -154,8 +154,8 @@ test('development loop fits ceremony to risk, routes programs to levels and sand
 
 test('changed plugins invalidate known installed caches', () => {
   for (const [name, version] of [
-    ['codegraph', '1.2.2'], ['development-loop', '1.6.0'], ['cross-repo-completeness', '1.1.2'],
-    ['roadmap', '1.2.0'],
+    ['codegraph', '1.2.2'], ['development-loop', '1.8.0'], ['cross-repo-completeness', '1.2.0'],
+    ['roadmap', '1.3.0'],
   ]) assert.equal(JSON.parse(read(`plugins/${name}/.claude-plugin/plugin.json`)).version, version);
 });
 
@@ -176,25 +176,26 @@ function walkFiles(dir) {
   return out;
 }
 
-const llmPluginDir = 'plugins/llm-feature-loop';
+const llmSkillDir = 'plugins/development-loop/skills/llm-feature-loop';
 const stressPluginDir = 'plugins/stress-test';
 const stressSkillDir = `${stressPluginDir}/skills/stress-test`;
 
-test('llm-feature-loop plugin is registered', () => {
-  const plugin = JSON.parse(read(`${llmPluginDir}/.claude-plugin/plugin.json`));
-  const entry = marketplace().plugins.find(({ name }) => name === 'llm-feature-loop');
-  assert.equal(plugin.name, 'llm-feature-loop');
-  assert.equal(plugin.version, '1.1.0');
-  assert.equal(plugin.license, 'AGPL-3.0-only');
-  assert.ok(entry, 'llm-feature-loop missing from marketplace.json');
-  assert.equal(entry.source, `./${llmPluginDir}`);
+test('llm-feature-loop is a skill of the development-loop plugin, not a plugin', () => {
+  assert.ok(fs.existsSync(path.join(root, llmSkillDir, 'SKILL.md')));
+  assert.ok(!fs.existsSync(path.join(root, 'plugins/llm-feature-loop')));
+  assert.ok(!marketplace().plugins.some(({ name }) => name === 'llm-feature-loop'));
+  const entry = marketplace().plugins.find(({ name }) => name === 'development-loop');
+  const plugin = JSON.parse(read('plugins/development-loop/.claude-plugin/plugin.json'));
+  assert.equal(plugin.version, '1.8.0');
   assert.equal(entry.description, plugin.description);
-  assert.equal(entry.category, 'development');
+  assert.ok(!(plugin.dependencies ?? []).includes('llm-feature-loop'));
+  assert.match(read('plugins/development-loop/skills/development-loop/SKILL.md'),
+    /native name `development-loop:llm-feature-loop`/u);
 });
 
 test('llm-feature-loop skill teaches the loop', () => {
   const [, frontmatter = '', body = ''] = read(
-    `${llmPluginDir}/skills/llm-feature-loop/SKILL.md`
+    `${llmSkillDir}/SKILL.md`
   ).split(/^---\r?$/mu, 3);
   assert.match(frontmatter, /^name: llm-feature-loop$/mu);
   const description = frontmatter.match(/^description: (.+)$/mu)?.[1] ?? '';
@@ -219,7 +220,7 @@ function assertPublicPluginFiles(pluginDir) {
 }
 
 test('llm-feature-loop public files carry no internal names or em dashes', () => {
-  assertPublicPluginFiles(llmPluginDir);
+  assertPublicPluginFiles(llmSkillDir);
 });
 
 test('stress-test plugin is registered', () => {
@@ -282,7 +283,7 @@ test('printable-parts: marketplace entry and plugin metadata are consistent', ()
   assert.equal(entry.source, './plugins/printable-parts');
   const plugin = ppPlugin();
   assert.equal(plugin.name, 'printable-parts');
-  assert.equal(plugin.version, '1.1.1');
+  assert.equal(plugin.version, '1.2.0');
   // Description consistent across the two manifests (AGENTS.md requirement).
   assert.equal(plugin.description, entry.description);
   assert.match(plugin.description, /text-to-cad/u);
@@ -553,7 +554,7 @@ test('nonfiction-superpowers: manifests agree and the version is bumped', () => 
   const entry = marketplace().plugins.find((p) => p.name === 'nonfiction-superpowers');
   assert.ok(entry, 'nonfiction-superpowers missing from marketplace.json');
   const plugin = nfPlugin();
-  assert.equal(plugin.version, '1.1.0');
+  assert.equal(plugin.version, '1.2.0');
   assert.equal(plugin.description, entry.description);
   assert.match(plugin.description, /writing-software-docs/u);
 });
