@@ -2,11 +2,12 @@ name: checks
 
 # Runs the repo gate (scripts/check.sh) on every pull request and on pushes to
 # main: the policy tests, the installer test, the printable-parts geometry and
-# hook tests, the roadmap command tests, syntax, ShellCheck, and the whitespace
-# check, and the Claude Code CLI checks (marketplace validation and the isolated-HOME
-# install proof), which run for real: the CLI is installed below and needs no sign-in
-# for plugin validate or plugin install. The gate needs Bash, Node 18+, Python 3.11+, and ShellCheck; the
-# runner's python3 is new enough, so no extra Python setup is required.
+# hook tests, the roadmap command tests, syntax, ShellCheck, the whitespace check,
+# and the Claude Code CLI checks (marketplace validation and the isolated-HOME
+# install proof). The CLI checks run for real: the CLI is installed below and
+# needs no sign-in for plugin validate or plugin install. The gate needs Bash,
+# Node 18+, Python 3.11+, and ShellCheck; the runner's python3 is new enough, so
+# no extra Python setup is required.
 
 on:
   pull_request:
