@@ -283,7 +283,7 @@ test('printable-parts: marketplace entry and plugin metadata are consistent', ()
   assert.equal(entry.source, './plugins/printable-parts');
   const plugin = ppPlugin();
   assert.equal(plugin.name, 'printable-parts');
-  assert.equal(plugin.version, '1.2.0');
+  assert.equal(plugin.version, '1.3.0');
   // Description consistent across the two manifests (AGENTS.md requirement).
   assert.equal(plugin.description, entry.description);
   assert.match(plugin.description, /text-to-cad/u);
@@ -345,6 +345,29 @@ test('printable-parts: SKILL.md carries the prior-art and reference-hardware ste
   );
   assert.match(intentRef, /prior_art/u);
   assert.match(intentRef, /reference_tier/u);
+});
+
+test('printable-parts: CAD craft references exist, are linked and hold the pinned numbers', () => {
+  const base = 'plugins/printable-parts/skills/printable-parts/';
+  const text = ppSkill();
+  const expect = {
+    'printer-x2d.md': [/256 x 256 x 260/u, /TODO/u, /tuned presets win/iu],
+    'fdm-rules.md': [/3\.4 mm/u, /2\.2 mm/u, /override/iu],
+    'reference-parts.md': [/42 x 42 mm/u, /58 x 49 mm/u, /caliper/iu],
+    'cad-fallback.md': [/build123d-mcp/u, /uv tool run --python 3\.12 build123d-mcp@latest/u]
+  };
+  for (const [file, patterns] of Object.entries(expect)) {
+    const body = read(`${base}references/${file}`);
+    assert.match(text, new RegExp(`references/${file.replace('.', '\\.')}`, 'u'), `SKILL.md must link ${file}`);
+    for (const re of patterns) assert.match(body, re, `${file} must match ${re}`);
+  }
+  // cad stays the required path; build123d-mcp is only the stated fallback.
+  assert.match(text, /REQUIRED SUB-SKILL:\*\*\s*`?cad`?/u);
+  assert.match(text, /build123d-mcp/u);
+  // No Gantry coupling in this plugin's skill content.
+  for (const f of walkFiles(base)) {
+    assert.doesNotMatch(read(f), /gantry|minismith/iu, `${f} must not mention Gantry or minismith`);
+  }
 });
 
 test('printable-parts: hook manifest gates the Bash tool before it runs', () => {
@@ -554,7 +577,7 @@ test('nonfiction-superpowers: manifests agree and the version is bumped', () => 
   const entry = marketplace().plugins.find((p) => p.name === 'nonfiction-superpowers');
   assert.ok(entry, 'nonfiction-superpowers missing from marketplace.json');
   const plugin = nfPlugin();
-  assert.equal(plugin.version, '1.2.0');
+  assert.equal(plugin.version, '1.3.0');
   assert.equal(plugin.description, entry.description);
   assert.match(plugin.description, /writing-software-docs/u);
 });

@@ -37,7 +37,8 @@ reprint.
 
 ## Slicing and the printer handoff
 
-Slicing and the Bambu Lab handoff go through the `print3d` skill, and only after
+The X2D build volume, default settings by job and the Bambu Studio handoff are in
+[printer-x2d.md](printer-x2d.md). Slicing and the Bambu Lab handoff go through the `print3d` skill, and only after
 the checks pass (steps 3 to 6). The slice gate enforces this: a mesh with no
 passing check record is not sliced. Never start or send a print; the owner picks
 the printer and presses Print in the printer's app.
