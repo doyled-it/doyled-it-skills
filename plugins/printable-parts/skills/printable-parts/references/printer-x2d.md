@@ -18,7 +18,7 @@ answer here. Never guess a TODO.
   nozzles are used.
 - Main nozzle: direct drive, 0.4 mm hardened steel (stock). TODO: other nozzles
   owned (0.2 mm for minis and fine detail?).
-- Auxiliary nozzle: Bowden. Good for support material or a second rigid colour;
+- Auxiliary nozzle: Bowden. Good for support material or a second rigid color;
   not TPU.
 - Filament system: AMS. TODO: AMS model and slot count, and the filaments usually
   loaded.

@@ -33,7 +33,7 @@ came from in the `devices` block. Prefer lower numbers:
    datasheet: a box plus the features that matter (mounting holes, ports,
    connectors, cable exits, the ribbon or antenna).
 4. **Owner caliper measurements**, when nothing is published. State which
-   dimensions you need and how to measure them Never guess a dimension
+   dimensions you need and how to measure them. Never guess a dimension
    something must fit. [reference-parts.md](reference-parts.md) holds the published
    Raspberry Pi 5 and Gridfinity figures.
 5. **An estimate with explicit clearance padding**, flagged loudly as unverified.
