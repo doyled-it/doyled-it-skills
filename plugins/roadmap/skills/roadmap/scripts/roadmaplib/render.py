@@ -22,6 +22,7 @@ BLOCKING = {"missing-field", "duplicate-id", "unknown-epic", "bad-status", "dang
 
 COL_W, NODE_W, NODE_H = 300, 248, 112
 LANE_PAD, LABEL_W, ROW_GAP = 22, 150, 18
+BAND_H = 58
 
 
 class RenderError(Exception):
@@ -63,7 +64,12 @@ def _short(it: dict) -> str:
     return esc(it["id"])
 
 
+def _in_block(it: dict, rel) -> bool:
+    return (it.get("release") or None) == rel
+
+
 def _layout(data: dict, items: dict):
+    """Place every issue; also return the version blocks as (id or None, first column, end column)."""
     # Column = length of the longest dependency chain below the issue. Worked out
     # with an explicit stack: a chain of thousands of issues must not overflow it.
     level: dict[str, int] = {}
@@ -81,9 +87,28 @@ def _layout(data: dict, items: dict):
             deps = items[iid]["depends_on"]
             level[iid] = 0 if not deps else 1 + max(level[d] for d in deps)
             stack.pop()
-    cols = max(level.values(), default=0) + 1
+    # Versions: each owns a contiguous run of columns, in release order, so a
+    # vertical line can separate them. An issue sits at its dependency depth or
+    # at its version's first column, whichever is further right. Issues with no
+    # version go in a trailing block. A version with no issues keeps one column.
+    blocks: list[tuple] = []
+    order = validate.release_order(data)
+    if order:
+        depth = dict(level)
+        start = 0
+        for rel in order:
+            members = sorted((i for i, it in items.items() if _in_block(it, rel)), key=depth.__getitem__)
+            for iid in members:
+                # Members are in dependency order, so same-version and earlier
+                # dependencies are placed already. A dependency in a later
+                # version (refused by validation) keeps its natural depth.
+                level[iid] = max([start] + [level[d] + 1 for d in items[iid]["depends_on"]])
+            end = max((level[i] + 1 for i in members), default=start + 1)
+            blocks.append((rel, start, end))
+            start = end
+    cols = max(list(level.values()) + [blocks[-1][2] - 1 if blocks else 0], default=0) + 1
     pos, lane_top, lane_h = {}, {}, {}
-    y = 0
+    y = BAND_H if blocks else 0
     for ep in data["epics"]:
         rows, slot = 1, {}
         for iid, it in items.items():
@@ -97,11 +122,38 @@ def _layout(data: dict, items: dict):
         h = LANE_PAD * 2 + rows * NODE_H + (rows - 1) * ROW_GAP
         lane_top[ep["id"]], lane_h[ep["id"]] = y, h
         y += h
-    return pos, lane_top, lane_h, cols, y
+    return pos, lane_top, lane_h, cols, y, blocks
+
+
+def _version_bands(data: dict, items: dict, blocks: list, total_h: int) -> list[str]:
+    """A label band per version across the top, and a divider line before each version but the first."""
+    out = []
+    rels = {r["id"]: r for r in data.get("releases") or [] if isinstance(r, dict)}
+    for n, (rel, c0, c1) in enumerate(blocks):
+        x0 = LABEL_W + 26 + c0 * COL_W - (COL_W - NODE_W) + 6
+        x1 = LABEL_W + 26 + c1 * COL_W - (COL_W - NODE_W) + 6
+        info = rels.get(rel, {})
+        members = [it for it in items.values() if _in_block(it, rel)]
+        done = sum(it["status"] == "done" for it in members)
+        released = bool(info.get("released_on"))
+        if released and done == len(members):
+            sub, cls = f'Released {info["released_on"]}', " shipped"
+        elif released:
+            sub, cls = f"Released, but {len(members) - done} not done", " warn"
+        else:
+            sub, cls = f'{info.get("note") or ("Not assigned" if rel is None else "Planned")} · {done} of {len(members)} done', ""
+        room = x1 - x0 - 40
+        out.append(f'<g class="vband{cls}{" none" if rel is None else ""}">'
+                   f'<rect x="{x0 + 6}" y="6" width="{x1 - x0 - 12}" height="{BAND_H - 12}" rx="8"/>'
+                   f'<text class="vname" x="{x0 + 20}" y="28">{esc(clip(rel or "No version yet", int(room / 9)))}</text>'
+                   f'<text class="vsub" x="{x0 + 20}" y="46">{esc(clip(sub, int(room / 6.6)))}</text></g>')
+        if n:
+            out.append(f'<line class="vline" x1="{x0}" y1="4" x2="{x0}" y2="{total_h}"/>')
+    return out
 
 
 def _svg(data: dict, items: dict) -> str:
-    pos, lane_top, lane_h, cols, total_h = _layout(data, items)
+    pos, lane_top, lane_h, cols, total_h, blocks = _layout(data, items)
     total_w = LABEL_W + cols * COL_W + 20
 
     def xy(iid):
@@ -122,6 +174,8 @@ def _svg(data: dict, items: dict) -> str:
         name = "".join(f'<text class="lanename" x="18" y="{top + 54 + k * 19}">{esc(line)}</text>'
                        for k, line in enumerate(wrap(ep["name"], 14, 2)))
         out.append(f'<a href="{esc(ep["url"])}">{name}</a>' if model.safe_url(ep.get("url")) else name)
+
+    out.extend(_version_bands(data, items, blocks, total_h))
 
     # Arrows first so boxes sit on top. Each arrow turns in the gap just before
     # its target column, offset per incoming arrow so the vertical legs never overlap.
@@ -144,6 +198,7 @@ def _svg(data: dict, items: dict) -> str:
         deps_text = ", ".join(it["depends_on"]) or "nothing"
         url = model.safe_url(it.get("url"))
         name = (f'{model.label(it)}: {it["title"]}. {it["detail"]}. Status {status}. '
+                f'{"Version " + it["release"] + ". " if it.get("release") else ""}'
                 f'Depends on {deps_text}. Gates: {gates_text}.')
         # A keyboard stop always has a role and a name: a link for a published
         # issue, otherwise a named image of the box.
@@ -251,7 +306,8 @@ def _worker_observation(snapshot: dict | None, *, configured: bool) -> str:
     )
 
 
-def _epic_table(data: dict, ep: dict, items: dict, with_iteration: bool, owners: dict) -> str:
+def _epic_table(data: dict, ep: dict, items: dict, with_iteration: bool, owners: dict,
+                with_version: bool = False) -> str:
     rows = []
     for iid, it in items.items():
         if it["epic"] != ep["id"]:
@@ -270,15 +326,17 @@ def _epic_table(data: dict, ep: dict, items: dict, with_iteration: bool, owners:
             + "</span>" for m in it.get("merge_requests", []))
         extra += mrs
         iteration = f'<td>{esc(it.get("iteration", ""))}</td>' if with_iteration else ""
+        version = f'<td>{esc(it.get("release") or "No version yet")}</td>' if with_version else ""
         rows.append(f'<tr><th scope="row">{esc(iid)}{ref}</th><td><strong>{esc(it["title"])}</strong>'
                     f'<span class="det">{esc(it["detail"])}</span>{_owner_context(it, owners)}{extra}</td>'
-                    f'<td>{esc(after)}</td>'
+                    f'<td>{esc(after)}</td>{version}'
                     f'<td class="gates">{_gate_chips(data, it)}</td>{iteration}'
                     f'<td><span class="pill {cls}">{esc(status)}</span></td></tr>')
     head = ("<th scope=\"col\">Issue</th><th scope=\"col\">What it delivers</th><th scope=\"col\">Depends on</th>"
-            "<th scope=\"col\">Gates</th>" + ("<th scope=\"col\">Iteration</th>" if with_iteration else "")
+            + ("<th scope=\"col\">Version</th>" if with_version else "")
+            + "<th scope=\"col\">Gates</th>" + ("<th scope=\"col\">Iteration</th>" if with_iteration else "")
             + "<th scope=\"col\">Status</th>")
-    body = "".join(rows) or f'<tr><td colspan="{6 if with_iteration else 5}">No issues yet.</td></tr>'
+    body = "".join(rows) or f'<tr><td colspan="{5 + with_iteration + with_version}">No issues yet.</td></tr>'
     title = _link(ep.get("url"), ep["name"])
     ref = f' <span class="ref">{_link(ep.get("url"), ep["ref"])}</span>' if ep.get("ref") else ""
     return (f'<div class="track"><h3><span class="tid">Epic</span>{title}{ref}</h3>'
@@ -320,13 +378,17 @@ def render_page(raw: dict, *, author_icon_dir: Path | None = None) -> str:
     timeline = render_timeline(data["timeline"], author_icon_dir=author_icon_dir)
     with_iteration = any(it.get("iteration") for it in items.values())
     owners = model.coordinators(data)
-    tables = "".join(_epic_table(data, ep, items, with_iteration, owners) for ep in data["epics"])
+    with_version = bool(validate.release_order(data))
+    version_legend = ('<li><svg width="44" height="12" aria-hidden="true"><line class="vline" x1="22" y1="0" x2="22" y2="12"/></svg>'
+                      'Version boundary: everything left of the line ships in the version named above it</li>'
+                      if with_version else "")
+    tables = "".join(_epic_table(data, ep, items, with_iteration, owners, with_version) for ep in data["epics"])
 
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="roadmap render">
 <title>{esc(data["title"])}</title>
-<style>{CSS}{TIMELINE_CSS}</style></head><body><main class="wrap">
+<style>{CSS}{VERSION_CSS if with_version else ""}{TIMELINE_CSS}</style></head><body><main class="wrap">
 <header class="top"><h1>{esc(data["title"])}</h1>
 <div class="state{" ok" if data.get("agreed") else ""}"><b>{esc(state)}</b>{esc(data.get("version", ""))}, {esc(data.get("date", ""))}</div>
 <p class="meta">Epics run in parallel. Arrows mean "depends on"; dashed amber arrows cross epics. Boxes list their gates; filled gates have passed.</p></header>
@@ -336,7 +398,7 @@ def render_page(raw: dict, *, author_icon_dir: Path | None = None) -> str:
 <li><span class="g done">D</span>Filled: gate passed</li></ul></div>
 <div><h3>Status</h3><ul class="status">{status_legend}</ul>
 <h3>Arrows</h3><ul><li><svg width="44" height="12" aria-hidden="true"><path class="keyedge" d="M2 6H34" marker-end="url(#arr)"/></svg>Depends on: the issue at the arrow tip waits for the one at its tail</li>
-<li><svg width="44" height="12" aria-hidden="true"><path class="keyedge keycross" d="M2 6H34" marker-end="url(#arr)"/></svg>Depends on an issue in another epic</li></ul></div></section>
+<li><svg width="44" height="12" aria-hidden="true"><path class="keyedge keycross" d="M2 6H34" marker-end="url(#arr)"/></svg>Depends on an issue in another epic</li>{version_legend}</ul></div></section>
 <section id="right-now"><h2>Right now</h2><div class="now">
 <div><h3>In progress or in review</h3><p>{names(active)}</p></div>
 <div><h3>Blocked</h3><p>{names(blocked)}</p></div>
@@ -349,6 +411,16 @@ def render_page(raw: dict, *, author_icon_dir: Path | None = None) -> str:
 </main></body></html>
 """
 
+
+VERSION_CSS = """
+.vband rect { fill:var(--surface); stroke:var(--rule); } .vband.shipped rect { fill:var(--donetint); stroke:var(--done); }
+.vband.none rect { fill:none; stroke-dasharray:4 4; }
+.vname { font:700 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; fill:var(--ink); }
+.vband.shipped .vname { fill:var(--done); }
+.vband.warn rect { fill:var(--ambertint); stroke:var(--amber); } .vband.warn .vname, .vband.warn .vsub { fill:var(--ambertext); }
+.vsub { font:400 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; fill:var(--ink3); }
+.vline { stroke:var(--action); stroke-width:2; stroke-dasharray:7 5; }
+"""
 
 CSS = """
 :root { --ink:#17243a; --ink2:#4a5a70; --ink3:#5d6b7f; --canvas:#eef1f5; --surface:#fff; --surface2:#f7f8fa;
