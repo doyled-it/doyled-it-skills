@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from datetime import date
 from itertools import chain
 
 from . import blocks, model, observation
@@ -236,6 +237,7 @@ def check(raw: dict) -> list[Finding]:
             if d not in items:
                 err("dangling-dependency", f"issues[{iid}].depends_on",
                     f'depends on "{d}", which is not an issue in this roadmap')
+    _check_releases(data, items, err)
     for cyc in _cycles(items):
         err("cycle", f"issues[{cyc[0]}]", "dependencies loop: " + " -> ".join(cyc))
 
@@ -569,6 +571,94 @@ def _codes(text: str, allowed: set[str]) -> list[str]:
     return [m.group(0) for m in CODE.finditer(text) if m.group(0).casefold() not in allowed]
 
 
+def _well_typed_releases(releases: object, err) -> list:
+    """The valid release entries (oldest first); malformed ones are reported and dropped."""
+    if not isinstance(releases, list):
+        err("bad-release", "releases", '"releases" must be a list of objects with an "id", oldest version first')
+        return []
+    kept, seen = [], set()
+    for n, entry in enumerate(releases):
+        where = f"releases[{n}]"
+        if not isinstance(entry, dict):
+            err("bad-release", where, 'each entry in "releases" must be an object')
+            continue
+        rid = entry.get("id")
+        if not isinstance(rid, str) or not rid.strip() or blocks.CONTROL.search(rid):
+            err("bad-release", where, 'each version needs an "id": one line of text such as "v1.4"')
+            continue
+        where = f"releases[{rid}]"
+        if rid in seen:
+            err("bad-release", where, f'version "{rid}" is listed twice')
+            continue
+        seen.add(rid)
+        entry = dict(entry)
+        on = entry.get("released_on")
+        if on is not None and not _is_date(on):
+            err("bad-release", f"{where}.released_on", '"released_on" must be a date written YYYY-MM-DD')
+            entry.pop("released_on")
+        note = entry.get("note")
+        if note is not None and (not isinstance(note, str) or blocks.CONTROL.search(note)):
+            err("bad-release", f"{where}.note", '"note" must be one line of text')
+            entry.pop("note")
+        kept.append(entry)
+    return kept
+
+
+def _is_date(value: object) -> bool:
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def release_order(data: dict) -> list:
+    """Version ids, oldest first, then None when any issue has no version. Empty without versions."""
+    ids = [r["id"] for r in data.get("releases") or [] if isinstance(r, dict) and isinstance(r.get("id"), str)]
+    if not ids:
+        return []
+    if any(isinstance(it, dict) and not it.get("release") for it in data.get("issues") or []):
+        ids.append(None)
+    return ids
+
+
+def _check_releases(data: dict, items: dict, err) -> None:
+    order = release_order(data)
+    declared = [r for r in order if r is not None]
+    for iid, it in items.items():
+        if it.get("release") and it["release"] not in declared:
+            err("unknown-release", f"issues[{iid}]",
+                f'version "{it["release"]}" is not listed in "releases"' if declared
+                else f'names version "{it["release"]}" but the roadmap has no "releases" list')
+    rank = {rid: n for n, rid in enumerate(order)}
+    for iid, it in items.items():
+        if not rank:
+            break
+        mine = it.get("release") or None
+        if mine is not None and mine not in rank:
+            continue
+        for d in it.get("depends_on", []):
+            dep = items.get(d)
+            theirs = (dep.get("release") or None) if dep else None
+            if dep is None or (theirs is not None and theirs not in rank):
+                continue
+            if rank[theirs] > rank[mine]:
+                err("release-order", f"issues[{iid}].depends_on",
+                    f'{iid} ({mine or "no version"}) depends on {d} ({theirs or "no version"}), '
+                    "which ships in a later version; move one of them")
+    for rel in data.get("releases") or []:
+        if not isinstance(rel, dict) or not rel.get("released_on"):
+            continue
+        open_ids = [iid for iid, it in items.items()
+                    if it.get("release") == rel.get("id") and it.get("status") != "done"]
+        if open_ids:
+            err("released-open-issue", f'releases[{rel["id"]}]',
+                f'{rel["id"]} has a release date but these issues are not Done: {", ".join(open_ids)}; '
+                "move them to a later version or clear the date")
+
+
 def _well_typed(raw: dict, err) -> dict:
     """A copy with wrongly typed entries reported and dropped, so the other checks cannot crash."""
     raw = dict(raw)
@@ -590,6 +680,8 @@ def _well_typed(raw: dict, err) -> dict:
                     x.pop(field)
             kept.append(x)
         raw["iterations"] = kept
+    if "releases" in raw:
+        raw["releases"] = _well_typed_releases(raw["releases"], err)
     if "allowed_terms" in raw and not (isinstance(raw["allowed_terms"], list)
                                        and all(isinstance(t, str) for t in raw["allowed_terms"])):
         err("bad-type", "allowed_terms", '"allowed_terms" must be a list of words (text), such as ["GP3"]')
@@ -631,7 +723,7 @@ def _well_typed(raw: dict, err) -> dict:
             label = x.get("id") if isinstance(x.get("id"), str) else f"#{n}"
             where = f"{key}[{label}]"
             text_fields = ("id", "name", "note", "parent", "ref", "url") if key == "epics" else \
-                ("id", "title", "detail", "epic", "status", "ref", "url", "project", "iteration")
+                ("id", "title", "detail", "epic", "status", "ref", "url", "project", "iteration", "release")
             for field in text_fields:
                 if field in x and x[field] is not None and not isinstance(x[field], str):
                     err("bad-type", f"{where}.{field}", f'"{field}" must be text')

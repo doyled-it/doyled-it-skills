@@ -17,7 +17,8 @@ from .timeline import TIMELINE_CSS, render_timeline
 # Findings that make a diagram impossible to draw. Glossary problems do not stop
 # rendering: a draft has to be shown before it can be agreed and fixed.
 BLOCKING = {"missing-field", "duplicate-id", "unknown-epic", "bad-status", "dangling-dependency",
-            "cycle", "bad-type", "unknown-gate", "unknown-coordinator", "bad-coordinator-role"}
+            "cycle", "bad-type", "unknown-gate", "unknown-coordinator", "bad-coordinator-role",
+            "bad-release", "unknown-release", "release-order", "released-open-issue"}
 
 COL_W, NODE_W, NODE_H = 300, 248, 112
 LANE_PAD, LABEL_W, ROW_GAP = 22, 150, 18
