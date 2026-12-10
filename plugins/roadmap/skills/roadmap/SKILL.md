@@ -105,6 +105,11 @@ Keep the issue short of Done and dependent dispatch on hold. A project that
 requires release for M needs release evidence before that gate can pass. Record
 end-to-end acceptance and release separately from tests and review.
 
+Versions are optional: list `releases` oldest first and set `release` on each
+issue (see [commands.md](references/commands.md)). The flow diagram then draws
+a band per version and a line between versions. A dated version holds only Done
+issues, so when one ships, move its unfinished issues to a later version first.
+
 ### 4. New work
 
 Carry out work covered by an agreed issue. For a scope or dependency change,
