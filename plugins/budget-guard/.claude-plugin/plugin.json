@@ -1,0 +1,10 @@
+{
+  "name": "budget-guard",
+  "description": "Token-budget guardrails for Claude Code: a hook that blocks the Opus 5.5 and Fable tiers on subagents, plus the orca-housekeeping skill with an orchestrator context handoff tool. Claude Code only.",
+  "version": "1.0.0",
+  "author": {
+    "name": "doyled-it"
+  },
+  "license": "AGPL-3.0-only",
+  "keywords": ["budget", "tokens", "hooks", "orca", "subagents"]
+}

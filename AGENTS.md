@@ -112,3 +112,5 @@
   no ref, sha or version. A cycle fails installs, so a mention that would close one is an
   `optional` entry with a reason in `tests/fixtures/dependency-policy.json`. Keep
   `scripts/plugin-set.cjs --json` stable: the installer reads it for Codex.
+- `budget-guard` tests run through `tests/budget_guard_test.sh` with a temporary HOME, never the
+  orca CLI or `~/.claude`. The plugin has no `bin/` folder (claude.ai refuses plugins with one).
