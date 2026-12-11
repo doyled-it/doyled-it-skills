@@ -155,7 +155,7 @@ test('development loop fits ceremony to risk, routes programs to levels and sand
 test('changed plugins invalidate known installed caches', () => {
   for (const [name, version] of [
     ['codegraph', '1.2.2'], ['development-loop', '1.8.0'], ['cross-repo-completeness', '1.2.0'],
-    ['roadmap', '1.3.0'],
+    ['roadmap', '1.4.0'],
   ]) assert.equal(JSON.parse(read(`plugins/${name}/.claude-plugin/plugin.json`)).version, version);
 });
 

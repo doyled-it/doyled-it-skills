@@ -29,6 +29,26 @@ rules. A field of the wrong type (an iteration name that is not text,
 object) is a `bad-type` error, never a crash, and `publish`, `sync` and
 `drift-issue` refuse to run, listing those errors, until it is fixed.
 
+### Release versions
+
+`releases` is an optional list, oldest first. `release` on an issue names its
+version. The top-level `version` field is the roadmap's own revision and is
+unrelated. A runnable example is
+`tests/roadmap/fixtures/releases-roadmap.json`.
+
+| Field | Meaning |
+| --- | --- |
+| `releases[].id` | Required, one line, unique, for example `v1.4`. |
+| `releases[].released_on` | Optional date, `YYYY-MM-DD`. Set only when every issue in the version is Done. |
+| `releases[].note` | Optional one line shown under the version name while it is planned. |
+| `issues[].release` | The `id` of the version the issue ships in. Issues with none sit in a trailing block named `No version yet`. |
+
+Errors, all blocking for `render`: `bad-release` (malformed entry, repeated id,
+bad date), `unknown-release` (an issue names a version that is not listed),
+`release-order` (an issue depends on one in a later version) and
+`released-open-issue` (a dated version holds an issue that is not Done).
+Without `releases`, the page renders as before.
+
 ### Orchestration levels
 
 `orchestration.levels` records the program lead's (the user's) answer to the
