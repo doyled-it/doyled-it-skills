@@ -107,6 +107,17 @@ for the approval dialog or report. Use it on request for other proposals.
 The preview names the reviewer and gives the reason when the proposer self-reviews.
 The automatic triggers follow the development loop's trivial-change rule.
 
+### budget-guard
+
+Token-budget guardrails for Claude Code. A PreToolUse hook on the Agent tool denies
+subagents that name a reserved model (`opus`, `fable`, `claude-opus-5-5*`,
+`claude-fable*`) and says what to use instead. Set `BUDGET_GUARD_BLOCKED_MODELS`
+(space separated, a trailing `*` is a prefix) to change the list. The hook needs
+Node.js and fails open on bad input. The plugin also carries the
+**orca-housekeeping** skill (worktree cleanup and the orchestrator context handoff).
+Its `precheck` subcommand suits an Orca automation precheck: it starts the detached handoff when one is due and always exits 1.
+Claude Code only; `agentic-dev-setup --budget` installs it and wires the automation.
+
 ### skill-craft
 
 Create, test, review and package agent skills and plugins. Start with **skill-craft**: it
@@ -327,6 +338,7 @@ them with it:
 /plugin install printable-parts@doyled-it-skills
 /plugin install interface-craft@doyled-it-skills
 /plugin install skill-craft@doyled-it-skills
+/plugin install budget-guard@doyled-it-skills
 /plugin install workspace-skills@doyled-it-skills
 ```
 

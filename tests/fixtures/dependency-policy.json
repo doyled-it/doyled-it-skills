@@ -63,6 +63,11 @@
   ],
   "ignore": [
     {
+      "plugin": "roadmap",
+      "name": "orca-housekeeping",
+      "reason": "a conditional pointer for handing off a long session; the skill is optional and a dependency would force budget-guard's subagent model hook onto every roadmap install"
+    },
+    {
       "plugin": "dungeon-master-loop",
       "name": "development-loop",
       "reason": "named as an example of how the loop is built, never invoked"

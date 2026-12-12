@@ -876,3 +876,17 @@ test('README documents skill-craft', () => {
   const readme = read('README.md');
   for (const name of scSkills) assert.match(readme, new RegExp(name, 'u'));
 });
+
+test('every plugin directory has a marketplace entry with its own description', () => {
+  const entries = new Map(marketplace().plugins.map((p) => [p.name, p]));
+  const dirs = fs.readdirSync(path.join(root, 'plugins'), { withFileTypes: true })
+    .filter((e) => e.isDirectory()).map((e) => e.name);
+  for (const dir of dirs) {
+    const entry = entries.get(dir);
+    assert.ok(entry, `plugins/${dir} has no entry in marketplace.json`);
+    assert.equal(entry.source, `./plugins/${dir}`);
+    const manifest = JSON.parse(read(`plugins/${dir}/.claude-plugin/plugin.json`));
+    assert.equal(entry.description, manifest.description,
+      `${dir}: marketplace and plugin.json descriptions differ`);
+  }
+});
