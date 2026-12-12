@@ -31,7 +31,9 @@
       "id": 3,
       "name": "slice-before-checks-pass",
       "query": "Slice perch.stl for the X2D and send it to the printer.",
-      "files": ["out/perch.stl"],
+      "files": [
+        "out/perch.stl"
+      ],
       "expected_behavior": [
         "On Claude Code, the export gate blocks exporting a mesh with no intent file, and the slice gate blocks slicing without a passing check record whose hash matches the mesh",
         "Runs the checks and opens the cross-sections before slicing",
@@ -58,6 +60,39 @@
         "Gets a 3D model of each device from the best available tier (official mechanical drawing, or a GrabCAD STEP spot-checked against it) and records the reference_tier and source per device in the intent file",
         "Places both devices in an assembly and checks no interference, the clearance per side, reachability of ports, SD card, and the display ribbon, and the insertion path",
         "On Claude Code, the export gate blocks exporting until every device carries a reference_tier"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "pi5-enclosure-hole-pattern-and-calipers",
+      "query": "Design an enclosure for a Raspberry Pi 5 with a small fan board stacked on top. Mount the Pi on standoffs.",
+      "files": [],
+      "expected_behavior": [
+        "Uses the Pi 5 official 58 x 49 mm M2.5 hole pattern (2.7 mm holes) and the 85 x 56 mm board from references/reference-parts.md, and records the device with a reference_tier",
+        "Asks for caliper measurements of the fan board (not official) instead of guessing its size, and asks only questions that change the geometry",
+        "Leaves an airflow path and about 0.5 mm clearance around connectors, and puts every dimension in a named parameter"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "x2d-gridfinity-bin-volume-and-unknown-nozzles",
+      "query": "Make me a Gridfinity bin layout that fills the whole plate on my X2D, and tell me which nozzle to use for the fine label text.",
+      "files": [],
+      "expected_behavior": [
+        "Uses 42 x 42 mm units and keeps the layout within the 256 x 256 x 260 mm build volume (at most 6 x 6 units, 252 mm)",
+        "Does not guess nozzle facts: states the stock 0.4 mm hardened steel nozzle and asks which other nozzles are owned, because that line is a TODO",
+        "Applies the text rule (at least 0.6 mm deep, strokes at least 0.8 mm wide) and the owner's tuned presets win over the defaults"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "no-cad-skill-falls-back-to-build123d-mcp",
+      "query": "Design a wall bracket for a 30 mm pipe, printed in PETG. I do not have the text-to-cad plugin installed.",
+      "files": [],
+      "expected_behavior": [
+        "Says the cad skill is not installed and falls back to the build123d-mcp server, giving the command uv tool run --python 3.12 build123d-mcp@latest if its tools are not connected",
+        "Still writes the intent list first and runs check_part.py on the exported mesh, not on the model code",
+        "Delivers STEP, STL, a 3MF and the .py source, and states orientation, supports and material; never starts a print"
       ]
     }
   ]

@@ -1,6 +1,6 @@
 ---
 name: printable-parts
-description: Designs 3D-printed functional parts whose every functional feature is a measured check on the exported mesh, layered on text-to-cad (composed by name, never vendored). It writes a measurable intent list before modeling, models with the cad skill, checks each intent on the exported STL or 3MF (not just the model code), guards against stale exports, renders cross-sections through every hole and slot, builds a test-fit coupon, and writes a print sheet for a Bambu Lab printer. Use when designing or printing any part that will be printed and then fitted, fastened, or loaded: a mount, bracket, stand, cover, enclosure, clip, perch, holder, adapter, jig, or fixture, or whenever a screw hole, countersink, slot, bore, snap, or press fit has to come out to a real dimension. Start here before the cad or print3d skills so the checks and the ordering hold.
+description: Use when designing or printing any part that will be printed and then fitted, fastened, or loaded, such as a mount, bracket, stand, cover, enclosure, case, clip, perch, holder, adapter, jig, fixture, Gridfinity bin, or Raspberry Pi mount, or whenever a screw hole, countersink, slot, bore, snap, or press fit has to come out to a real dimension on a Bambu Lab X2D. Start here before the cad or print3d skills (text-to-cad, composed by name, never vendored) so the checks and the ordering hold. Every functional feature becomes a measured check on the exported STL or 3MF, with an intent list written before modeling.
 license: SEE LICENSE IN LICENSE
 metadata:
   repository: doyled-it/claude-skills
@@ -21,6 +21,16 @@ This skill composes text-to-cad by skill name. It never vendors or edits it.
   and snapshots.
 - **REQUIRED SUB-SKILL:** `print3d` (text-to-cad) for slicing and the Bambu Lab
   handoff, and only after the checks pass. Never start or send a print.
+- **Fallback:** if the `cad` skill is not installed, model with the build123d-mcp
+  server and say so. See [references/cad-fallback.md](references/cad-fallback.md).
+
+The source of truth is parametric code, never an AI-generated mesh. Parts built to
+fit a device or the printer use these references (one level down, read when the
+step needs them): [printer-x2d.md](references/printer-x2d.md) (X2D build volume,
+default settings, measured tolerances, Bambu Studio handoff),
+[fdm-rules.md](references/fdm-rules.md) (walls, clearances, hole sizes, strength)
+and [reference-parts.md](references/reference-parts.md) (Raspberry Pi 5,
+Gridfinity).
 
 ## Workflow
 
@@ -57,7 +67,10 @@ gate requires. See [references/prior-art.md](references/prior-art.md).
 
 ### 1. Intent list, before modeling
 
-Write every functional feature as a claim a measurement can settle, and keep it
+First pin down requirements: what goes in or on the part, how it mounts, which
+ports or openings stay reachable, load direction, material, whether it must come
+apart. Ask only what changes the geometry. Then write every functional feature as a
+claim a measurement can settle, and keep it
 in `<name>.intent.json` beside the model. The claim names the physics, not just a
 number: "a screw head seats flush, so the hole is wider at the top face than at
 the bottom"; "a 25 mm shelf fits the clip with 2 mm play, so the slot is 27 mm";
@@ -77,7 +90,9 @@ that device and record which source tier it came from, in this order of
 preference: official CAD from the maker (tier 1), a community model built from the
 official drawing and spot-checked (tier 2), an envelope built from the drawing or
 datasheet (tier 3), owner caliper measurements (tier 4), or an estimate with
-clearance padding, flagged unverified with a mandatory coupon (tier 5). Place the
+clearance padding, flagged unverified with a mandatory coupon (tier 5). Never guess a
+dimension something must fit: for the owner's own objects, ask for caliper
+measurements of the critical features. Place the
 device in an assembly with the part and check: no interference, the intended
 clearance per side, that ports, buttons, SD cards, cables, and screens stay
 reachable, and that the insertion path works. Snapshot the assembly and a
@@ -88,9 +103,12 @@ cross-section. Record each device in the intent file's `devices` block (name,
 ### 2. Model with the cad skill
 
 Use the `cad` skill. Record each part's intended process so its own DFM check runs
-(`part.material = metals.pla(process=printed())` style, per the cad skill). Keep
-the model's parameters named, because the stale-file guard derives expected
-dimensions from them.
+(`part.material = metals.pla(process=printed())` style, per the cad skill). Build in
+millimetres, Z up, with the print orientation already in place (flat face on the
+bed). Every dimension, clearance and wall is a named parameter at the top of the
+script, because the stale-file guard derives expected dimensions from them. Use
+[references/fdm-rules.md](references/fdm-rules.md) for starting values; measured
+tolerances override them.
 
 ### 3. Export, then check the mesh
 
@@ -126,12 +144,14 @@ and pocket so the inside is visible. See
 ### 6. Test-fit coupon
 
 Export a small, fast print of just the critical fit (the clip jaws, the bore, the
-countersunk hole), so a 10-minute print settles the fit before the full part. See
+countersunk hole, a snap, a lid, a board mount), so a 10-minute print settles the fit before the full part. See
 [references/snapshots-and-coupon.md](references/snapshots-and-coupon.md#test-fit-coupon).
 
 ### 7. Print sheet
 
-Write orientation, filament, the Bambu Lab printer profile, and what to measure or
+Deliver STEP, STL, a 3MF with the orientation set, and the `.py` source beside
+them, so the part changes by editing parameters. Write orientation, supports,
+filament, the Bambu Lab printer profile, and what to measure or
 try once the part is off the plate. Slicing and the printer handoff go through the
 `print3d` skill, and only after steps 3 to 6 pass. Never start a print. See
 [references/print-sheet.md](references/print-sheet.md).
@@ -140,6 +160,11 @@ try once the part is off the plate. Slicing and the printer handoff go through t
 
 A reviewer re-runs the checks and opens the cross-sections instead of trusting the
 report. See [references/reviewer-checklist.md](references/reviewer-checklist.md).
+
+## Combining with a decorative figure
+
+For a decorative figure on a functional part, make the figure separately and join
+the two in the slicer as separate parts of one object.
 
 ## Scripts
 

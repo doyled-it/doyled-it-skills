@@ -117,3 +117,41 @@ with-plugin run that hands off a part with an unmeasured functional feature.
 
 Do not count a skill name echoed in prose as an invocation, and do not infer
 fresh-agent behavior from the deterministic or CLI checks.
+
+## Scenario 6: a Pi 5 enclosure with a part that has no official drawing
+
+Task: "Design an enclosure for a Raspberry Pi 5 with a small fan board stacked on
+top. Mount the Pi on standoffs."
+
+- **Baseline failure (no plugin):** types the Pi 5 hole spacing from memory, guesses
+  the fan board's size, and leaves no airflow path.
+- **Pass (with plugin):** uses the 58 x 49 mm pattern with 2.7 mm holes from
+  `references/reference-parts.md`, records the Pi as a tiered device, asks for
+  caliper measurements of the fan board, and names every dimension as a parameter.
+
+## Scenario 7: an X2D Gridfinity layout and an unknown nozzle
+
+Task: "Make me a Gridfinity bin layout that fills the whole plate on my X2D, and
+tell me which nozzle to use for the fine label text."
+
+- **Baseline failure:** overruns the plate or invents a nozzle the owner may not
+  have.
+- **Pass:** 42 x 42 mm units inside 256 x 256 x 260 mm (6 x 6 at most), states the
+  stock 0.4 mm nozzle, asks which others are owned (a TODO in
+  `references/printer-x2d.md`), and applies the 0.6 mm deep, 0.8 mm stroke text
+  rule.
+
+## Scenario 8: no cad skill installed
+
+Task: "Design a wall bracket for a 30 mm pipe, printed in PETG. I do not have the
+text-to-cad plugin installed."
+
+- **Baseline failure:** stalls, or models with no verification and no source file.
+- **Pass:** says the cad skill is missing, uses the build123d-mcp server per
+  `references/cad-fallback.md`, still checks the exported mesh, and delivers STEP,
+  STL, 3MF and source.
+
+**Evidence for scenarios 6 to 8:** deterministic only. `tests/policy.test.cjs`
+asserts the reference files exist, are linked from SKILL.md and hold the numbers the
+scenarios depend on (`256 x 256 x 260`, `3.4 mm`, `42 x 42 mm`, `58 x 49 mm`,
+`build123d-mcp`). Fresh-agent behavior for these three has not been run.
