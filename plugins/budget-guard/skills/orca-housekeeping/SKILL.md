@@ -31,6 +31,8 @@ A worktree is removed only when it has no live terminal, `git status` is empty, 
 
 If the user names a REVIEW worktree and says to delete it anyway, tell them what the reason column says will be lost, then run `orca worktree rm --worktree "id:<id>" --force --json`. The id comes from the script's `--json` output.
 
+To treat more git-ignored paths as disposable (fetched or generated files a project keeps only in its main checkout), list path prefixes in `cleanup_ignored_paths` in `~/.claude/orchestrator-handoff/config.json`, for example `"cleanup_ignored_paths": ["app/libs/"]`. The default list is empty beyond common build output.
+
 Worktrees whose PR is merged but which still have an open agent tab show as KEEP. Whether those sessions are still wanted is the user's call.
 
 ## Orchestrator handoff

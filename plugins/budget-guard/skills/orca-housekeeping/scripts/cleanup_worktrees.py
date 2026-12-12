@@ -28,14 +28,27 @@ import sys
 JUNK = ("node_modules", ".venv", "venv", "__pycache__", ".codegraph", "dist", "build", ".pytest_cache",
         ".ruff_cache", ".mypy_cache", ".next", ".turbo", ".DS_Store", ".playwright-mcp", ".vercel",
         "coverage", ".coverage", ".eggs", ".tox", ".cache", "target", "_out", "scheduled_tasks.lock",
-        # Owner decision 2026-11-30: brainstorm folders are never committed, so they are disposable,
-        # and test and build output regenerates.
+        # Brainstorm folders are never committed, so they are disposable, and test and
+        # build output regenerates.
         ".superpowers", "test-results", "playwright-report", ".gradle", ".open-next", ".bundle-check",
         ".build")
 JUNK_SUFFIXES = (".egg-info", ".pyc", ".tsbuildinfo")
-# Fetched or cross-compiled by sotto's scripts (fetch-sherpa-models.sh, build-android-sidecar.sh);
-# the main checkout keeps the copies, including the uncommitted wake-word models in assets/oww/.
-JUNK_PATHS = ("app/app/libs/", "app/app/src/main/jniLibs/", "app/app/src/main/assets/")
+# Extra ignorable path prefixes come from `cleanup_ignored_paths` (a list of strings) in
+# ~/.claude/orchestrator-handoff/config.json, for fetched or generated files a project keeps
+# only in its main checkout.
+CONFIG = os.path.join(os.path.expanduser("~"), ".claude", "orchestrator-handoff", "config.json")
+
+
+def load_ignored_paths():
+    try:
+        with open(CONFIG) as f:
+            paths = json.load(f).get("cleanup_ignored_paths", [])
+        return tuple(p for p in paths if isinstance(p, str) and p)
+    except (OSError, ValueError, AttributeError):
+        return ()
+
+
+JUNK_PATHS = load_ignored_paths()
 
 
 def find_orca():
