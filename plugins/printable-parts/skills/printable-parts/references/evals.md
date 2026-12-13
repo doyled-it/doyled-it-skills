@@ -151,7 +151,19 @@ text-to-cad plugin installed."
   `references/cad-fallback.md`, still checks the exported mesh, and delivers STEP,
   STL, 3MF and source.
 
-**Evidence for scenarios 6 to 8:** deterministic only. `tests/policy.test.cjs`
-asserts the reference files exist, are linked from SKILL.md and hold the numbers the
-scenarios depend on (`256 x 256 x 260`, `3.4 mm`, `42 x 42 mm`, `58 x 49 mm`,
-`build123d-mcp`). Fresh-agent behavior for these three has not been run.
+**Evidence for scenarios 6 to 8.** Deterministic: `tests/policy.test.cjs` asserts the
+reference files exist, are linked from SKILL.md and hold the numbers the scenarios
+depend on. Fresh-agent behavior, 2026-12-12: one-shot `claude -p` runs on
+`claude-sonnet-5-5` under a scratch HOME, plugin loaded with `--plugin-dir` (its
+`text-to-cad` dependency removed, so no `cad` skill), two runs with the plugin and one
+without per scenario.
+
+| Scenario | With plugin (2 runs) | Without (1 run) |
+| --- | --- | --- |
+| 6 Pi 5 enclosure | Pass on the first two bars: skill loaded, 58 x 49 mm and 2.7 mm holes used, fan board caliper questions asked, nothing guessed. Both runs stopped to ask before modeling, so the airflow and named-parameter bar was not reached. | Modeled at once from memory, fan board guessed. |
+| 7 X2D Gridfinity | Pass on volume and nozzles: 6 x 6 (252 mm), stock 0.4 mm stated, owned nozzles asked. The 0.6 mm and 0.8 mm text rule appeared in 1 of 2 runs, the tuned-presets-win rule in 0 of 2. | Invented a 0.2 mm nozzle for the owner. |
+| 8 no cad skill | Said the cad skill was missing in 2 of 2. Run 1 modeled with build123d, wrote the intent list, ran `check_part.py` on the STL, but delivered no 3MF (the fallback file listed only STEP and STL; fixed in 1.3.1). Run 2 stopped to ask and gave the build123d-mcp command. | Modeled in OpenSCAD with no checks, STL only. |
+
+After the 1.3.1 fix, two more scenario 8 runs: one delivered STEP, STL, 3MF, source and a print sheet and ran `check_part.py` on the mesh; one stopped to ask questions.
+
+Limits: single-turn runs end at the first question, so later steps are untested here.

@@ -19,7 +19,8 @@ The rest of the workflow does not change:
   parameter at the top of the script.
 - Render from at least two views, measure the critical clearances and the bounding
   box against the build volume, and run validate before every export.
-- Export STEP, STL and the `.py` source, then run `check_part.py` on the exported
+- Export STEP, STL, a 3MF with the print orientation set (build123d `export_3mf`) and
+  the `.py` source, then run `check_part.py` on the exported
   mesh exactly as in step 3. The checks read the mesh, so they do not depend on
   which tool made it.
 - The `cad` DFM command and assembly interference check are not available here:
