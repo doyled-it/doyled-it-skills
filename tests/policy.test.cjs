@@ -283,7 +283,7 @@ test('printable-parts: marketplace entry and plugin metadata are consistent', ()
   assert.equal(entry.source, './plugins/printable-parts');
   const plugin = ppPlugin();
   assert.equal(plugin.name, 'printable-parts');
-  assert.equal(plugin.version, '1.3.0');
+  assert.equal(plugin.version, '1.3.1');
   // Description consistent across the two manifests (AGENTS.md requirement).
   assert.equal(plugin.description, entry.description);
   assert.match(plugin.description, /text-to-cad/u);

@@ -117,7 +117,8 @@ then check every intent against that exported file, plus the cad skill's own
 printing DFM check:
 
 ```bash
-uv run plugins/printable-parts/skills/printable-parts/scripts/check_part.py <name>.intent.json
+# <skill-dir> is the folder holding this SKILL.md; run the script, do not read it
+uv run <skill-dir>/scripts/check_part.py <name>.intent.json
 cad model dfm "$ID" --process printing --technology fdm --material pla
 ```
 
@@ -158,8 +159,10 @@ try once the part is off the plate. Slicing and the printer handoff go through t
 
 ### 8. Reviewer checklist
 
-A reviewer re-runs the checks and opens the cross-sections instead of trusting the
-report. See [references/reviewer-checklist.md](references/reviewer-checklist.md).
+Dispatch a fresh subagent, with no authoring context, to re-run the checks and open
+the cross-sections instead of trusting the report. If no subagent tool exists, say
+so and run the checklist yourself after discarding your assumptions. See
+[references/reviewer-checklist.md](references/reviewer-checklist.md).
 
 ## Combining with a decorative figure
 
