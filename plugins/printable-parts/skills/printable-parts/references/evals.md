@@ -172,7 +172,7 @@ without per scenario.
 
 After the 1.3.1 fix, two more scenario 8 runs: one delivered STEP, STL, 3MF, source and a print sheet and ran `check_part.py` on the mesh; one stopped to ask questions.
 
-Limits: single-turn runs end at the first question, so later steps are untested here.
+Limits: single-turn runs end at the first question; the multi-turn section below reaches the later steps.
 
 ## Selection matrix (layer 2)
 
