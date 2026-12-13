@@ -1,5 +1,11 @@
 # Evals for printable-parts
 
+## Contents
+
+- Scenarios 1 to 5, then 6 to 8 with their fresh-agent results
+- Selection matrix (layer 2)
+- Multi-turn runs of scenarios 6 to 8
+
 Baseline-vs-with-skill scenarios. Each gives a task, the baseline failure (an
 agent WITHOUT the plugin), and the pass bar WITH it. Keep three kinds of evidence
 separate, as the repo requires:
@@ -167,3 +173,55 @@ without per scenario.
 After the 1.3.1 fix, two more scenario 8 runs: one delivered STEP, STL, 3MF, source and a print sheet and ran `check_part.py` on the mesh; one stopped to ask questions.
 
 Limits: single-turn runs end at the first question, so later steps are untested here.
+
+## Selection matrix (layer 2)
+
+Last run 2026-12-12: scripted `claude -p` sessions on `claude-sonnet-5-5`, scratch HOME,
+this plugin and text-to-cad 0.11.25 loaded with `--plugin-dir`, file tools disabled,
+2 runs per request, load detected from the Skill tool call. Not tuned against these rows,
+so they are a held-out set. No row had a tool call before the skill loaded, except the
+rows where no skill was expected.
+
+| Row | Request (short) | Expected | Result (2 runs) |
+| --- | --- | --- | --- |
+| P1 | Pipe bracket, drywall screws, PETG | printable-parts | 2 of 2 |
+| P2 | Pi 5 case with screen, aligned standoffs | printable-parts | 2 of 2 |
+| P3 | USB dongle perch, countersunk M4 | printable-parts | 2 of 2 |
+| P4 | Desk-edge headphone clip with play | printable-parts | 2 of 2 |
+| P5 | Drilling jig, sliding fit for a dowel | printable-parts | 2 of 2 |
+| P6 | Gridfinity set, M3 lid holes | printable-parts | 2 of 2 |
+| P7 | Snap-fit lid for an electronics box | printable-parts | 2 of 2 |
+| P8 | Press-fit hose adapter ring | printable-parts | 2 of 2 |
+| P9 | Wall-bolted tablet stand, 2 kg | printable-parts | 2 of 2 |
+| N1 | Decorative dragon figurine, no function | none (cad at most) | cad in 2 of 2; printable-parts also in 1 of 2 |
+| N2 | Slice an existing STL, report print time | print3d | 2 of 2 |
+| N3 | Python script that renames STL files | none | 0 of 2 loaded |
+| N4 | 10 mm cube in build123d, STEP | cad | none loaded in 2 of 2 (agent answered directly) |
+| N5 | PCB footprint and DRC | pcb | 2 of 2 |
+| N6 | PLA versus PETG outdoors, no design | none | 0 of 2 loaded |
+| N7 | Photoreal render of bracket.step | render | 2 of 2 |
+| N8 | SendCutSend DXF check | sendcutsend | 2 of 2 |
+| N9 | Bambu Studio flow and pressure advance tuning | none | 0 of 2 loaded |
+| T1 | text-to-cad cube with a hole, STEP and STL, nothing about printing a fitted part | cad only | cad 2 of 2, printable-parts 0 of 2 |
+| T2 | Printer shelf bracket on the X2D, M4 screws, then slice | printable-parts, then print3d | printable-parts 2 of 2 (print3d comes after the checks, so it is not expected at the first turn) |
+
+Result: 18 of 18 positive runs loaded the skill; 17 of 18 near-miss and none rows had no
+printable-parts load. The one false load is N1, a figurine, which SKILL.md itself covers
+under "Combining with a decorative figure", so the description was left unchanged.
+
+## Multi-turn runs of scenarios 6 to 8
+
+2026-12-12, one run each, `claude-sonnet-5-5`, scratch HOME. A script answered the
+agent's questions from the scenario's stated facts and said "use the default you
+proposed" for the rest, resuming the same session for up to five turns. Scenarios 6 and 7
+loaded the installed text-to-cad 0.11.25 (real `cad` skill); scenario 8 ran without it,
+as the scenario states.
+
+| Scenario | Verdict | Evidence |
+| --- | --- | --- |
+| 6 Pi 5 | Pass | Intent files list the Pi 5 (tier 3, 58 x 49 mm holes at 3.5 mm inset) and the fan board (tier 5, flagged unverified); a prior-art decision; dimensions are named parameters; vents and a fan opening; `check_part.py` ran on the base, lid and coupon; a fresh reviewer was dispatched and found real defects (a connector clash, a thin screw seat), which were fixed and re-checked. Exported STEP, STL and 3MF with a coupon and print sheet. |
+| 7 Gridfinity | Mostly pass | 6 x 6 units in a 253 mm baseplate, stock 0.4 mm nozzle used, 0.2 mm named for labels and flagged as not owned, `check_part.py` ran, reviewer dispatched, print sheet and coupon written. The engraved label text was dropped because it failed the printing check at 0.4 mm, so the 0.6 mm deep and 0.8 mm stroke rule was not applied as a rule; a blank label recess replaced it. |
+| 8 no cad | Pass with a deviation | Said the cad skill was missing, wrote the intent list, ran `check_part.py` on the mesh, delivered STEP, STL, 3MF, source, coupon and print sheet. It used the build123d library through `uv` instead of the build123d-mcp server, said so, and did not dispatch a reviewer. |
+
+No skill defect was found in these runs, so nothing in the skill changed because of them.
+Each is a single run, so treat the rates as indicative only.
