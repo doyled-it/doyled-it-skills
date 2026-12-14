@@ -449,7 +449,8 @@ def sync(raw: dict, fg, orca_tasks=None, stale_days: int = 14, now: str | None =
             if fi["state"] == "open" and fi["ref"] not in roadmap_refs:
                 report.drift.append(Drift("unlisted-epic-issue", fi["ref"],
                                           f'open in epic "{ep["name"]}" but not on the roadmap: {fi["title"]}'))
-        if epic is None:
+        # An archived epic's section is left alone; new open work in it is still drift.
+        if epic is None or model.is_archived(data, ep):
             continue
         try:
             body = blocks.epic_body(out, ep["id"], epic.get("body") or "", task_list=not native)

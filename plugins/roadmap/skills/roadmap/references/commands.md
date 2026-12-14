@@ -97,6 +97,22 @@ Structural errors (missing fields, unknown epics, loops, dangling dependencies)
 stop rendering. Glossary errors do not, so a draft can be shown before it is
 fixed; they are printed as notes.
 
+### Archived epics
+
+An epic is archived when every one of its issues is Done (worked out each time,
+nothing to edit). An epic with no issues is not archived. Set `"archived": true`
+on an epic to archive it anyway, or `"archived": false` to keep a finished epic
+in the main views.
+
+An archived epic and its issues leave the flow diagram, the "right now" panel
+and the issue tables. One collapsed "Archive" section at the end lists each
+archived epic with its issue count and the dates recorded for it (gate approvals
+and version release dates), and expands to its issues. The timeline keeps every
+entry, and a version band still counts archived Done issues. `validate` adds no
+warnings for an archived epic and still checks its issues. `publish` does not
+rewrite an archived epic's generated section, and `sync --update-epics` leaves it
+alone, but `sync` still reports new open issues in it as drift.
+
 ### Timeline fields
 
 | Field | Meaning |
