@@ -287,6 +287,8 @@ def _publish(raw: dict, fg, apply: bool, report: Report) -> None:
 
     # Generated section in each epic (needs the issue links written back above).
     for ep in data["epics"]:
+        if model.is_archived(data, ep):
+            continue    # an archived epic's section is left as it is
         e = epics[ep["id"]]
         try:
             body = blocks.epic_body(out, ep["id"], e.get("body") or "", task_list=not native_epics)

@@ -466,6 +466,10 @@
         "note": {
           "type": "string"
         },
+        "archived": {
+          "type": "boolean",
+          "description": "Force the epic into the Archive section (true) or keep it in the main views (false). Left out, an epic with issues is archived when every one is Done."
+        },
         "orchestrators": {
           "$ref": "#/$defs/orchestrators"
         },

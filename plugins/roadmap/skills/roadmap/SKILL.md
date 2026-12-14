@@ -109,6 +109,7 @@ Versions are optional: list `releases` oldest first and set `release` on each
 issue (see [commands.md](references/commands.md)). The flow diagram then draws
 a band per version and a line between versions. A dated version holds only Done
 issues, so when one ships, move its unfinished issues to a later version first.
+All-Done epics move to a collapsed Archive; `"archived"` on an epic forces it.
 
 ### 4. New work
 

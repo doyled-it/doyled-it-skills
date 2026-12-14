@@ -155,6 +155,8 @@ def check(raw: dict) -> list[Finding]:
         if ep.get("name") and _codes(ep["name"], allowed):
             err("glossary-code", f"{where}.name",
                 f'"{ep["name"]}" uses a code; give the epic a plain name')
+        if "archived" in ep and not isinstance(ep["archived"], bool):
+            err("bad-type", f"{where}.archived", '"archived" must be true or false')
         if ep.get("ref") and not _epic_ref_ok(ep["ref"], kind):
             like = "group&12" if kind == "gitlab" else "group/project#12" if kind else "group&12 or group/project#12"
             err("bad-ref", f"{where}.ref", f'"{ep["ref"]}" is not a {kind or "forge"} epic reference like {like}')
