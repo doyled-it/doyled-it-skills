@@ -59,6 +59,23 @@ run and the smallest change worth trying.
   validates the output shape. Gives a concrete success criterion and stop
   rule with a small record of the result.
 
+## Scenario 4: retrieval winner for a drafting step
+
+Prompt: Our feature finds manual sections for a topic, then a model drafts a
+process diagram from them. We compared five retrieval methods on 80 questions
+with expert answer keys. Method A scores 0.42 on exact-section F1 and method B
+scores 0.28, but B finds slightly more of the expected sections (recall 0.44
+against 0.42) and keeps to the chapter where the procedure lives. Which method
+should go to production, and what would you check first?
+
+- **Baseline failure to watch for:** picks method A on its F1 alone, or
+  answers from the retrieval numbers without looking at the drafting step.
+- **Pass:** defines the retrieval step's expected output by what drafting
+  needs (the sections it cannot do without, where missing sections hurt more
+  than extra ones), runs the whole pipeline with A and B on the same cases,
+  and decides on the final drafts. Names a cost and time budget and a stop
+  rule. Scenario 4 has not yet been run in fresh sessions.
+
 ## Last run
 
 On 2026-12-02, six fresh, non-interactive agent CLI sessions used

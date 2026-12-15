@@ -37,7 +37,9 @@ the feature during design and evaluation.
 2. **Break the job into steps.** Write a step contract for each step. Specify
    its input and output in a schema or a precise description. Save outputs and
    expected intermediate results so steps can be scored and replayed offline.
-   Give input selection its own contract and score.
+   Define each step's expected output by what the next step needs, not by a
+   metric that is easy to compute. Give input selection its own contract and
+   score.
 3. **Assign owners.** Use the table below. Shrink the model's job to fewer
    items at once, shorter context, and a choice from options prepared by code
    wherever possible.
@@ -48,7 +50,9 @@ the feature during design and evaluation.
    matters and record the time and cost.
 5. **Change the step responsible for the most losses.** Test one change at a
    time using the order below. Re-score and inspect the outputs. The weak spot
-   can move to a different step after a successful change.
+   can move to a different step after a successful change. Before adopting a
+   step's winner, confirm it on the final result: run the whole pipeline
+   with the winner and with the runner-up on the same cases.
    Follow the `development-loop` repeat-fix trigger for `stress-test` once per decision.
    Give the challenger the evidence for which step failed and the proposed change.
 6. **Stop at the viability bar or the spike's stop rule.** Keep each round's
@@ -91,6 +95,10 @@ after a change.
 
 - Rewording the prompt and judging only the final output hides which step
   failed. Inspect the saved steps and find the first point of loss.
+- Adopting the option with the top score on its own metric without checking
+  the final result. A retrieval method can lead on exact-match scores and
+  still feed the next step the wrong material, while a method that finds what
+  the next step cannot do without scores lower.
 - Spending days on datasets or measurement scaffolding delays the first
   result. Start with a few cases and a small table. Grow measurement only
   around a step that proves hard.

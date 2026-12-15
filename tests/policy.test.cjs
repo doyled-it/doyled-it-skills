@@ -154,7 +154,7 @@ test('development loop fits ceremony to risk, routes programs to levels and sand
 
 test('changed plugins invalidate known installed caches', () => {
   for (const [name, version] of [
-    ['codegraph', '1.2.2'], ['development-loop', '1.8.0'], ['cross-repo-completeness', '1.2.0'],
+    ['codegraph', '1.2.2'], ['development-loop', '1.9.0'], ['cross-repo-completeness', '1.2.0'],
     ['roadmap', '1.5.0'],
   ]) assert.equal(JSON.parse(read(`plugins/${name}/.claude-plugin/plugin.json`)).version, version);
 });
@@ -186,7 +186,7 @@ test('llm-feature-loop is a skill of the development-loop plugin, not a plugin',
   assert.ok(!marketplace().plugins.some(({ name }) => name === 'llm-feature-loop'));
   const entry = marketplace().plugins.find(({ name }) => name === 'development-loop');
   const plugin = JSON.parse(read('plugins/development-loop/.claude-plugin/plugin.json'));
-  assert.equal(plugin.version, '1.8.0');
+  assert.equal(plugin.version, '1.9.0');
   assert.equal(entry.description, plugin.description);
   assert.ok(!(plugin.dependencies ?? []).includes('llm-feature-loop'));
   assert.match(read('plugins/development-loop/skills/development-loop/SKILL.md'),
@@ -898,4 +898,16 @@ test('skill-craft public files carry no internal names or em dashes', () => {
 test('README documents skill-craft', () => {
   const readme = read('README.md');
   for (const name of scSkills) assert.match(readme, new RegExp(name, 'u'));
+});
+
+test('llm-feature-loop scores a step by what the next step needs and confirms winners on the final result', () => {
+  const llm = read('plugins/development-loop/skills/llm-feature-loop/SKILL.md');
+  const stepTwo = llm.split(/^2\. /mu)[1]?.split(/^3\. /mu)[0] ?? '';
+  assert.match(stepTwo, /expected output[^.]{0,120}what the next step needs/iu);
+  const stepFive = llm.split(/^5\. /mu)[1]?.split(/^6\. /mu)[0] ?? '';
+  assert.match(stepFive, /winner[^.]{0,160}final result/iu);
+  const mistakes = llm.split('## Common mistakes')[1] ?? '';
+  assert.match(mistakes, /top score on its own metric/iu);
+  const evals = read(`${llmSkillDir}/references/evals.md`);
+  assert.match(evals, /^## Scenario 4:[^\n]*retrieval/mu);
 });
