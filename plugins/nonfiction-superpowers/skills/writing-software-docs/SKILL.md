@@ -1,6 +1,6 @@
 ---
 name: writing-software-docs
-description: Use when writing software docs grounded in code, specs, or fact sheets: docs pages, README sections, user guides, tutorials, how-to guides, reference, explanations, troubleshooting, changelogs, or release notes. Not for essays (use writing-nonfiction) or code comments and commit messages (follow the repo's conventions).
+description: Use when writing software docs grounded in code, specs, or fact sheets, including docs pages, README sections, user guides, tutorials, how-to guides, reference, explanations, troubleshooting, changelogs, or release notes. Not for essays (use writing-nonfiction) or code comments and commit messages (follow the repo's conventions).
 ---
 
 # Writing Software Docs
@@ -61,7 +61,7 @@ conventions and write comments in the code, not in the docs tree.
   the placement plan and Unconfirmed list.
 
 Use `writing-human-prose` for sentences. Before publication, run
-`reviewing-nonfiction` in its software-docs mode and say so in the handoff:
+`reviewing-nonfiction` with its docs-review brief and say so in the handoff:
 the reviewer checks one Diataxis type per page, claims against sources,
 placement and links, and does not require a lede, nut graf, or essay form.
 

@@ -82,6 +82,13 @@
   Scenarios for `writing-software-docs` live in
   `plugins/nonfiction-superpowers/skills/writing-software-docs/references/evals.md`; consult
   them when revising that skill, never from the skill itself.
+- Keep `nonfiction-superpowers` split into shared process skills and type skills. Every type
+  skill fills the same slots: brief questions, outline shape, evidence bar, recipes, review
+  checks and finish checks (`writing-software-docs` keeps its own process). Rules that cite
+  research say how strong the source is and whether anyone opened it. The plugin's selection
+  matrix and behavior scenarios live in
+  `plugins/nonfiction-superpowers/skills/writing-nonfiction/references/evals.md`; consult them
+  when revising, never from the skills. Test report drafts only on invented fact packs.
 - Keep `interface-craft` evals, including the skill selection matrix, in each of
   its skills' `references/evals.md`; consult them when revising, never from the
   skills. Keep the plugin split by surface: the entry skill owns the process,
