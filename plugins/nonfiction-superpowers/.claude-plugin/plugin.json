@@ -1,7 +1,4 @@
 {
-  "dependencies": [
-    "superpowers"
-  ],
   "author": {
     "name": "doyled-it"
   },
@@ -10,17 +7,21 @@
     "writing",
     "nonfiction",
     "workflow",
+    "reports",
+    "technical-writing",
     "essays",
-    "data",
-    "charts",
-    "research",
-    "editing",
+    "articles",
+    "evidence",
+    "citations",
     "review",
     "superpowers",
     "documentation",
     "diataxis"
   ],
-  "description": "A composable workflow for nonfiction prose, plus Diataxis-based software documentation. Start prose with writing-nonfiction and software docs with writing-software-docs.",
+  "dependencies": [
+    "superpowers"
+  ],
+  "description": "A shared process for writing nonfiction (brief, outline, evidence, outline review, draft, independent reviews) with a skill for each type of writing: technical reports, software docs, essays and web articles. Start with writing-nonfiction, or writing-software-docs for software documentation.",
   "name": "nonfiction-superpowers",
-  "version": "1.2.0"
+  "version": "2.0.0"
 }

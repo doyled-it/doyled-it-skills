@@ -1,7 +1,7 @@
 {
-  "description": "A composable workflow for nonfiction prose, plus Diataxis-based software documentation. Start prose with writing-nonfiction and software docs with writing-software-docs.",
+  "description": "A shared process for writing nonfiction (brief, outline, evidence, outline review, draft, independent reviews) with a skill for each type of writing: technical reports, software docs, essays and web articles. Start with writing-nonfiction, or writing-software-docs for software documentation.",
   "hooks": "./hooks/hooks.json",
   "name": "nonfiction-superpowers",
   "skills": "./skills/",
-  "version": "1.2.0"
+  "version": "2.0.0"
 }

@@ -577,7 +577,7 @@ test('nonfiction-superpowers: manifests agree and the version is bumped', () => 
   const entry = marketplace().plugins.find((p) => p.name === 'nonfiction-superpowers');
   assert.ok(entry, 'nonfiction-superpowers missing from marketplace.json');
   const plugin = nfPlugin();
-  assert.equal(plugin.version, '1.2.0');
+  assert.equal(plugin.version, '2.0.0');
   assert.equal(plugin.description, entry.description);
   assert.match(plugin.description, /writing-software-docs/u);
 });
@@ -602,12 +602,45 @@ test('writing-software-docs: marker placement, README exception, plan confirmati
   assert.doesNotMatch(text, /references\/evals\.md/u);
 });
 
+const nfSkill = (name) => read(`plugins/nonfiction-superpowers/skills/${name}/SKILL.md`);
+const nfTypes = ['writing-technical-reports', 'writing-essays', 'writing-web-articles'];
+
 test('writing-software-docs: the review handoff carries Diataxis criteria', () => {
-  assert.match(sdSkill(), /software-docs mode/iu);
-  const reviewer = read('plugins/nonfiction-superpowers/skills/reviewing-nonfiction/SKILL.md');
-  assert.match(reviewer, /Software documentation mode/u);
-  assert.match(reviewer, /lede|nut graf/u);
-  assert.match(reviewer, /one Diataxis type/iu);
+  assert.match(sdSkill(), /docs-review brief/iu);
+  const brief = read('plugins/nonfiction-superpowers/skills/reviewing-nonfiction/references/docs-review.md');
+  assert.match(brief, /lede|nut graf/u);
+  assert.match(brief, /one Diataxis type/iu);
+});
+
+test('nonfiction-superpowers: the entry skill routes to every type skill', () => {
+  for (const name of [...nfTypes, 'writing-software-docs']) assert.ok(nfSkill('writing-nonfiction').includes(name), name);
+});
+
+test('nonfiction-superpowers: type skills fill the same slots and point back to the entry', () => {
+  for (const name of nfTypes) {
+    const text = nfSkill(name);
+    for (const slot of ['Brief questions', 'Outline shape', 'Evidence bar', 'Review checks', 'Finish checks']) {
+      assert.match(text, new RegExp(`^## ${slot}`, 'mu'), `${name}: ${slot}`);
+    }
+    assert.match(/^description: (.*)$/mu.exec(text)[1], /Load together with writing-nonfiction/u, name);
+  }
+});
+
+test('nonfiction-superpowers: nothing names a removed skill', () => {
+  const dir = 'plugins/nonfiction-superpowers';
+  const files = fs.readdirSync(path.join(root, dir), { recursive: true }).map(String)
+    .filter((f) => /\.(?:md|json|cjs)$|session-start$/u.test(f)).map((f) => path.join(dir, f));
+  for (const file of [...files, 'README.md']) {
+    assert.doesNotMatch(read(file), /writing-a-researched-piece|structuring-web-nonfiction/u, file);
+  }
+});
+
+test('nonfiction-superpowers: reviewers stay independent and may find nothing', () => {
+  const text = nfSkill('reviewing-nonfiction');
+  assert.match(text, /never gets the writer's reasoning/u);
+  assert.match(text, /"No findings" is a good answer/u);
+  assert.match(text, /Stop after two rounds/u);
+  assert.match(text, /not independent/u);
 });
 
 test('nonfiction-superpowers: hook, README and writing-nonfiction route software docs', () => {
