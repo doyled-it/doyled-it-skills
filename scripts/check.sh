@@ -2,7 +2,7 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
-node --test tests/policy.test.cjs tests/deps.test.cjs tests/workspace_skills.test.cjs tests/dungeon_master_test.cjs tests/skill_craft_check_test.cjs
+node --test tests/policy.test.cjs tests/deps.test.cjs tests/workspace_skills.test.cjs tests/dungeon_master_test.cjs tests/skill_craft_check_test.cjs tests/nonfiction_evidence_test.cjs
 bash tests/validate_marketplace.sh
 bash tests/deps_install_test.sh
 bash tests/install_test.sh
@@ -24,6 +24,8 @@ node --check scripts/plugin-set.cjs
 node --check tests/dungeon_master_test.cjs
 node --check tests/skill_craft_check_test.cjs
 node --check plugins/skill-craft/skills/skill-testing/scripts/check-skill.cjs
+node --check tests/nonfiction_evidence_test.cjs
+node --check plugins/nonfiction-superpowers/skills/gathering-evidence/scripts/evidence.cjs
 node --check plugins/printable-parts/hooks/guard-printable-mesh.js
 git diff --check
 printf 'PASS: policy, installer, roadmap, syntax, ShellCheck and whitespace checks\n'

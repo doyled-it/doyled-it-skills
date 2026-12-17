@@ -7,42 +7,39 @@ A Claude Code marketplace of personal skills. The skills follow the Agent Skills
 
 ### nonfiction-superpowers
 
-A superpowers-style system for writing nonfiction: a phased workflow with gates, built as a
-sequence of composable skills. It is to prose what superpowers is to code.
+One process for writing nonfiction, with a skill for each type of writing that plugs into it.
 
-For prose, start with **writing-nonfiction** (the orchestrator). For software documentation
-(docs pages, READMEs, guides, reference, changelogs, release notes), start with
-**writing-software-docs** instead. The nonfiction workflow runs the phases:
+Start with **writing-nonfiction** for reports, essays, articles and posts.
+For software documentation (docs pages, READMEs, guides, reference, changelogs, release notes),
+start with **writing-software-docs**.
 
-1. **Brainstorm** the premise, angle, and audience (uses `superpowers:brainstorming`).
-2. **Design**: pin the form and a style sheet, then outline (`writing-a-researched-piece`,
-   `structuring-web-nonfiction`).
-3. **Research**: grounded and cited, nothing from memory.
-4. **Draft** to the structure and the prose rules (`structuring-web-nonfiction`,
-   `writing-human-prose`).
-5. **Review**: an independent adversarial pass by fresh eyes (`reviewing-nonfiction`).
-6. **Edit**: the mandatory proofread pass and the clean checks (`writing-human-prose`).
+The process: agree on a brief, outline, gather evidence, rebuild the outline around the evidence,
+have a fresh agent attack the outline, draft, review the sections, then review the whole document.
+Reports run all of it. Essays and articles run a shorter version, and short pieces shorter still.
 
-The skills in the plugin:
+Shared skills:
 
-- **writing-nonfiction**: the orchestrator and entry point.
-- **writing-a-researched-piece**: pin the form and style, outline, research, draft, review.
-- **structuring-web-nonfiction**: the shape of a web piece: lede, nut graf, inverted pyramid,
-  scannability (NN/g), honest data and charts (Knaflic, Cairo, Tufte), and a rule-set per form
-  (essay, science, data, argument, archive, guide). Grounded in named sources.
-- **writing-human-prose**: sentence craft (Orwell, Zinsser, Strunk & White, McPhee, Clark,
-  Gutkind), the AI-tells blacklist, and the mandatory proofread pass.
-- **reviewing-nonfiction**: the independent, adversarial review (fact-check, structure, data,
-  craft, tells).
-- **writing-software-docs**: technical documentation organized by reader need with the
-  Diataxis framework (tutorial, how-to, reference, explanation): a placement plan first, one
-  type per page, cross-links instead of repetition, and unconfirmed facts listed
-  with visible markers where a needed step or cell has a gap. Its drafts are reviewed with
-  `reviewing-nonfiction` in software-docs mode.
+- **writing-nonfiction**: the entry point. Picks the type and size and runs the process.
+- **planning-nonfiction**: the brief, the requirements and the outline.
+- **gathering-evidence**: research, the evidence file, citations and `evidence.cjs`, a script
+  that finds numbers with no evidence, outline points with no support and requirements nobody
+  covered (Node.js 18 or later).
+- **writing-human-prose**: sentence craft and the single edit pass.
+- **reviewing-nonfiction**: briefs for independent reviews of the outline, the sections, the whole
+  document and software docs.
 
-For an interactive data-story site, run `writing-nonfiction` for the research and prose and
-`superpowers` for the implementation under one plan (see the "Combining with code" section in the
-writing-nonfiction skill).
+Type skills:
+
+- **writing-technical-reports**: sponsor, client and management reports. Summaries, findings,
+  constraints, recommendations, limits and Word accessibility checks.
+- **writing-software-docs**: docs organized by reader need with the Diataxis framework. Keeps its
+  own process: a placement plan first, one type per page and visible markers for gaps.
+- **writing-essays**: essays, arguments, narrative history and cultural archives.
+- **writing-web-articles**: posts, explainers, data stories and guides. Ledes, scannability and
+  honest charts.
+
+For an interactive data-story site, run `writing-nonfiction` for the research and words and
+`superpowers` for the build, with one brief.
 
 ## Development
 

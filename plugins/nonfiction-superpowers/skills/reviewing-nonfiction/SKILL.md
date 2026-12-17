@@ -1,67 +1,47 @@
 ---
 name: reviewing-nonfiction
-description: Use to review a finished nonfiction draft before it ships, or to review someone else's draft; the review phase of writing-nonfiction. Not for drafting or for sentence-level cleanup alone.
+description: Use when a nonfiction outline, section or finished draft (report, essay, article, post or documentation) needs an independent review before it goes further or ships, including a draft somebody else wrote. Loaded by writing-nonfiction at its review phases. Not for drafting, for wording fixes alone (use writing-human-prose), or for reviewing code, slides or skills.
 ---
 
-# Reviewing Nonfiction
+# Reviewing nonfiction
 
-## Overview
+The writer cannot see their own gaps. Each review goes to a fresh agent that gets the text, the
+brief and the evidence. It never gets the writer's reasoning, hopes or worries.
 
-An independent, adversarial review of a nonfiction draft, run by fresh eyes. This mirrors code
-review: the reviewer hunts for problems, and the writer does not grade their own work. A fresh
-agent with no sunk cost catches the antithesis the writer wrote without noticing and the claim
-the writer "knows" is true. Self-review misses these every time.
+## Which review
 
-## When to use
+| When | Brief to send | Reviewers |
+| --- | --- | --- |
+| The outline is rebuilt around evidence | [outline-attack](references/outline-attack.md) | One |
+| Sections are drafted | [section-review](references/section-review.md) | Two: a fact checker and a reader |
+| The whole draft is done | [document-review](references/document-review.md) | One that has not seen it before |
+| Software documentation | [docs-review](references/docs-review.md) | One |
 
-- After a complete draft, before calling it done (phase 5 of `writing-nonfiction`).
-- Reviewing a draft someone else wrote.
-- Not for: drafting, or sentence cleanup on its own (that is `writing-human-prose`).
+Read the brief you need, fill in its blanks and send it. Add the review checks from the type
+skill. For a short piece, or someone else's draft with no evidence file, use document-review
+and give the sources you have.
 
-## How to run it
+Choose a different model from the writer's when the platform offers one, because models favour
+their own text. Record which model reviewed.
 
-Dispatch a subagent that did not write the draft. Give it the draft and the list of sources.
-Tell it to review and report, not to rewrite. It checks, in order:
+## Rules for every review
 
-1. **Accuracy and fact-check.** Every claim must trace to a cited source. Flag anything
-   unsupported, overstated beyond what the source says, or contradicted by its own source.
-   Check numbers and quotations against the sources, not just that a link exists.
-2. **Structure.** Is the main point in the lede? Is there a nut graf near the top? Does each
-   section hold one thread? Does the ending answer the question the lead raised? (Check against
-   `structuring-web-nonfiction`.)
-3. **Data and charts.** Honest axes, takeaway titles, a source on every chart, uncertainty
-   shown where the data is estimated. (Check against `structuring-web-nonfiction`.)
-4. **Craft and AI tells.** Run the `writing-human-prose` blacklist: em dashes, "not just X but
-   Y", antithesis reversals, banned words, summary kickers, rule-of-three padding. Then the
-   craft bar: concrete openings, varied sentences, a real ending.
-5. **Form fit.** Does it follow the chosen form's rule-set (essay, science, data, argument,
-   archive, guide)?
+- Each finding quotes the words it is about, says what is wrong, says what would fix it and is
+  marked blocking or minor. A finding that quotes nothing is dropped.
+- Blocking means a reader would be misled, a requirement would be missed or the document would
+  be rejected. Taste is minor. Five minor findings are plenty.
+- "No findings" is a good answer. Do not ask for a number of findings.
+- Reviewers report. They do not rewrite.
 
-The reviewer returns a prioritized list: blocking problems first, then minor ones. Each finding
-names a specific location and a suggested fix. The reviewer does not edit the draft.
+## After the review
 
-## Software documentation mode
+1. Check each finding against the text and the evidence before acting. Reviewers make things up
+   too.
+2. Record it in `findings.md`: accepted and fixed, or rejected with a one-line reason.
+3. Change only what the finding is about. Leave the sentences around it alone.
+4. Re-run the evidence check, since edits move facts.
+5. If blocking findings led to real changes, send those passages to a fresh reviewer once more.
+   Stop after two rounds. Anything still open goes to the person with both sides stated.
 
-When the draft is software documentation (from `writing-software-docs`), swap the essay
-criteria for these. Do not require a lede, nut graf, an ending that answers the lead, or one of
-the six essay forms; they do not apply.
-
-1. **Accuracy.** Every claim traces to a source, and inferences are listed as unconfirmed, not
-   stated as fact.
-2. **One Diataxis type per page.** Flag steps inside reference, tables or background inside a
-   how-to, and so on. A README or mixed-type landing page is exempt if each section is labeled.
-3. **Placement and links.** The page matches the agreed placement plan and links related types
-   instead of repeating them.
-4. **Visible gaps.** Needed unconfirmed steps carry a `TODO(confirm)` marker.
-5. **Craft and AI tells.** Run the `writing-human-prose` blacklist as usual.
-
-## The writer's job after review
-
-Triage the findings. Fix every blocking one. For any finding you reject, write one line saying
-why. Then run the edit pass (`writing-human-prose`'s mandatory second pass). Do not ship with
-blocking findings open.
-
-## Why independent eyes
-
-The same reason code review works: the person who wrote it is the worst person to catch its
-blind spots. Use a subagent, not your own reread, for this pass.
+If no second agent is available, do the review yourself as a separate pass with the same brief,
+and tell the person it was not independent.
