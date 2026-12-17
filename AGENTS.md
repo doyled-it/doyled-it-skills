@@ -25,9 +25,11 @@
   managed conventions block in the legacy development-loop installer. Native
   plugin installation belongs to agentic-dev-setup; shared links are a fallback
   and must not duplicate native skills.
-- Keep AGENTS.md canonical; CLAUDE.md imports it. Bump a modified plugin's
-  `.claude-plugin/plugin.json` version above published/cached versions, and keep
-  its description consistent with `.claude-plugin/marketplace.json`.
+- Keep AGENTS.md canonical; CLAUDE.md imports it. The marketplace is authored with ks: the root
+  `ks.toml` lists every entry and each local plugin's `ks.toml` `[package]` holds its name, version and description.
+  Bump a modified plugin with `ks version` above published/cached versions, run
+  `ks marketplace build` to regenerate both catalogs and every `plugin.json`, and
+  run `ks check`; never edit the generated `plugin.json` files by hand.
 - Write meaningful regression tests first for behavior changes. Run
   `bash scripts/check.sh`; run `bash tests/codegraph_smoke.sh` when CodeGraph
   behavior changes. These checks need Bash, Node.js 18+, uv or Python 3.11+, and

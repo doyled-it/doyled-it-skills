@@ -1,6 +1,6 @@
 ---
 name: printable-minis-and-terrain
-description: Use when tying D&D encounter and world prep to 3D printing on an FDM printer (Bambu Lab): deciding when to print versus use a token or proxy, sourcing STLs, scheduling print lead time across upcoming sessions, keeping a mini and terrain inventory, and mapping prepped enemies and terrain to miniatures you own or must print.
+description: "Use when tying D&D encounter and world prep to 3D printing on an FDM printer (Bambu Lab): deciding when to print versus use a token or proxy, sourcing STLs, scheduling print lead time across upcoming sessions, keeping a mini and terrain inventory, and mapping prepped enemies and terrain to miniatures you own or must print."
 ---
 
 # Printable minis and terrain

@@ -32,7 +32,7 @@ test('workspace-skills is registered with the agreed dependencies and metadata',
 test('workspace-skills holds no skills of its own and copies nothing', () => {
   const dir = path.join(root, 'plugins/workspace-skills');
   const names = fs.readdirSync(dir).sort();
-  assert.deepEqual(names, ['.claude-plugin', 'README.md']);
+  assert.deepEqual(names, ['.claude-plugin', '.codex-plugin', 'README.md', 'ks.toml']);
 });
 
 test('every dependency is a re-exported upstream entry, once, and no other own plugin repeats it', () => {

@@ -1,7 +1,4 @@
 {
-  "name": "nonfiction-superpowers",
-  "description": "A shared process for writing nonfiction (brief, outline, evidence, outline review, draft, independent reviews) with a skill for each type of writing: technical reports, software docs, essays and web articles. Start with writing-nonfiction, or writing-software-docs for software documentation.",
-  "version": "2.0.0",
   "author": {
     "name": "doyled-it"
   },
@@ -23,5 +20,8 @@
   ],
   "dependencies": [
     "superpowers"
-  ]
+  ],
+  "description": "A shared process for writing nonfiction (brief, outline, evidence, outline review, draft, independent reviews) with a skill for each type of writing: technical reports, software docs, essays and web articles. Start with writing-nonfiction, or writing-software-docs for software documentation.",
+  "name": "nonfiction-superpowers",
+  "version": "2.0.0"
 }

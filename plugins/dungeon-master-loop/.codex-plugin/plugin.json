@@ -1,0 +1,6 @@
+{
+  "description": "A superpowers-style loop for running D&D 5e (2024) as a Dungeon Master: world-building and session prep as composable skills that hand named artifacts back and forth, so the world feeds prep and play feeds back into the world. Start with the dungeon-master-loop skill.",
+  "name": "dungeon-master-loop",
+  "skills": "./skills/",
+  "version": "1.1.1"
+}

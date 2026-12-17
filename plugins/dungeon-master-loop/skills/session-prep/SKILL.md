@@ -1,6 +1,6 @@
 ---
 name: session-prep
-description: Use when prepping a single D&D 5e session that is fun to run: a strong start, flexible scenes, secrets and clues, fantastic locations, NPCs, monsters, rewards, and non-combat challenges (social, exploration, puzzle). Pulls the current world state forward into a runnable session plan. Not for building the world itself or tuning a single fight's math.
+description: "Use when prepping a single D&D 5e session that is fun to run: a strong start, flexible scenes, secrets and clues, fantastic locations, NPCs, monsters, rewards, and non-combat challenges (social, exploration, puzzle). Pulls the current world state forward into a runnable session plan. Not for building the world itself or tuning a single fight's math."
 ---
 
 # Session prep

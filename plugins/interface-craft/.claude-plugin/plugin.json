@@ -1,7 +1,4 @@
 {
-  "name": "interface-craft",
-  "description": "Researched UX and UI design guidance split by surface: a shared process and quality floor, plus web apps and dashboards, landing pages, Streamlit and other Python UIs, and command-line tools. Start with the interface-craft skill.",
-  "version": "1.0.0",
   "author": {
     "name": "doyled-it"
   },
@@ -19,5 +16,8 @@
     "accessibility",
     "motion",
     "design-tokens"
-  ]
+  ],
+  "description": "Researched UX and UI design guidance split by surface: a shared process and quality floor, plus web apps and dashboards, landing pages, Streamlit and other Python UIs, and command-line tools. Start with the interface-craft skill.",
+  "name": "interface-craft",
+  "version": "1.0.0"
 }

@@ -1,0 +1,11 @@
+[package]
+name = "nonfiction-superpowers"
+version = "2.0.0"
+description = "A shared process for writing nonfiction (brief, outline, evidence, outline review, draft, independent reviews) with a skill for each type of writing: technical reports, software docs, essays and web articles. Start with writing-nonfiction, or writing-software-docs for software documentation."
+
+# The SessionStart hook runs a bash script that prints a fixed reminder. It
+# reads nothing outside the plugin and writes, connects and reads no
+# environment variable. On Windows the wrapper looks for Git for Windows bash
+# first, then any bash on the path.
+[hooks."hooks/hooks.json:session_start:0:0"]
+exec = ["bash", "dirname", 'C:\Program Files\Git\bin\bash.exe', 'C:\Program Files (x86)\Git\bin\bash.exe', "where"]
