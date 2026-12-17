@@ -585,7 +585,7 @@ test('nonfiction-superpowers: manifests agree and the version is bumped', () => 
 test('writing-software-docs: exists, opens with Use when, and does not claim review', () => {
   const text = sdSkill();
   const desc = /^description: (.*)$/mu.exec(text)[1];
-  assert.match(desc, /^"?Use when /u);
+  assert.match(desc, /^Use when /u);
   assert.doesNotMatch(desc, /\breviews?\b/iu);
   assert.doesNotMatch(desc, /Excludes|Not for[^.]*changelog/iu);
   assert.match(desc, /changelogs?/iu);
