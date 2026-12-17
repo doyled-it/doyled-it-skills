@@ -1,6 +1,6 @@
 ---
 name: writing-software-docs
-description: Use when writing software docs grounded in code, specs, or fact sheets: docs pages, README sections, user guides, tutorials, how-to guides, reference, explanations, troubleshooting, changelogs, or release notes. Not for essays (use writing-nonfiction) or code comments and commit messages (follow the repo's conventions).
+description: "Use when writing software docs grounded in code, specs, or fact sheets: docs pages, README sections, user guides, tutorials, how-to guides, reference, explanations, troubleshooting, changelogs, or release notes. Not for essays (use writing-nonfiction) or code comments and commit messages (follow the repo's conventions)."
 ---
 
 # Writing Software Docs

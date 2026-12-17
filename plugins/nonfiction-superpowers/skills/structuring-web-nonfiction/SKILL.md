@@ -1,6 +1,6 @@
 ---
 name: structuring-web-nonfiction
-description: Use when deciding the shape of a web piece: its section order, lede, scannability, how to present data and charts, or which moves a given form needs (explainer, science, data, argument, archive, guide). Reference during design and drafting. Pairs with writing-human-prose.
+description: "Use when deciding the shape of a web piece: its section order, lede, scannability, how to present data and charts, or which moves a given form needs (explainer, science, data, argument, archive, guide). Reference during design and drafting. Pairs with writing-human-prose."
 ---
 
 # Structuring Web Nonfiction

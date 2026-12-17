@@ -1,8 +1,8 @@
 {
-  "name": "cross-repo-completeness",
-  "description": "Map and verify a change's full surface across a multi-repo system so a change does not ship wired in one repo and missing in the others. Start with the cross-repo-completeness skill. Pairs with codegraph (its per-repo engine).",
-  "version": "1.2.0",
-  "dependencies": ["superpowers", "codegraph"],
+  "dependencies": [
+    "superpowers",
+    "codegraph"
+  ],
   "author": {
     "name": "doyled-it"
   },
@@ -20,5 +20,8 @@
     "wiring",
     "audit",
     "codegraph"
-  ]
+  ],
+  "description": "Map and verify a change's full surface across a multi-repo system so a change does not ship wired in one repo and missing in the others. Start with the cross-repo-completeness skill. Pairs with codegraph (its per-repo engine).",
+  "name": "cross-repo-completeness",
+  "version": "1.2.0"
 }

@@ -1,8 +1,7 @@
 {
-  "name": "nonfiction-superpowers",
-  "description": "A composable workflow for nonfiction prose, plus Diataxis-based software documentation. Start prose with writing-nonfiction and software docs with writing-software-docs.",
-  "version": "1.2.0",
-  "dependencies": ["superpowers"],
+  "dependencies": [
+    "superpowers"
+  ],
   "author": {
     "name": "doyled-it"
   },
@@ -20,5 +19,8 @@
     "superpowers",
     "documentation",
     "diataxis"
-  ]
+  ],
+  "description": "A composable workflow for nonfiction prose, plus Diataxis-based software documentation. Start prose with writing-nonfiction and software docs with writing-software-docs.",
+  "name": "nonfiction-superpowers",
+  "version": "1.2.0"
 }

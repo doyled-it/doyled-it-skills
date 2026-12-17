@@ -1,6 +1,6 @@
 ---
 name: party-composition
-description: Use when the party roster is set or changes (a new player, a death, a level up) in D&D 5e and you need to capture party size, classes, roles, and levels and derive what they drive downstream: the encounter budget baseline, tactical gaps and strengths, and each player's spotlight needs.
+description: "Use when the party roster is set or changes (a new player, a death, a level up) in D&D 5e and you need to capture party size, classes, roles, and levels and derive what they drive downstream: the encounter budget baseline, tactical gaps and strengths, and each player's spotlight needs."
 ---
 
 # Party composition

@@ -1,0 +1,6 @@
+{
+  "description": "Create, test, review and package agent skills and plugins: decide whether a skill is the right tool, shape it to the failure it prevents, build in tests and a fresh-agent review, and package it with hooks, scripts or MCP servers when needed. Start with the skill-craft skill.",
+  "name": "skill-craft",
+  "skills": "./skills/",
+  "version": "1.0.0"
+}
