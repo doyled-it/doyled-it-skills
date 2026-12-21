@@ -128,5 +128,25 @@ class CleanupIgnoredPathsTest(unittest.TestCase):
             self.assertFalse(mod.is_junk("vendor/blobs/a.bin"))
 
 
+class LoadJsonTest(unittest.TestCase):
+    def test_trailing_garbage_after_object_still_loads(self):
+        # Claude Code can rewrite a session file in place and leave the tail of
+        # the longer old copy behind, e.g. a stray "}". The session is still live.
+        with tempfile.TemporaryDirectory() as home:
+            mod = load_module(home)
+            p = os.path.join(home, "s.json")
+            with open(p, "w") as f:
+                f.write('{"pid": 1, "sessionId": "abc"}}')
+            self.assertEqual(mod.load_json(p, None), {"pid": 1, "sessionId": "abc"})
+
+    def test_unparseable_file_returns_default(self):
+        with tempfile.TemporaryDirectory() as home:
+            mod = load_module(home)
+            p = os.path.join(home, "s.json")
+            with open(p, "w") as f:
+                f.write("not json")
+            self.assertIsNone(mod.load_json(p, None))
+
+
 if __name__ == "__main__":
     unittest.main()

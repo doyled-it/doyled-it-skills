@@ -77,8 +77,14 @@ def orca(*args, timeout=120, check=True):
 def load_json(path, default):
     try:
         with open(path) as f:
-            return json.load(f)
-    except (OSError, ValueError):
+            text = f.read()
+    except OSError:
+        return default
+    try:
+        # raw_decode reads the first JSON value and ignores what follows: Claude
+        # Code can leave a stray tail (such as "}") when it rewrites a session file.
+        return json.JSONDecoder().raw_decode(text.lstrip())[0]
+    except ValueError:
         return default
 
 
