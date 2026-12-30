@@ -1,0 +1,252 @@
+{
+  "name": "doyled-it-skills",
+  "plugins": [
+    {
+      "category": "writing",
+      "name": "nonfiction-superpowers",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/nonfiction-superpowers",
+        "source": "local"
+      }
+    },
+    {
+      "category": "development",
+      "name": "codegraph",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/codegraph",
+        "source": "local"
+      }
+    },
+    {
+      "category": "development",
+      "name": "cross-repo-completeness",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/cross-repo-completeness",
+        "source": "local"
+      }
+    },
+    {
+      "category": "development",
+      "name": "development-loop",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/development-loop",
+        "source": "local"
+      }
+    },
+    {
+      "category": "development",
+      "name": "stress-test",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/stress-test",
+        "source": "local"
+      }
+    },
+    {
+      "category": "development",
+      "name": "roadmap",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/roadmap",
+        "source": "local"
+      }
+    },
+    {
+      "category": "fabrication",
+      "name": "printable-parts",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/printable-parts",
+        "source": "local"
+      }
+    },
+    {
+      "category": "tabletop",
+      "name": "dungeon-master-loop",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/dungeon-master-loop",
+        "source": "local"
+      }
+    },
+    {
+      "category": "design",
+      "name": "interface-craft",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/interface-craft",
+        "source": "local"
+      }
+    },
+    {
+      "category": "development",
+      "name": "skill-craft",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/skill-craft",
+        "source": "local"
+      }
+    },
+    {
+      "category": "development",
+      "name": "workspace-skills",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/workspace-skills",
+        "source": "local"
+      }
+    },
+    {
+      "category": "development",
+      "name": "superpowers",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "source": "url",
+        "url": "https://github.com/obra/superpowers.git"
+      }
+    },
+    {
+      "category": "fabrication",
+      "name": "text-to-cad",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "source": "url",
+        "url": "https://github.com/earthtojake/text-to-cad.git"
+      }
+    },
+    {
+      "category": "productivity",
+      "name": "claude-md-management",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "plugins/claude-md-management",
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git"
+      }
+    },
+    {
+      "category": "security",
+      "name": "claude-security",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "plugins/claude-security",
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git"
+      }
+    },
+    {
+      "category": "productivity",
+      "name": "code-review",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "plugins/code-review",
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git"
+      }
+    },
+    {
+      "category": "productivity",
+      "name": "code-simplifier",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "plugins/code-simplifier",
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git"
+      }
+    },
+    {
+      "category": "development",
+      "name": "mcp-server-dev",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "plugins/mcp-server-dev",
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git"
+      }
+    },
+    {
+      "category": "development",
+      "name": "pyright-lsp",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "plugins/pyright-lsp",
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git"
+      }
+    },
+    {
+      "category": "development",
+      "name": "typescript-lsp",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "plugins/typescript-lsp",
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git"
+      }
+    }
+  ]
+}

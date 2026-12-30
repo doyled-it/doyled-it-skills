@@ -1,6 +1,6 @@
 ---
 name: session-zero
-description: Use when setting up a D&D campaign and about to run its first session (session zero): safety tools (lines and veils, an anonymous channel, an open door), table expectations and tone, scheduling, and gathering each player character's bonds and wants to seed the world and hooks.
+description: "Use when setting up a D&D campaign and about to run its first session (session zero): safety tools (lines and veils, an anonymous channel, an open door), table expectations and tone, scheduling, and gathering each player character's bonds and wants to seed the world and hooks."
 ---
 
 # Session zero

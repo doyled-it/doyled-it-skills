@@ -7,42 +7,39 @@ A Claude Code marketplace of personal skills. The skills follow the Agent Skills
 
 ### nonfiction-superpowers
 
-A superpowers-style system for writing nonfiction: a phased workflow with gates, built as a
-sequence of composable skills. It is to prose what superpowers is to code.
+One process for writing nonfiction, with a skill for each type of writing that plugs into it.
 
-For prose, start with **writing-nonfiction** (the orchestrator). For software documentation
-(docs pages, READMEs, guides, reference, changelogs, release notes), start with
-**writing-software-docs** instead. The nonfiction workflow runs the phases:
+Start with **writing-nonfiction** for reports, essays, articles and posts.
+For software documentation (docs pages, READMEs, guides, reference, changelogs, release notes),
+start with **writing-software-docs**.
 
-1. **Brainstorm** the premise, angle, and audience (uses `superpowers:brainstorming`).
-2. **Design**: pin the form and a style sheet, then outline (`writing-a-researched-piece`,
-   `structuring-web-nonfiction`).
-3. **Research**: grounded and cited, nothing from memory.
-4. **Draft** to the structure and the prose rules (`structuring-web-nonfiction`,
-   `writing-human-prose`).
-5. **Review**: an independent adversarial pass by fresh eyes (`reviewing-nonfiction`).
-6. **Edit**: the mandatory proofread pass and the clean checks (`writing-human-prose`).
+The process: agree on a brief, outline, gather evidence, rebuild the outline around the evidence,
+have a fresh agent attack the outline, draft, review the sections, then review the whole document.
+Reports run all of it. Essays and articles run a shorter version, and short pieces shorter still.
 
-The skills in the plugin:
+Shared skills:
 
-- **writing-nonfiction**: the orchestrator and entry point.
-- **writing-a-researched-piece**: pin the form and style, outline, research, draft, review.
-- **structuring-web-nonfiction**: the shape of a web piece: lede, nut graf, inverted pyramid,
-  scannability (NN/g), honest data and charts (Knaflic, Cairo, Tufte), and a rule-set per form
-  (essay, science, data, argument, archive, guide). Grounded in named sources.
-- **writing-human-prose**: sentence craft (Orwell, Zinsser, Strunk & White, McPhee, Clark,
-  Gutkind), the AI-tells blacklist, and the mandatory proofread pass.
-- **reviewing-nonfiction**: the independent, adversarial review (fact-check, structure, data,
-  craft, tells).
-- **writing-software-docs**: technical documentation organized by reader need with the
-  Diataxis framework (tutorial, how-to, reference, explanation): a placement plan first, one
-  type per page, cross-links instead of repetition, and unconfirmed facts listed
-  with visible markers where a needed step or cell has a gap. Its drafts are reviewed with
-  `reviewing-nonfiction` in software-docs mode.
+- **writing-nonfiction**: the entry point. Picks the type and size and runs the process.
+- **planning-nonfiction**: the brief, the requirements and the outline.
+- **gathering-evidence**: research, the evidence file, citations and `evidence.cjs`, a script
+  that finds numbers with no evidence, outline points with no support and requirements nobody
+  covered (Node.js 18 or later).
+- **writing-human-prose**: sentence craft and the single edit pass.
+- **reviewing-nonfiction**: briefs for independent reviews of the outline, the sections, the whole
+  document and software docs.
 
-For an interactive data-story site, run `writing-nonfiction` for the research and prose and
-`superpowers` for the implementation under one plan (see the "Combining with code" section in the
-writing-nonfiction skill).
+Type skills:
+
+- **writing-technical-reports**: sponsor, client and management reports. Summaries, findings,
+  constraints, recommendations, limits and Word accessibility checks.
+- **writing-software-docs**: docs organized by reader need with the Diataxis framework. Keeps its
+  own process: a placement plan first, one type per page and visible markers for gaps.
+- **writing-essays**: essays, arguments, narrative history and cultural archives.
+- **writing-web-articles**: posts, explainers, data stories and guides. Ledes, scannability and
+  honest charts.
+
+For an interactive data-story site, run `writing-nonfiction` for the research and words and
+`superpowers` for the build, with one brief.
 
 ## Development
 
@@ -89,6 +86,8 @@ Invoke **using-codegraph** for this sequence, including code-understanding quest
 
 ### llm-feature-loop
 
+A second skill in the **development-loop** plugin (native name
+`development-loop:llm-feature-loop`); there is no separate plugin to install.
 Build or improve a feature that relies on a language model, such as a search
 assistant or a drafter that uses catalog data. Set a viability bar, run a quick
 baseline, and assign steps to code, a model, or a person. Score the saved
@@ -104,6 +103,28 @@ challenger returns the strongest concrete challenges and a recommendation
 for the approval dialog or report. Use it on request for other proposals.
 The preview names the reviewer and gives the reason when the proposer self-reviews.
 The automatic triggers follow the development loop's trivial-change rule.
+
+### skill-craft
+
+Create, test, review and package agent skills and plugins. Start with **skill-craft**: it
+decides whether a skill is the right tool at all (or a hook, a script, an MCP server, a
+subagent or a line in AGENTS.md), classifies the skill by the failure it prevents (nine
+types, from discipline rules to integrations, each with its own structure and tests),
+runs a baseline before writing, and writes descriptions that load at the right time.
+Three companion skills cover the rest:
+
+- **skill-testing**: deterministic checks (a bundled `check-skill.cjs` validator),
+  selection matrices with near-miss negatives, behavior tests with and without the skill,
+  pressure scenarios and honest evidence tables.
+- **skill-review**: an independent review round by the bundled `skill-reviewer` agent,
+  with a rubric, severity-tagged findings and a fresh reviewer per round.
+- **plugin-packaging**: components, versions and caches, hooks, bundled software, MCP
+  servers and Codex portability.
+
+Skills that do big things or drive complex software must build in a fresh review subagent
+of their own work. It is meant to replace superpowers `writing-skills`, Anthropic's
+`skill-creator` and `plugin-dev` as this library's skill-authoring guidance (credited in its
+NOTICE); its evals record how well its descriptions win against them.
 
 ### cross-repo-completeness
 
@@ -142,10 +163,9 @@ writer labels. It works offline with built-in geometric marks, and
 `--author-icon-dir` opts into local SVG overlays. A roadmap can record shared
 ownership and coordinator hierarchy. Sync reads configured Orca runs and
 reports task coverage and timestamped worker activity. The skill covers
-root-only canonical writes, area deltas and preview reuse in Orca. When
-branches and merge requests get tangled, its branch map guide and template draw
-one page that separates the way forward from older, local and proposed branches.
-See the
+root-only canonical writes, area deltas, and preview reuse in Orca. Its
+[branch map guide](plugins/roadmap/skills/roadmap/references/branch-map.md) and
+template show how active, superseded, and proposed branches relate. See the
 [command reference](plugins/roadmap/skills/roadmap/references/commands.md) and
 [coordination guide](plugins/roadmap/skills/roadmap/references/coordination.md).
 
@@ -163,6 +183,27 @@ downloads Python.
 Source checks, fresh-session workflow evaluation and native installation
 acceptance each need their own evidence. Fresh-session and per-account host
 acceptance for this workflow remain pending.
+
+## Design
+
+### interface-craft
+
+Researched UX and UI guidance, split by surface so the right guidance loads for what
+you are building. Start with **interface-craft**: it sets the design process (plan,
+review against generic defaults, build, critique from screenshots), the quality floor
+(accessibility, speed, states, never losing input), the visual system (tokens, OKLCH
+color, type, spacing, radius, elevation, dark mode) and modern CSS with a support
+rule. It hands off to four surface skills that each carry their own patterns and
+gotchas:
+
+- **web-app-ui**: apps, internal tools, dashboards, forms, tables, settings, navigation.
+- **landing-page-ui**: marketing, landing, product and project pages.
+- **streamlit-ui**: Streamlit and other Python web UIs (NiceGUI, Gradio, Dash, Panel, Reflex).
+- **cli-ux**: command-line tools, installers, setup wizards, prompts and TUIs.
+
+Each surface skill repeats a short core of the process so it still works when loaded
+alone. It adapts Anthropic's frontend-design skill (Apache 2.0, notice included) and
+is meant to replace it: install this plugin and disable or uninstall `frontend-design`.
 
 ## Fabrication
 
@@ -250,6 +291,21 @@ install it project-scoped to keep the D&D skills out of unrelated sessions:
 claude plugin install dungeon-master-loop@doyled-it-skills --scope project
 ```
 
+## Workspace tools
+
+### workspace-skills
+
+A plugin with no skills of its own. It depends on seven upstream plugins that no other
+plugin here needs: `claude-md-management`, `claude-security`, `code-review`,
+`code-simplifier`, `mcp-server-dev`, `pyright-lsp` and `typescript-lsp`. Context7 and
+Playwright are left out on purpose (see the plugin's README). Each is a marketplace entry pointing at its upstream repository, so they
+follow upstream and install once from this marketplace (copies from `claude-plugins-official` stay separate; see the plugin's README). See the plugin's README for what each needs and for
+the Codex caveat (Codex ignores dependencies; use `scripts/plugin-set.cjs`).
+
+```
+claude plugin install workspace-skills@doyled-it-skills
+```
+
 ## Install with native plugins
 
 For modern Claude Code and Codex, prefer
@@ -258,21 +314,37 @@ marketplace, upstream Superpowers, CodeGraph, and canonical global instructions.
 its core install by default; its extended plugin set is optional. It does not crawl
 unrelated workspaces. The agent closes index gaps in relevant repos during actual work.
 
-For manual Claude Code installation, add both marketplaces and install the plugins:
+For manual Claude Code installation, add this marketplace and install what you want.
+Each plugin declares the plugins it needs as `dependencies`, and Claude Code installs
+them with it:
 
 ```
-/plugin marketplace add obra/superpowers-marketplace
-/plugin install superpowers@superpowers-marketplace
-/plugin marketplace add doyled-it/claude-skills
+/plugin marketplace add doyled-it/doyled-it-skills
 /plugin install development-loop@doyled-it-skills
-/plugin install llm-feature-loop@doyled-it-skills
-/plugin install stress-test@doyled-it-skills
-/plugin install codegraph@doyled-it-skills
-/plugin install cross-repo-completeness@doyled-it-skills
 /plugin install roadmap@doyled-it-skills
 /plugin install nonfiction-superpowers@doyled-it-skills
 /plugin install printable-parts@doyled-it-skills
+/plugin install interface-craft@doyled-it-skills
+/plugin install skill-craft@doyled-it-skills
+/plugin install workspace-skills@doyled-it-skills
 ```
+
+`development-loop` also brings `superpowers`, `codegraph`, `cross-repo-completeness`
+and `stress-test`; `roadmap` brings `development-loop` and `interface-craft`;
+`printable-parts` brings `text-to-cad`. Superpowers and text-to-cad are not copied: the
+marketplace lists each upstream repository as its own entry (a git source with no ref
+and no sha), so they follow upstream with no review: a broken or renamed upstream change reaches you on the next update. Claude Code updates a dependency through its own
+marketplace entry, not when its parent updates, so turn on auto-update for this
+marketplace (last reviewed 2026-12-07; the research behind this did not run auto-update). Because the same plugin reached through two marketplaces installs twice,
+remove `superpowers@superpowers-marketplace` and other copies from other marketplaces
+when you switch.
+
+Codex ignores `dependencies`. Print the set to install there with
+`node scripts/plugin-set.cjs [--json] [plugin ...]` (dependencies first, as
+`name@doyled-it-skills` ids) and run `codex plugin add <id>` for each. Claude Code
+reserves names that start with `claude-`, so `claude plugin validate --strict` reports
+the re-export entries `claude-md-management` and `claude-security`; installing them
+works, and `tests/validate_marketplace.sh` allows exactly those two.
 
 The **dungeon-master-loop** plugin installs project-scoped instead (see Tabletop above),
 so its ten D&D skills load only in your game workspace, not in every session.
@@ -280,8 +352,12 @@ so its ten D&D skills load only in your game workspace, not in every session.
 Installing plugins exposes skills. Explicitly load the matching skill; mentioning a
 name in a plan is not an invocation. Native names are
 `development-loop:development-loop`, `codegraph:using-codegraph`,
-`cross-repo-completeness:cross-repo-completeness`, `llm-feature-loop:llm-feature-loop`,
-`stress-test:stress-test`, and `roadmap:roadmap`. Shared fallback installs expose
+`cross-repo-completeness:cross-repo-completeness`, `development-loop:llm-feature-loop`,
+`stress-test:stress-test`, `roadmap:roadmap`, `interface-craft:interface-craft` (with
+`interface-craft:web-app-ui`, `interface-craft:landing-page-ui`,
+`interface-craft:streamlit-ui` and `interface-craft:cli-ux`), and `skill-craft:skill-craft`
+(with `skill-craft:skill-testing`, `skill-craft:skill-review` and
+`skill-craft:plugin-packaging`). Shared fallback installs expose
 the bare skill names. Use the runtime's skill loader, or read the SKILL.md when no
 loader exists. Report unavailable skills and carry out the phase directly.
 
@@ -344,15 +420,22 @@ marketplace command until it is published; test a local plugin path for local ed
 
 Run `bash scripts/check.sh` with Bash, Node.js 18+, uv or Python 3.11+, and ShellCheck
 installed. It checks policy conflicts, plugin metadata, installer behavior in
-disposable homes, the roadmap command against recorded forge responses, syntax,
+disposable homes, plugin dependencies (`tests/deps.test.cjs`, marketplace validation and a
+disposable-home install), the roadmap command against recorded forge responses, syntax,
 and shell lint. No actual plugin installation or account configuration
-is performed by those tests.
+is performed against your own accounts. `tests/deps_install_test.sh` installs the real
+manifests into a disposable `HOME` with local stand-ins for the upstream sources.
 
 Run `bash tests/codegraph_smoke.sh` with CodeGraph and uv installed for real CLI
 fixtures: cold and stale indexes, a hub with sibling indexes, an unsupported-only
 repo, and scaffold idempotence. All generated files stay in an ignored temporary
 directory in this repo. The fixture checks verify commands and artifacts; they do
 not prove that a fresh agent selects or invokes a skill correctly.
+
+Run `bash tests/deps_smoke.sh` (network) to install every plugin from the real upstream
+sources on Claude Code and Codex in a disposable home, `--check-upstream` to compare
+upstream plugin names and skill lists with `tests/fixtures/dependency-policy.json`, and
+`--bad-path` to see what a broken upstream path does.
 
 Behavioral evaluation instructions are in each development skill's
 `references/evals.md`. Record loader events or SKILL.md reads, commands, exit

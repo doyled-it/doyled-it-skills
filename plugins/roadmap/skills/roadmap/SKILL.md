@@ -78,11 +78,13 @@ Start work only when the issue is on the agreed roadmap and every dependency
 is Done. Begin the task title and worker brief with the issue's short name and
 link, such as `checked-citations acme/search#412`. The issue's epic lead is
 level 2: it escalates consequential decisions to root and never asks the user
-itself. Use `development-loop` for
+itself. Use `development-loop` (native name `development-loop:development-loop`) for
 design and implementation, resuming approved design and standing authority.
 Keep its phases and gates at every delegation level. For UI work, use
-`frontend-design` and record actual screen checks against the agreed acceptance
-criteria; test results alone do not pass visual or screen gates.
+`interface-craft` (native name `interface-craft:interface-craft`) and record actual
+screen checks against the agreed acceptance criteria; test results alone do not pass
+visual or screen gates. If either skill is unavailable, say so and carry out its phase
+directly, including the screen checks.
 Record D and U only from explicit lead approval in the JSON (`approved_by`,
 `approved_on`, `passed`). A worker stopping or completing is a runtime event.
 Use gate evidence to decide the issue's status.
@@ -103,6 +105,12 @@ Keep the issue short of Done and dependent dispatch on hold. A project that
 requires release for M needs release evidence before that gate can pass. Record
 end-to-end acceptance and release separately from tests and review.
 
+Versions are optional: list `releases` oldest first and set `release` on each
+issue (see [commands.md](references/commands.md)). The flow diagram then draws
+a band per version and a line between versions. A dated version holds only Done
+issues, so when one ships, move its unfinished issues to a later version first.
+All-Done epics move to a collapsed Archive; `"archived"` on an epic forces it.
+
 ### 4. New work
 
 Carry out work covered by an agreed issue. For a scope or dependency change,
@@ -114,15 +122,7 @@ the agreed version.
 Start with the canonical path and preview, the latest drift report, active and
 ready issues, blockers and open gates. Include source and evidence identities
 such as issue link, reviewed revision, Run and task, and artifact paths. Keep
-the original failures and regression evidence accessible.
-
-## Show branches and merge requests
-
-When the lead cannot follow how branches and merge requests relate, such as
-several drafts aimed at one integration branch, one branch replacing others or
-work that exists only locally, draw a branch map from measured git and forge
-facts and open it beside the roadmap. [Branch map](references/branch-map.md) ·
-[Template](templates/branch-map.html)
+the original failures and regression evidence accessible. When branches and merge requests are hard to follow, [draw a branch map](references/branch-map.md).
 
 ## Write the timeline
 

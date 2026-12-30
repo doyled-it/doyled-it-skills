@@ -2,9 +2,12 @@ name: checks
 
 # Runs the repo gate (scripts/check.sh) on every pull request and on pushes to
 # main: the policy tests, the installer test, the printable-parts geometry and
-# hook tests, the roadmap command tests, syntax, ShellCheck, and the whitespace
-# check. The gate needs Bash, Node 18+, Python 3.11+, and ShellCheck; the
-# runner's python3 is new enough, so no extra Python setup is required.
+# hook tests, the roadmap command tests, syntax, ShellCheck, the whitespace check,
+# and the Claude Code CLI checks (marketplace validation and the isolated-HOME
+# install proof). The CLI checks run for real: the CLI is installed below and
+# needs no sign-in for plugin validate or plugin install. The gate needs Bash,
+# Node 18+, Python 3.11+, and ShellCheck; the runner's python3 is new enough, so
+# no extra Python setup is required.
 
 on:
   pull_request:
@@ -24,5 +27,7 @@ jobs:
           node-version: '20'
       - name: Install ShellCheck
         run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Install the Claude Code CLI
+        run: npm install -g @anthropic-ai/claude-code@2.1.333
       - name: Run scripts/check.sh
         run: bash scripts/check.sh

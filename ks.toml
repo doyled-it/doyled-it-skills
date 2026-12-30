@@ -1,0 +1,98 @@
+[marketplace]
+name = "doyled-it-skills"
+description = "Michael Doyle's personal Claude Code skills."
+owner = "doyled-it"
+
+[[marketplace.plugin]]
+path = "plugins/nonfiction-superpowers"
+
+[[marketplace.plugin]]
+path = "plugins/codegraph"
+
+[[marketplace.plugin]]
+path = "plugins/cross-repo-completeness"
+
+[[marketplace.plugin]]
+path = "plugins/development-loop"
+
+[[marketplace.plugin]]
+path = "plugins/stress-test"
+
+[[marketplace.plugin]]
+path = "plugins/roadmap"
+
+[[marketplace.plugin]]
+path = "plugins/printable-parts"
+
+[[marketplace.plugin]]
+path = "plugins/dungeon-master-loop"
+
+[[marketplace.plugin]]
+path = "plugins/interface-craft"
+
+[[marketplace.plugin]]
+path = "plugins/skill-craft"
+
+[[marketplace.plugin]]
+path = "plugins/workspace-skills"
+
+[[marketplace.plugin]]
+name = "superpowers"
+git = "https://github.com/obra/superpowers.git"
+unpinned = true
+description = "An agentic skills framework and software development methodology: planning, TDD, debugging and collaboration workflows. Re-exported live from upstream (obra/superpowers) so doyled-it plugins can depend on it."
+
+[[marketplace.plugin]]
+name = "text-to-cad"
+git = "https://github.com/earthtojake/text-to-cad.git"
+unpinned = true
+description = "Local workflows for generating 3D models as STEP, GLB, STL or 3MF, drawings and fabrication checks. Re-exported live from upstream (earthtojake/text-to-cad) for printable-parts."
+
+[[marketplace.plugin]]
+name = "claude-md-management"
+git = "https://github.com/anthropics/claude-plugins-official.git"
+subdir = "plugins/claude-md-management"
+unpinned = true
+description = "Audit and improve CLAUDE.md files and capture session learnings. Re-exported live from anthropics/claude-plugins-official for workspace-skills."
+
+[[marketplace.plugin]]
+name = "claude-security"
+git = "https://github.com/anthropics/claude-plugins-official.git"
+subdir = "plugins/claude-security"
+unpinned = true
+description = "Scan code for vulnerabilities, triage findings and suggest patches. Re-exported live from anthropics/claude-plugins-official for workspace-skills."
+
+[[marketplace.plugin]]
+name = "code-review"
+git = "https://github.com/anthropics/claude-plugins-official.git"
+subdir = "plugins/code-review"
+unpinned = true
+description = "Automated pull request review with multiple agents. Re-exported live from anthropics/claude-plugins-official for workspace-skills."
+
+[[marketplace.plugin]]
+name = "code-simplifier"
+git = "https://github.com/anthropics/claude-plugins-official.git"
+subdir = "plugins/code-simplifier"
+unpinned = true
+description = "An agent that simplifies and refines code while preserving behavior. Re-exported live from anthropics/claude-plugins-official for workspace-skills."
+
+[[marketplace.plugin]]
+name = "mcp-server-dev"
+git = "https://github.com/anthropics/claude-plugins-official.git"
+subdir = "plugins/mcp-server-dev"
+unpinned = true
+description = "Skills for designing and building MCP servers and MCP apps. Re-exported live from anthropics/claude-plugins-official for workspace-skills."
+
+[[marketplace.plugin]]
+name = "pyright-lsp"
+git = "https://github.com/anthropics/claude-plugins-official.git"
+subdir = "plugins/pyright-lsp"
+unpinned = true
+description = "Python language server (Pyright) for type checking and code intelligence. Needs pyright-langserver on PATH. Re-exported live from anthropics/claude-plugins-official for workspace-skills."
+
+[[marketplace.plugin]]
+name = "typescript-lsp"
+git = "https://github.com/anthropics/claude-plugins-official.git"
+subdir = "plugins/typescript-lsp"
+unpinned = true
+description = "TypeScript and JavaScript language server. Needs typescript-language-server on PATH. Re-exported live from anthropics/claude-plugins-official for workspace-skills."

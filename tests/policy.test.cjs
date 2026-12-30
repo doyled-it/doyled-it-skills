@@ -112,7 +112,7 @@ test('development loop owns stress-test routing before approval and repeat fixes
   }
   assert.match(text, /same kind of (?:fix|change)[\s\S]{0,80}second/iu);
   assert.match(block, /`stress-test`/u);
-  const llm = read('plugins/llm-feature-loop/skills/llm-feature-loop/SKILL.md');
+  const llm = read('plugins/development-loop/skills/llm-feature-loop/SKILL.md');
   const stepFive = llm.split(/^5\. /mu)[1]?.split(/^6\. /mu)[0] ?? '';
   assert.match(stepFive, /`development-loop`[^.]{0,80}trigger[^.]{0,100}`stress-test`/u);
   assert.match(stepFive, /once per decision/iu);
@@ -154,8 +154,8 @@ test('development loop fits ceremony to risk, routes programs to levels and sand
 
 test('changed plugins invalidate known installed caches', () => {
   for (const [name, version] of [
-    ['codegraph', '1.2.2'], ['development-loop', '1.6.0'], ['cross-repo-completeness', '1.1.2'],
-    ['roadmap', '1.2.0'],
+    ['codegraph', '1.2.2'], ['development-loop', '1.8.0'], ['cross-repo-completeness', '1.2.0'],
+    ['roadmap', '1.6.0'],
   ]) assert.equal(JSON.parse(read(`plugins/${name}/.claude-plugin/plugin.json`)).version, version);
 });
 
@@ -176,25 +176,26 @@ function walkFiles(dir) {
   return out;
 }
 
-const llmPluginDir = 'plugins/llm-feature-loop';
+const llmSkillDir = 'plugins/development-loop/skills/llm-feature-loop';
 const stressPluginDir = 'plugins/stress-test';
 const stressSkillDir = `${stressPluginDir}/skills/stress-test`;
 
-test('llm-feature-loop plugin is registered', () => {
-  const plugin = JSON.parse(read(`${llmPluginDir}/.claude-plugin/plugin.json`));
-  const entry = marketplace().plugins.find(({ name }) => name === 'llm-feature-loop');
-  assert.equal(plugin.name, 'llm-feature-loop');
-  assert.equal(plugin.version, '1.1.0');
-  assert.equal(plugin.license, 'AGPL-3.0-only');
-  assert.ok(entry, 'llm-feature-loop missing from marketplace.json');
-  assert.equal(entry.source, `./${llmPluginDir}`);
+test('llm-feature-loop is a skill of the development-loop plugin, not a plugin', () => {
+  assert.ok(fs.existsSync(path.join(root, llmSkillDir, 'SKILL.md')));
+  assert.ok(!fs.existsSync(path.join(root, 'plugins/llm-feature-loop')));
+  assert.ok(!marketplace().plugins.some(({ name }) => name === 'llm-feature-loop'));
+  const entry = marketplace().plugins.find(({ name }) => name === 'development-loop');
+  const plugin = JSON.parse(read('plugins/development-loop/.claude-plugin/plugin.json'));
+  assert.equal(plugin.version, '1.8.0');
   assert.equal(entry.description, plugin.description);
-  assert.equal(entry.category, 'development');
+  assert.ok(!(plugin.dependencies ?? []).includes('llm-feature-loop'));
+  assert.match(read('plugins/development-loop/skills/development-loop/SKILL.md'),
+    /native name `development-loop:llm-feature-loop`/u);
 });
 
 test('llm-feature-loop skill teaches the loop', () => {
   const [, frontmatter = '', body = ''] = read(
-    `${llmPluginDir}/skills/llm-feature-loop/SKILL.md`
+    `${llmSkillDir}/SKILL.md`
   ).split(/^---\r?$/mu, 3);
   assert.match(frontmatter, /^name: llm-feature-loop$/mu);
   const description = frontmatter.match(/^description: (.+)$/mu)?.[1] ?? '';
@@ -219,7 +220,7 @@ function assertPublicPluginFiles(pluginDir) {
 }
 
 test('llm-feature-loop public files carry no internal names or em dashes', () => {
-  assertPublicPluginFiles(llmPluginDir);
+  assertPublicPluginFiles(llmSkillDir);
 });
 
 test('stress-test plugin is registered', () => {
@@ -282,7 +283,7 @@ test('printable-parts: marketplace entry and plugin metadata are consistent', ()
   assert.equal(entry.source, './plugins/printable-parts');
   const plugin = ppPlugin();
   assert.equal(plugin.name, 'printable-parts');
-  assert.equal(plugin.version, '1.1.1');
+  assert.equal(plugin.version, '1.3.1');
   // Description consistent across the two manifests (AGENTS.md requirement).
   assert.equal(plugin.description, entry.description);
   assert.match(plugin.description, /text-to-cad/u);
@@ -344,6 +345,29 @@ test('printable-parts: SKILL.md carries the prior-art and reference-hardware ste
   );
   assert.match(intentRef, /prior_art/u);
   assert.match(intentRef, /reference_tier/u);
+});
+
+test('printable-parts: CAD craft references exist, are linked and hold the pinned numbers', () => {
+  const base = 'plugins/printable-parts/skills/printable-parts/';
+  const text = ppSkill();
+  const expect = {
+    'printer-x2d.md': [/256 x 256 x 260/u, /TODO/u, /tuned presets win/iu],
+    'fdm-rules.md': [/3\.4 mm/u, /2\.2 mm/u, /override/iu],
+    'reference-parts.md': [/42 x 42 mm/u, /58 x 49 mm/u, /caliper/iu],
+    'cad-fallback.md': [/build123d-mcp/u, /uv tool run --python 3\.12 build123d-mcp@latest/u]
+  };
+  for (const [file, patterns] of Object.entries(expect)) {
+    const body = read(`${base}references/${file}`);
+    assert.match(text, new RegExp(`references/${file.replace('.', '\\.')}`, 'u'), `SKILL.md must link ${file}`);
+    for (const re of patterns) assert.match(body, re, `${file} must match ${re}`);
+  }
+  // cad stays the required path; build123d-mcp is only the stated fallback.
+  assert.match(text, /REQUIRED SUB-SKILL:\*\*\s*`?cad`?/u);
+  assert.match(text, /build123d-mcp/u);
+  // No Gantry coupling in this plugin's skill content.
+  for (const f of walkFiles(base)) {
+    assert.doesNotMatch(read(f), /gantry|minismith/iu, `${f} must not mention Gantry or minismith`);
+  }
 });
 
 test('printable-parts: hook manifest gates the Bash tool before it runs', () => {
@@ -553,7 +577,7 @@ test('nonfiction-superpowers: manifests agree and the version is bumped', () => 
   const entry = marketplace().plugins.find((p) => p.name === 'nonfiction-superpowers');
   assert.ok(entry, 'nonfiction-superpowers missing from marketplace.json');
   const plugin = nfPlugin();
-  assert.equal(plugin.version, '1.1.0');
+  assert.equal(plugin.version, '2.0.0');
   assert.equal(plugin.description, entry.description);
   assert.match(plugin.description, /writing-software-docs/u);
 });
@@ -578,12 +602,45 @@ test('writing-software-docs: marker placement, README exception, plan confirmati
   assert.doesNotMatch(text, /references\/evals\.md/u);
 });
 
+const nfSkill = (name) => read(`plugins/nonfiction-superpowers/skills/${name}/SKILL.md`);
+const nfTypes = ['writing-technical-reports', 'writing-essays', 'writing-web-articles'];
+
 test('writing-software-docs: the review handoff carries Diataxis criteria', () => {
-  assert.match(sdSkill(), /software-docs mode/iu);
-  const reviewer = read('plugins/nonfiction-superpowers/skills/reviewing-nonfiction/SKILL.md');
-  assert.match(reviewer, /Software documentation mode/u);
-  assert.match(reviewer, /lede|nut graf/u);
-  assert.match(reviewer, /one Diataxis type/iu);
+  assert.match(sdSkill(), /docs-review brief/iu);
+  const brief = read('plugins/nonfiction-superpowers/skills/reviewing-nonfiction/references/docs-review.md');
+  assert.match(brief, /lede|nut graf/u);
+  assert.match(brief, /one Diataxis type/iu);
+});
+
+test('nonfiction-superpowers: the entry skill routes to every type skill', () => {
+  for (const name of [...nfTypes, 'writing-software-docs']) assert.ok(nfSkill('writing-nonfiction').includes(name), name);
+});
+
+test('nonfiction-superpowers: type skills fill the same slots and point back to the entry', () => {
+  for (const name of nfTypes) {
+    const text = nfSkill(name);
+    for (const slot of ['Brief questions', 'Outline shape', 'Evidence bar', 'Review checks', 'Finish checks']) {
+      assert.match(text, new RegExp(`^## ${slot}`, 'mu'), `${name}: ${slot}`);
+    }
+    assert.match(/^description: (.*)$/mu.exec(text)[1], /Load together with writing-nonfiction/u, name);
+  }
+});
+
+test('nonfiction-superpowers: nothing names a removed skill', () => {
+  const dir = 'plugins/nonfiction-superpowers';
+  const files = fs.readdirSync(path.join(root, dir), { recursive: true }).map(String)
+    .filter((f) => /\.(?:md|json|cjs)$|session-start$/u.test(f)).map((f) => path.join(dir, f));
+  for (const file of [...files, 'README.md']) {
+    assert.doesNotMatch(read(file), /writing-a-researched-piece|structuring-web-nonfiction/u, file);
+  }
+});
+
+test('nonfiction-superpowers: reviewers stay independent and may find nothing', () => {
+  const text = nfSkill('reviewing-nonfiction');
+  assert.match(text, /never gets the writer's reasoning/u);
+  assert.match(text, /"No findings" is a good answer/u);
+  assert.match(text, /Stop after two rounds/u);
+  assert.match(text, /not independent/u);
 });
 
 test('nonfiction-superpowers: hook, README and writing-nonfiction route software docs', () => {
@@ -597,4 +654,281 @@ test('nonfiction-superpowers: hook, README and writing-nonfiction route software
 
 test('writing-software-docs: evals are referenced from AGENTS.md, not the skill', () => {
   assert.match(read('AGENTS.md'), /writing-software-docs\/references\/evals\.md/u);
+});
+
+// --- interface-craft plugin -------------------------------------------------
+
+const icPluginDir = 'plugins/interface-craft';
+const icSurfaces = ['web-app-ui', 'landing-page-ui', 'streamlit-ui', 'cli-ux'];
+const icSkills = ['interface-craft', ...icSurfaces];
+const icSkill = (name) => read(`${icPluginDir}/skills/${name}/SKILL.md`);
+const icParts = (name) => {
+  const [, frontmatter = '', body = ''] = icSkill(name).split(/^---\r?$/mu, 3);
+  return { frontmatter, body, description: frontmatter.match(/^description: (.+)$/mu)?.[1] ?? '' };
+};
+
+test('interface-craft plugin is registered', () => {
+  const plugin = JSON.parse(read(`${icPluginDir}/.claude-plugin/plugin.json`));
+  const entry = marketplace().plugins.find(({ name }) => name === 'interface-craft');
+  assert.equal(plugin.name, 'interface-craft');
+  assert.equal(plugin.version, '1.0.0');
+  assert.equal(plugin.license, 'AGPL-3.0-only');
+  assert.ok(entry, 'interface-craft missing from marketplace.json');
+  assert.equal(entry.source, `./${icPluginDir}`);
+  assert.equal(entry.description, plugin.description);
+  assert.equal(entry.category, 'design');
+});
+
+test('interface-craft skills say when to use them, by surface', () => {
+  const triggers = {
+    'interface-craft': /interface|UI/u,
+    'web-app-ui': /dashboard[\s\S]*form|form[\s\S]*dashboard/iu,
+    'landing-page-ui': /landing page[\s\S]*marketing|marketing[\s\S]*landing page/iu,
+    'streamlit-ui': /Streamlit/u,
+    'cli-ux': /command-line[\s\S]*(?:prompt|wizard)|(?:prompt|wizard)[\s\S]*command-line/iu,
+  };
+  for (const name of icSkills) {
+    const { frontmatter, description } = icParts(name);
+    assert.match(frontmatter, new RegExp(`^name: ${name}$`, 'mu'), name);
+    assert.match(description, /^Use when/u, `${name} description must open with "Use when"`);
+    assert.match(description, triggers[name], `${name} description names its surface`);
+    assert.ok(description.length <= 1024, `${name} description too long`);
+  }
+});
+
+test('interface-craft routes to every surface skill and each surface loads it first', () => {
+  const entry = icParts('interface-craft').body;
+  for (const name of icSurfaces) assert.match(entry, new RegExp(`\\b${name}\\b`, 'u'), `entry must route to ${name}`);
+  for (const name of icSurfaces) {
+    const { body } = icParts(name);
+    assert.match(body, /interface-craft:interface-craft/u, `${name} must name the entry skill`);
+    assert.match(body, /load[\s\S]{0,80}first|first[\s\S]{0,80}load/iu, `${name} must load the entry first`);
+  }
+});
+
+test('interface-craft keeps the process, quality floor and researched rules', () => {
+  const entry = icParts('interface-craft').body.toLowerCase();
+  for (const phrase of ['plan', 'review', 'critique', 'screenshot', 'quality floor', 'reduced motion',
+    'keyboard', 'empty', 'error', 'loading', 'undo']) {
+    assert.ok(entry.includes(phrase), `entry missing ${phrase}`);
+  }
+  const refs = `${icPluginDir}/skills/interface-craft/references`;
+  for (const [file, phrases] of Object.entries({
+    'ux-principles.md': ['0.1', '10 s', 'progressive disclosure', 'recognition'],
+    'speed-and-motion.md': ['inp', 'lcp', 'cls', 'transform', 'opacity', 'prefers-reduced-motion', 'skeleton'],
+    'accessibility.md': ['wcag 2.2', '24', 'focus-visible', 'aria-describedby', 'role="status"'],
+    'visual-system.md': ['oklch', 'type scale', 'radius', 'dark mode', 'tabular-nums'],
+    'modern-css.md': ['baseline', '@supports', 'container', ':has(', 'popover', 'dialog'],
+    'generic-tells.md': ['default', 'card'],
+    'writing.md': ['active voice', 'error'],
+  })) {
+    const text = read(`${refs}/${file}`).toLowerCase();
+    for (const phrase of phrases) assert.ok(text.includes(phrase), `${file} missing ${phrase}`);
+  }
+});
+
+test('interface-craft references are linked one level deep and exist', () => {
+  for (const name of icSkills) {
+    const skill = icSkill(name);
+    const links = [...skill.matchAll(/\]\((references\/[^)#]+)/gu)].map((match) => match[1]);
+    assert.ok(links.length > 0 || name !== 'interface-craft', `${name} links no references`);
+    for (const link of links) {
+      assert.ok(fs.existsSync(path.join(root, icPluginDir, 'skills', name, link)), `${name}: missing ${link}`);
+      assert.doesNotMatch(link, /references\/[^/]+\//u, `${name}: ${link} nests too deep`);
+    }
+    assert.ok(skill.trimEnd().split('\n').length < 180, `${name} should stay under 180 lines`);
+  }
+});
+
+test('interface-craft surface skills carry their own rules and gotchas', () => {
+  const expectations = {
+    'web-app-ui': ['table', 'form', 'modal', 'toast', 'url', 'kpi', 'empty'],
+    'landing-page-ui': ['hero', 'fetchpriority', 'lazy', 'cta', 'proof', 'reduced motion'],
+    'streamlit-ui': ['st.cache_data', 'st.cache_resource', 'st.fragment', 'st.form', 'session_state',
+      'config.toml', ':material/', 'width="stretch"'],
+    'cli-ux': ['--help', 'stderr', 'no_color', '--json', 'exit code', '--no-input', 'ctrl+c'],
+  };
+  for (const [name, phrases] of Object.entries(expectations)) {
+    const text = icSkill(name).toLowerCase();
+    for (const phrase of phrases) assert.ok(text.includes(phrase.toLowerCase()), `${name} missing ${phrase}`);
+  }
+});
+
+test('interface-craft evals exist for every skill and are referenced from AGENTS.md', () => {
+  for (const name of icSkills) {
+    const evals = read(`${icPluginDir}/skills/${name}/references/evals.md`);
+    assert.match(evals, /pass/iu, `${name} evals need pass criteria`);
+    assert.match(evals, /fail/iu, `${name} evals need fail criteria`);
+    assert.doesNotMatch(icSkill(name), /references\/evals\.md/u, `${name} must not link its evals`);
+  }
+  assert.match(read('AGENTS.md'), /interface-craft[\s\S]{0,200}evals/iu);
+});
+
+test('interface-craft credits its source', () => {
+  assert.match(icSkill('interface-craft'), /adapt[\s\S]{0,80}frontend-design/iu);
+  const notice = read(`${icPluginDir}/skills/interface-craft/references/NOTICE.md`);
+  assert.match(notice, /Apache License/u);
+  assert.match(notice, /frontend-design/u);
+  assert.match(notice, /changed|changes/iu);
+});
+
+test('interface-craft public files carry no internal names or em dashes', () => {
+  assertPublicPluginFiles(icPluginDir);
+});
+
+test('README documents interface-craft', () => {
+  const readme = read('README.md');
+  assert.match(readme, /interface-craft/u);
+  for (const name of icSurfaces) assert.match(readme, new RegExp(name, 'u'));
+});
+
+test('interface-craft surface skills carry a standalone core and volatile facts carry review dates', () => {
+  for (const name of icSurfaces) {
+    assert.match(icSkill(name), /^## Load the foundations first$/mu, `${name} needs its standalone core`);
+  }
+  for (const file of [`${icPluginDir}/skills/streamlit-ui/SKILL.md`,
+    `${icPluginDir}/skills/interface-craft/references/modern-css.md`,
+    `${icPluginDir}/skills/interface-craft/references/speed-and-motion.md`]) {
+    assert.match(read(file), /Last reviewed: \d{4}-\d{2}-\d{2}/u, `${file} needs a review date`);
+  }
+});
+
+test('interface-craft skills build in an independent review of the finished work', () => {
+  for (const name of icSkills) {
+    assert.match(icSkill(name), /fresh review\s+subagent/iu, `${name} must ask for a fresh review subagent`);
+    assert.match(icSkill(name), /self-review/iu, `${name} must disclose a self-review fallback`);
+  }
+});
+
+// --- skill-craft plugin -----------------------------------------------------
+
+const scPluginDir = 'plugins/skill-craft';
+const scSkills = ['skill-craft', 'skill-testing', 'skill-review', 'plugin-packaging'];
+const scTypes = ['discipline', 'pipeline', 'tool-operation', 'file-format', 'reference', 'writing',
+  'research-review', 'design', 'integration'];
+const scSkill = (name) => read(`${scPluginDir}/skills/${name}/SKILL.md`);
+const scParts = (name) => {
+  const [, frontmatter = '', body = ''] = scSkill(name).split(/^---\r?$/mu, 3);
+  return { frontmatter, body, description: frontmatter.match(/^description: (.+)$/mu)?.[1] ?? '' };
+};
+
+test('skill-craft plugin is registered', () => {
+  const plugin = JSON.parse(read(`${scPluginDir}/.claude-plugin/plugin.json`));
+  const entry = marketplace().plugins.find(({ name }) => name === 'skill-craft');
+  assert.equal(plugin.name, 'skill-craft');
+  assert.equal(plugin.version, '1.0.0');
+  assert.equal(plugin.license, 'AGPL-3.0-only');
+  assert.ok(entry, 'skill-craft missing from marketplace.json');
+  assert.equal(entry.source, `./${scPluginDir}`);
+  assert.equal(entry.description, plugin.description);
+  assert.equal(entry.category, 'development');
+});
+
+test('skill-craft skills say when to use them', () => {
+  const triggers = {
+    'skill-craft': /skill[\s\S]*plugin|plugin[\s\S]*skill/iu,
+    'skill-testing': /test|eval/iu,
+    'skill-review': /review/iu,
+    'plugin-packaging': /plugin[\s\S]*(?:hook|MCP|marketplace)/iu,
+  };
+  for (const name of scSkills) {
+    const { frontmatter, description } = scParts(name);
+    assert.match(frontmatter, new RegExp(`^name: ${name}$`, 'mu'), name);
+    assert.match(description, /^Use when/u, `${name} description must open with "Use when"`);
+    assert.match(description, triggers[name], `${name} description names its activity`);
+    assert.ok(description.length <= 1024, `${name} description too long`);
+    assert.doesNotMatch(description, /[<>]/u, `${name} description must not contain angle brackets`);
+  }
+});
+
+test('skill-craft entry decides the vehicle, classifies the type and routes the rest', () => {
+  const { body } = scParts('skill-craft');
+  for (const vehicle of ['hook', 'AGENTS.md', 'script', 'MCP', 'subagent']) {
+    assert.match(body, new RegExp(vehicle, 'u'), `entry must weigh ${vehicle}`);
+  }
+  for (const type of scTypes) {
+    assert.match(body, new RegExp(`references/type-${type}\\.md`, 'u'), `entry must link type ${type}`);
+  }
+  for (const name of ['skill-testing', 'skill-review', 'plugin-packaging', 'skill-reviewer']) {
+    assert.match(body, new RegExp(name, 'u'), `entry must route to ${name}`);
+  }
+  assert.match(body, /baseline/iu);
+  assert.match(body, /review subagent|reviewer subagent|fresh (?:agent|reviewer)/iu);
+});
+
+test('skill-craft type references each give structure, failure modes, testing and freedom', () => {
+  for (const type of scTypes) {
+    const text = read(`${scPluginDir}/skills/skill-craft/references/type-${type}.md`);
+    for (const heading of ['Structure', 'Failure modes', 'Testing', 'Freedom']) {
+      assert.match(text, new RegExp(`^## ${heading}`, 'mu'), `type-${type} missing ${heading}`);
+    }
+  }
+});
+
+test('skill-testing covers every layer and honest evidence', () => {
+  const text = (scSkill('skill-testing') + read(`${scPluginDir}/skills/skill-testing/references/selection.md`)
+    + read(`${scPluginDir}/skills/skill-testing/references/behavior.md`)).toLowerCase();
+  for (const phrase of ['deterministic', 'selection', 'near-miss', 'baseline', 'pressure', 'regression',
+    'claude plugin eval', 'tool_used', 'evidence', 'description-only', 'check-skill.cjs']) {
+    assert.ok(text.includes(phrase), `skill-testing missing ${phrase}`);
+  }
+});
+
+test('skill-review runs an independent round with a rubric', () => {
+  const text = (scSkill('skill-review') + read(`${scPluginDir}/skills/skill-review/references/rubric.md`)).toLowerCase();
+  for (const phrase of ['fresh', 'cold read', 'rubric', 'severity', 'evidence', 'round', 'skill-reviewer']) {
+    assert.ok(text.includes(phrase), `skill-review missing ${phrase}`);
+  }
+  const agent = read(`${scPluginDir}/agents/skill-reviewer.md`);
+  assert.match(agent, /^name: skill-reviewer$/mu);
+  assert.match(agent, /^description: /mu);
+  assert.match(agent, /^tools: /mu);
+});
+
+test('plugin-packaging covers components, versions, software and MCP', () => {
+  const refs = `${scPluginDir}/skills/plugin-packaging/references`;
+  const text = [scSkill('plugin-packaging'), read(`${refs}/components.md`), read(`${refs}/software.md`),
+    read(`${refs}/mcp.md`)].join('\n').toLowerCase();
+  for (const phrase of ['fail open', 'version', 'cache', 'claude_plugin_root', 'claude_skill_dir',
+    'fully qualified', 'codex', 'secret', 'stateless']) {
+    assert.ok(text.includes(phrase), `plugin-packaging missing ${phrase}`);
+  }
+});
+
+test('skill-craft references are linked one level deep and skills stay short', () => {
+  for (const name of scSkills) {
+    const skill = scSkill(name);
+    for (const [, link] of skill.matchAll(/\]\((references\/[^)#]+)/gu)) {
+      assert.ok(fs.existsSync(path.join(root, scPluginDir, 'skills', name, link)), `${name}: missing ${link}`);
+    }
+    assert.ok(skill.trimEnd().split('\n').length < 200, `${name} should stay under 200 lines`);
+  }
+});
+
+test('skill-craft evals exist and are referenced from AGENTS.md', () => {
+  for (const name of scSkills) {
+    const evals = read(`${scPluginDir}/skills/${name}/references/evals.md`);
+    assert.match(evals, /pass/iu);
+    assert.match(evals, /fail/iu);
+    assert.doesNotMatch(scSkill(name), /references\/evals\.md/u, `${name} must not link its evals`);
+  }
+  const agents = read('AGENTS.md');
+  assert.match(agents, /skill-craft[\s\S]{0,200}evals/iu);
+  assert.match(agents, /review subagent/iu);
+});
+
+test('skill-craft credits the work it builds on', () => {
+  const notice = read(`${scPluginDir}/skills/skill-craft/references/NOTICE.md`);
+  for (const source of ['writing-skills', 'skill-creator', 'plugin-dev', 'agentskills.io']) {
+    assert.match(notice, new RegExp(source, 'u'));
+  }
+});
+
+test('skill-craft public files carry no internal names or em dashes', () => {
+  assertPublicPluginFiles(scPluginDir);
+});
+
+test('README documents skill-craft', () => {
+  const readme = read('README.md');
+  for (const name of scSkills) assert.match(readme, new RegExp(name, 'u'));
 });

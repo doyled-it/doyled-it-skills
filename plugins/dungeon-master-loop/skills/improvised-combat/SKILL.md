@@ -1,6 +1,6 @@
 ---
 name: improvised-combat
-description: Use when a D&D 5e fight is needed on the fly at the table, with no prepped encounter: conjure an encounter, a quick map, and enemies in minutes, reusing the difficulty budget and interesting-combat core and preferring miniatures you already own.
+description: "Use when a D&D 5e fight is needed on the fly at the table, with no prepped encounter: conjure an encounter, a quick map, and enemies in minutes, reusing the difficulty budget and interesting-combat core and preferring miniatures you already own."
 ---
 
 # Improvised combat

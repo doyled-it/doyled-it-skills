@@ -1,6 +1,6 @@
 ---
 name: dungeon-master-loop
-description: Use when running or prepping a Dungeons and Dragons 5e (2024) campaign or one-shot as a Dungeon Master and you need the whole loop, not one step: setting up a world, prepping a session, building combat, printing minis, or folding what happened at the table back into the world. The entry point for DM work; start here. Not for a single rules lookup or one statblock in isolation.
+description: "Use when running or prepping a Dungeons and Dragons 5e (2024) campaign or one-shot as a Dungeon Master and you need the whole loop, not one step: setting up a world, prepping a session, building combat, printing minis, or folding what happened at the table back into the world. The entry point for DM work; start here. Not for a single rules lookup or one statblock in isolation."
 ---
 
 # Dungeon Master loop

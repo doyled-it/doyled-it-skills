@@ -264,6 +264,24 @@ def coordinators(data: dict) -> dict:
     return {}
 
 
+def is_archived(data: dict, ep: dict) -> bool:
+    """An epic leaves the main views when it says so ("archived": true), or when
+    "archived" is absent and it has issues and every one of them is Done."""
+    flag = ep.get("archived")
+    if isinstance(flag, bool):
+        return flag
+    mine = [it for it in data.get("issues", []) if isinstance(it, dict) and it.get("epic") == ep.get("id")]
+    return bool(mine) and all(it.get("status") == "done" for it in mine)
+
+
+def archived_epics(data: dict) -> list[dict]:
+    return [ep for ep in data.get("epics", []) if isinstance(ep, dict) and is_archived(data, ep)]
+
+
+def active_epics(data: dict) -> list[dict]:
+    return [ep for ep in data.get("epics", []) if isinstance(ep, dict) and not is_archived(data, ep)]
+
+
 def label(it: dict) -> str:
     """How an issue is named on the page: its forge reference once published."""
     return it.get("ref") or it["id"]

@@ -1,0 +1,6 @@
+{
+  "description": "A disciplined development loop for any feature or bugfix, single-repo or multi-repo: ground understanding in codegraph, compose the superpowers phases (brainstorm, plan, TDD, finish), and verify the full cross-repo surface. Start with the development-loop skill. It also carries llm-feature-loop, for features where a language model does part of the work.",
+  "name": "development-loop",
+  "skills": "./skills/",
+  "version": "1.8.0"
+}

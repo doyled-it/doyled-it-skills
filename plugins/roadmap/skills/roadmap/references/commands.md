@@ -29,6 +29,26 @@ rules. A field of the wrong type (an iteration name that is not text,
 object) is a `bad-type` error, never a crash, and `publish`, `sync` and
 `drift-issue` refuse to run, listing those errors, until it is fixed.
 
+### Release versions
+
+`releases` is an optional list, oldest first. `release` on an issue names its
+version. The top-level `version` field is the roadmap's own revision and is
+unrelated. A runnable example is
+`tests/roadmap/fixtures/releases-roadmap.json`.
+
+| Field | Meaning |
+| --- | --- |
+| `releases[].id` | Required, one line, unique, for example `v1.4`. |
+| `releases[].released_on` | Optional date, `YYYY-MM-DD`. Set only when every issue in the version is Done. |
+| `releases[].note` | Optional one line shown under the version name while it is planned. |
+| `issues[].release` | The `id` of the version the issue ships in. Issues with none sit in a trailing block named `No version yet`. |
+
+Errors, all blocking for `render`: `bad-release` (malformed entry, repeated id,
+bad date), `unknown-release` (an issue names a version that is not listed),
+`release-order` (an issue depends on one in a later version) and
+`released-open-issue` (a dated version holds an issue that is not Done).
+Without `releases`, the page renders as before.
+
 ### Orchestration levels
 
 `orchestration.levels` records the program lead's (the user's) answer to the
@@ -76,6 +96,22 @@ panel shows Unknown.
 Structural errors (missing fields, unknown epics, loops, dangling dependencies)
 stop rendering. Glossary errors do not, so a draft can be shown before it is
 fixed; they are printed as notes.
+
+### Archived epics
+
+An epic is archived when every one of its issues is Done (worked out each time,
+nothing to edit). An epic with no issues is not archived. Set `"archived": true`
+on an epic to archive it anyway, or `"archived": false` to keep a finished epic
+in the main views.
+
+An archived epic and its issues leave the flow diagram, the "right now" panel
+and the issue tables. One collapsed "Archive" section at the end lists each
+archived epic with its issue count and the dates recorded for it (gate approvals
+and version release dates), and expands to its issues. The timeline keeps every
+entry, and a version band still counts archived Done issues. `validate` adds no
+warnings for an archived epic and still checks its issues. `publish` does not
+rewrite an archived epic's generated section, and `sync --update-epics` leaves it
+alone, but `sync` still reports new open issues in it as drift.
 
 ### Timeline fields
 

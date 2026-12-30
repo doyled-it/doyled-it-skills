@@ -38,7 +38,7 @@ For staged-only work, preserve a patch and its hash alongside the base revision;
 report that no commit exists. Tie tests and review to the actual content they
 checked. Recheck final staged changes when earlier tests covered only HEAD.
 Preserve the contract or fixture revision a consumer needs, but hold its
-dependent issue until roadmap dependencies and gates pass. Use `frontend-design`
+dependent issue until roadmap dependencies and gates pass. Use `interface-craft`
 for UI work and retain actual screen inspection artifacts for its visual gates.
 
 ## Persist a user choice before ending the turn

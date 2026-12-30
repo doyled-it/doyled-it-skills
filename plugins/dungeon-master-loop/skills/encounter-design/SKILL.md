@@ -1,6 +1,6 @@
 ---
 name: encounter-design
-description: Use when designing a planned D&D 5e (2024) combat encounter: tuning difficulty to party size and makeup with the 2024 XP budget, and making the fight interesting with an objective, terrain, enemy tactics, and pacing, not just balanced. Holds the shared interesting-combat core that improvised-combat reuses.
+description: "Use when designing a planned D&D 5e (2024) combat encounter: tuning difficulty to party size and makeup with the 2024 XP budget, and making the fight interesting with an objective, terrain, enemy tactics, and pacing, not just balanced. Holds the shared interesting-combat core that improvised-combat reuses."
 ---
 
 # Encounter design

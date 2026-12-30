@@ -1,0 +1,101 @@
+{
+  "marketplace": "doyled-it-skills",
+  "upstream": {
+    "superpowers": [
+      "brainstorming",
+      "diagnosing-superpowers",
+      "dispatching-parallel-agents",
+      "executing-plans",
+      "finishing-a-development-branch",
+      "receiving-code-review",
+      "requesting-code-review",
+      "subagent-driven-development",
+      "systematic-debugging",
+      "test-driven-development",
+      "using-git-worktrees",
+      "using-superpowers",
+      "verification-before-completion",
+      "writing-plans",
+      "writing-skills"
+    ],
+    "text-to-cad": [
+      "cad",
+      "engineering-drawing",
+      "fea",
+      "pcb",
+      "print3d",
+      "render",
+      "robot-simulation",
+      "sendcutsend"
+    ]
+  },
+  "ambiguousNames": {
+    "codegraph": "also the name of the CodeGraph CLI; only the skill name using-codegraph and namespaced codegraph:using-codegraph count",
+    "render": "an ordinary verb outside a namespace; only text-to-cad:render counts",
+    "cad": "counted only in backticks"
+  },
+  "optional": [
+    {
+      "from": "codegraph",
+      "to": "cross-repo-completeness",
+      "reason": "cross-repo-completeness depends on codegraph; declaring it would close a cycle, and the dependency runs the other way"
+    },
+    {
+      "from": "codegraph",
+      "to": "development-loop",
+      "reason": "development-loop depends on codegraph; declaring it would close a cycle, and the dependency runs the other way"
+    },
+    {
+      "from": "cross-repo-completeness",
+      "to": "development-loop",
+      "reason": "development-loop depends on cross-repo-completeness; declaring it would close a cycle, and the dependency runs the other way"
+    },
+    {
+      "from": "development-loop",
+      "to": "roadmap",
+      "reason": "roadmap depends on development-loop because its level 2 leads must run it; this mention is the conditional program check, and declaring it would close a cycle, and the dependency runs the other way"
+    },
+    {
+      "from": "stress-test",
+      "to": "development-loop",
+      "reason": "development-loop depends on stress-test; declaring it would close a cycle, and the dependency runs the other way"
+    }
+  ],
+  "ignore": [
+    {
+      "plugin": "dungeon-master-loop",
+      "name": "development-loop",
+      "reason": "named as an example of how the loop is built, never invoked"
+    },
+    {
+      "plugin": "dungeon-master-loop",
+      "name": "writing-nonfiction",
+      "reason": "named as an example of how the loop is built, never invoked"
+    },
+    {
+      "plugin": "printable-parts",
+      "name": "nonfiction-superpowers",
+      "reason": "a path to a hook file used as a design pattern, not a skill invocation"
+    },
+    {
+      "plugin": "interface-craft",
+      "name": "writing-nonfiction",
+      "reason": "offered as one example of a prose skill to pair with, never required"
+    },
+    {
+      "plugin": "skill-craft",
+      "name": "systematic-debugging",
+      "reason": "appears inside an example description string used to teach description writing"
+    },
+    {
+      "plugin": "skill-craft",
+      "name": "writing-skills",
+      "reason": "named as a competing skill-writing guide in the selection matrix, never invoked"
+    },
+    {
+      "plugin": "skill-craft",
+      "name": "stress-test",
+      "reason": "the generic phrase 'stress-test step' in a skill type description, not the plugin"
+    }
+  ]
+}

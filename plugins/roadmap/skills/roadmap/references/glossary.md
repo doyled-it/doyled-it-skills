@@ -14,6 +14,7 @@ any of them.
 | Merge request | A reviewed change. | GitHub and Forgejo: pull request |
 | Status | To do, In progress, In review, Blocked, Done. | Derived from forge state |
 | Iteration | A fixed two-week period of work. | Kept in the roadmap only |
+| Version | A release that ships a set of issues, such as v1.4. | Kept in the roadmap only |
 
 ## Gates
 

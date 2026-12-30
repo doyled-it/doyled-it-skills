@@ -25,9 +25,11 @@
   managed conventions block in the legacy development-loop installer. Native
   plugin installation belongs to agentic-dev-setup; shared links are a fallback
   and must not duplicate native skills.
-- Keep AGENTS.md canonical; CLAUDE.md imports it. Bump a modified plugin's
-  `.claude-plugin/plugin.json` version above published/cached versions, and keep
-  its description consistent with `.claude-plugin/marketplace.json`.
+- Keep AGENTS.md canonical; CLAUDE.md imports it. The marketplace is authored with ks: the root
+  `ks.toml` lists every entry and each local plugin's `ks.toml` `[package]` holds its name, version and description.
+  Bump a modified plugin with `ks version` above published/cached versions, run
+  `ks marketplace build` to regenerate both catalogs and every `plugin.json`, and
+  run `ks check`; never edit the generated `plugin.json` files by hand.
 - Write meaningful regression tests first for behavior changes. Run
   `bash scripts/check.sh`; run `bash tests/codegraph_smoke.sh` when CodeGraph
   behavior changes. These checks need Bash, Node.js 18+, uv or Python 3.11+, and
@@ -82,9 +84,40 @@
   Scenarios for `writing-software-docs` live in
   `plugins/nonfiction-superpowers/skills/writing-software-docs/references/evals.md`; consult
   them when revising that skill, never from the skill itself.
+- Keep `nonfiction-superpowers` split into shared process skills and type skills. Every type
+  skill fills the same slots: brief questions, outline shape, evidence bar, recipes, review
+  checks and finish checks (`writing-software-docs` keeps its own process). Rules that cite
+  research say how strong the source is and whether anyone opened it. The plugin's selection
+  matrix and behavior scenarios live in
+  `plugins/nonfiction-superpowers/skills/writing-nonfiction/references/evals.md`; consult them
+  when revising, never from the skills. Test report drafts only on invented fact packs.
+- Keep `interface-craft` evals, including the skill selection matrix, in each of
+  its skills' `references/evals.md`; consult them when revising, never from the
+  skills. Keep the plugin split by surface: the entry skill owns the process,
+  quality floor and visual system and routes to `web-app-ui`, `landing-page-ui`,
+  `streamlit-ui` and `cli-ux`; each surface skill repeats a short core so it works
+  alone, and descriptions carry the tie-breaks that decide which skills load. Date
+  volatile facts (browser support, library and Streamlit APIs) with "Last reviewed"
+  and recheck them when revising. Keep the frontend-design NOTICE and license copy.
+- Keep `skill-craft` evals, including its selection matrix against competing
+  skill-writing guides, in each of its skills' `references/evals.md`; consult them when
+  revising, never from the skills. Create and revise skills in this repo with
+  `skill-craft`: baseline first, the bundled checker, a selection matrix, behavior
+  evals for risky types, and a `skill-review` round. Any skill that does big things,
+  drives complex software or changes external state must instruct a fresh
+  review subagent to check its finished work, with a disclosed fallback.
 - Work on feature branches; use Conventional Commits and the owner identity Michael Doyle <michaeldoyle1994@gmail.com> (not a work or noreply address).
   Do not add coauthors. Remote writes require explicit user authorization.
 - Ignore `.codegraph/`, `.superpowers/` and `.worktrees/`. Do not commit
   generated designs, plans, transcripts, private configuration, or internal
   source. Keep prose free of em dashes and emoji. Update these instructions with
   new repo conventions.
+- workspace-skills does not depend on context7 or playwright: context7 needs OAuth at every
+  startup and agentic-dev-setup replaces the thin playwright plugin with a pinned MCP server
+  and retires it. Do not re-add either as an entry or dependency.
+- Plugin dependencies: a plugin that names another plugin's skill declares it in
+  `dependencies` in both its plugin.json and its marketplace entry. Upstream plugins
+  are re-exported as marketplace entries named exactly as upstream's plugin.json, with
+  no ref, sha or version. A cycle fails installs, so a mention that would close one is an
+  `optional` entry with a reason in `tests/fixtures/dependency-policy.json`. Keep
+  `scripts/plugin-set.cjs --json` stable: the installer reads it for Codex.

@@ -56,7 +56,7 @@ test('every skill exists with its frontmatter name matching the directory and a 
     const fm = frontmatter(read(`${pluginDir}/skills/${name}/SKILL.md`));
     const nameLine = (fm.match(/name:\s*(.+)/u) || [])[1]?.trim();
     assert.equal(nameLine, name, `frontmatter name mismatch for ${name}`);
-    assert.match(fm, /description:\s*Use when/u, `${name} description must start with "Use when"`);
+    assert.match(fm, /description:\s*"?Use when/u, `${name} description must start with "Use when"`);
     assert.doesNotMatch(fm, /\b(I can|I will|you can use this)\b/iu, `${name} description must be third person`);
   }
 });

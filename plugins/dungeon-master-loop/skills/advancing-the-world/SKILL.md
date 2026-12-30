@@ -1,6 +1,6 @@
 ---
 name: advancing-the-world
-description: Use when a D&D session has just ended and you need to turn what happened into world changes: capture the recap, write inventions from prep and play into canon, tick faction clocks, roll unfound secrets forward, convert loose ends and surviving villains into hooks, re-stat recurring enemies, and advance the Front before the next prep.
+description: "Use when a D&D session has just ended and you need to turn what happened into world changes: capture the recap, write inventions from prep and play into canon, tick faction clocks, roll unfound secrets forward, convert loose ends and surviving villains into hooks, re-stat recurring enemies, and advance the Front before the next prep."
 ---
 
 # Advancing the world

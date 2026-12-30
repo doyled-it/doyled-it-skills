@@ -31,6 +31,6 @@ A dispatched reviewer gets the repo, not the author's context. Run the two
 commands and open the sections; that is the whole job:
 
 ```bash
-uv run plugins/printable-parts/skills/printable-parts/scripts/check_part.py <name>.intent.json
+uv run <skill-dir>/scripts/check_part.py <name>.intent.json
 cad model dfm "$ID" --process printing --technology fdm --material pla
 ```

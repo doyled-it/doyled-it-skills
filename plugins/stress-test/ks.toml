@@ -1,0 +1,4 @@
+[package]
+name = "stress-test"
+version = "1.0.0"
+description = "An independent challenge for proposed designs and repeat fixes before acting. Start with the stress-test skill."
