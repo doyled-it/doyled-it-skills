@@ -123,3 +123,6 @@
   `scripts/plugin-set.cjs --json` stable: the installer reads it for Codex.
 - Keep `model-guard` opt-in and hook-only. Its Agent model check fails open
   and uses only stdin, stdout, and `BUDGET_GUARD_BLOCKED_MODELS`.
+- In `orca-worktree-cleanup`, present a dry run and obtain explicit approval
+  before applying worktree cleanup. Keep both `orca-housekeeping` skills' tests
+  on mocked Orca calls, and store evals under each skill's `references/`.

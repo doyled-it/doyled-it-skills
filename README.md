@@ -245,6 +245,14 @@ the checks in the host repo's CI. The hook is Claude Code only; the hard per-com
 gate is unavailable on Codex, opencode, and other runtimes, which get the soft layer
 and the CI layer. The hook fails open on any error, never wedging an unrelated session.
 
+## Orca maintenance
+
+The opt-in **orca-housekeeping** plugin provides two skills.
+**orca-worktree-cleanup** previews finished worktrees and asks for confirmation
+before removing them. **orca-orchestrator-handoff** moves long-running Orca
+orchestrators to fresh sessions and checks when a handoff is due. The handoff
+requires Claude Code.
+
 ## Tabletop
 
 ### dungeon-master-loop

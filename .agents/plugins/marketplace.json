@@ -146,6 +146,18 @@
       }
     },
     {
+      "category": "Productivity",
+      "name": "orca-housekeeping",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/orca-housekeeping",
+        "source": "local"
+      }
+    },
+    {
       "category": "development",
       "name": "superpowers",
       "policy": {
