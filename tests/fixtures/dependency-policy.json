@@ -99,7 +99,7 @@
     },
     {
       "plugin": "roadmap",
-      "name": "orca-housekeeping",
+      "name": "orca-orchestrator-handoff",
       "reason": "the Orca handoff reference points to an independently installed maintenance skill outside the roadmap workflow"
     }
   ]

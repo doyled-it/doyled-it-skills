@@ -247,9 +247,11 @@ and the CI layer. The hook fails open on any error, never wedging an unrelated s
 
 ## Orca maintenance
 
-The opt-in **orca-housekeeping** skill previews cleanup of finished worktrees
-and asks for confirmation before applying it. It also provides scripts to move
-long-running Orca orchestrators to fresh sessions and check when a handoff is due.
+The opt-in **orca-housekeeping** plugin provides two skills.
+**orca-worktree-cleanup** previews finished worktrees and asks for confirmation
+before removing them. **orca-orchestrator-handoff** moves long-running Orca
+orchestrators to fresh sessions and checks when a handoff is due. The handoff
+requires Claude Code.
 
 ## Tabletop
 

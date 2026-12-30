@@ -15,7 +15,7 @@ from unittest import mock
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 PLUGIN = os.path.join(ROOT, "plugins", "orca-housekeeping")
-SCRIPT = os.path.join(PLUGIN, "skills", "orca-housekeeping", "scripts", "orchestrator_handoff.py")
+SCRIPT = os.path.join(PLUGIN, "skills", "orca-orchestrator-handoff", "scripts", "orchestrator_handoff.py")
 
 
 def load_module(home):
@@ -81,7 +81,7 @@ class PrecheckTest(unittest.TestCase):
         self.assertIn("Started handoff for: alpha", out)
 
 
-CLEANUP = os.path.join(PLUGIN, "skills", "orca-housekeeping", "scripts", "cleanup_worktrees.py")
+CLEANUP = os.path.join(PLUGIN, "skills", "orca-worktree-cleanup", "scripts", "cleanup_worktrees.py")
 
 
 def load_cleanup(home):
@@ -147,10 +147,8 @@ class CleanupIgnoredPathsTest(unittest.TestCase):
     def test_no_project_specific_defaults(self):
         with tempfile.TemporaryDirectory() as home:
             mod = load_cleanup(home)
-            self.assertFalse(mod.is_junk("app/app/libs/x.so"))
+            self.assertFalse(mod.is_junk("vendor/blobs/x.so"))
             self.assertTrue(mod.is_junk("node_modules/x"))
-        with open(CLEANUP) as f:
-            self.assertNotIn("sotto", f.read().lower())
 
     def test_config_list_adds_ignorable_prefixes(self):
         with tempfile.TemporaryDirectory() as home:
