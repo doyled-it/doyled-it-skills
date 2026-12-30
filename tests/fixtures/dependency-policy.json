@@ -96,6 +96,11 @@
       "plugin": "skill-craft",
       "name": "stress-test",
       "reason": "the generic phrase 'stress-test step' in a skill type description, not the plugin"
+    },
+    {
+      "plugin": "roadmap",
+      "name": "orca-orchestrator-handoff",
+      "reason": "the Orca handoff reference points to an independently installed maintenance skill outside the roadmap workflow"
     }
   ]
 }

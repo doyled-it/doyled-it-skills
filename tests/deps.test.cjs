@@ -27,6 +27,7 @@ const EDGES = {
   'development-loop': ['codegraph', 'cross-repo-completeness', 'stress-test', 'superpowers'],
   'cross-repo-completeness': ['codegraph', 'superpowers'],
   'nonfiction-superpowers': ['superpowers'],
+  'presentation-superpowers': ['nonfiction-superpowers'],
   roadmap: ['development-loop', 'interface-craft', 'superpowers'],
   'printable-parts': ['text-to-cad'],
   'workspace-skills': ['claude-md-management', 'claude-security', 'code-review',

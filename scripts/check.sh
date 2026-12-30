@@ -8,10 +8,16 @@ bash tests/deps_install_test.sh
 bash tests/install_test.sh
 bash tests/printable_parts_test.sh
 bash tests/roadmap_test.sh
+bash tests/model-guard/hook_test.sh
+node --test tests/orca-housekeeping/policy.test.cjs
+bash plugins/roadmap/skills/roadmap/scripts/python.sh tests/orca-housekeeping/precheck_test.py
+bash tests/presentation_test.sh
 for script in scripts/check.sh scripts/install-skills.sh tests/install_test.sh \
   tests/validate_marketplace.sh tests/deps_install_test.sh tests/deps_smoke.sh \
   tests/codegraph_smoke.sh tests/printable_parts_test.sh tests/roadmap_test.sh \
-  tests/printable-parts/hook_test.sh \
+  tests/printable-parts/hook_test.sh tests/model-guard/hook_test.sh \
+  tests/presentation_test.sh \
+  plugins/presentation-superpowers/skills/building-presentations/scripts/render_deck.sh \
   plugins/development-loop/skills/development-loop/scripts/install.sh \
   plugins/roadmap/skills/roadmap/scripts/python.sh; do
   bash -n "$script"
