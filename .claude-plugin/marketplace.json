@@ -136,6 +136,11 @@
       ]
     },
     {
+      "description": "Preview and confirm cleanup of finished Orca worktrees, or move long-running Orca orchestrators to fresh sessions.",
+      "name": "orca-housekeeping",
+      "source": "./plugins/orca-housekeeping"
+    },
+    {
       "name": "superpowers",
       "description": "An agentic skills framework and software development methodology: planning, TDD, debugging and collaboration workflows. Re-exported live from upstream (obra/superpowers) so doyled-it plugins can depend on it.",
       "category": "development",

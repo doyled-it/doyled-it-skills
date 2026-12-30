@@ -1,0 +1,6 @@
+{
+  "description": "Preview and confirm cleanup of finished Orca worktrees, or move long-running Orca orchestrators to fresh sessions.",
+  "name": "orca-housekeeping",
+  "skills": "./skills/",
+  "version": "1.0.0"
+}

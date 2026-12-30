@@ -37,6 +37,9 @@ path = "plugins/skill-craft"
 path = "plugins/workspace-skills"
 
 [[marketplace.plugin]]
+path = "plugins/orca-housekeeping"
+
+[[marketplace.plugin]]
 name = "superpowers"
 git = "https://github.com/obra/superpowers.git"
 unpinned = true

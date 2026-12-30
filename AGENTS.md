@@ -121,3 +121,5 @@
   no ref, sha or version. A cycle fails installs, so a mention that would close one is an
   `optional` entry with a reason in `tests/fixtures/dependency-policy.json`. Keep
   `scripts/plugin-set.cjs --json` stable: the installer reads it for Codex.
+- In `orca-housekeeping`, present a dry run and obtain explicit approval
+  before applying worktree cleanup. Keep its tests on mocked Orca calls.
