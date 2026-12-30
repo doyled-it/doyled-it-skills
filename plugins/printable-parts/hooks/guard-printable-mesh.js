@@ -143,31 +143,103 @@ function appName(command) {
 
 function isSlicer(command) {
   const name = appName(command);
-  return /^(?:orca[-_ ]?slicer|bambu[-_ ]?studio|bambu[-_ ]?connect)$/.test(name) ||
-    /^orca[-_ ]?slicer(?:[-_][a-z0-9_.-]+)?\.appimage$/.test(name);
+  return /^(?:orca[-_ ]?slicer|bambu[-_ ]?studio|bambu[-_ ]?connect|prusa[-_ ]?slicer)$/.test(name) ||
+    /^(?:orca|prusa)[-_ ]?slicer(?:[-_][a-z0-9_.-]+)?\.appimage$/.test(name);
 }
 
-function slicerArgs(words) {
+function isSlicerId(id) {
+  return /^(?:io\.github\.softfever\.orcaslicer|com\.bambulab\.bambu-?(?:studio|connect))$/i.test(id);
+}
+
+const VARIABLE_WORD = /^\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))$/;
+const ASSIGNMENT = /^([A-Za-z_][A-Za-z0-9_]*)=([\s\S]*)$/;
+const SHELL_KEYWORD = /^(?:if|elif|then|else|while|until|do|!)$/;
+
+// Only skip known wrapper flags, including the operand of flags like env -u.
+// Subcommands such as command -v never reach the slicer target check.
+const WRAPPERS = new Map([
+  ["command", { flags: ["-p"] }],
+  ["env", { flags: ["-i", "--ignore-environment"], values: ["-u", "--unset"] }],
+  ["nice", { values: ["-n", "--adjustment"] }],
+  ["nohup", {}],
+  ["sudo", { flags: ["-n", "-E", "-H"], values: ["-u", "--user", "-g", "--group"] }],
+  ["time", { flags: ["-p"] }],
+  ["timeout", { flags: ["--preserve-status", "--foreground"], values: ["-s", "--signal", "-k", "--kill-after"] }],
+  ["xvfb-run", { flags: ["-a", "--auto-servernum"] }],
+]);
+
+function resolveProgram(word, bindings) {
+  const variable = word.match(VARIABLE_WORD);
+  return variable ? bindings.get(variable[1] || variable[2]) ?? word : word;
+}
+
+function unwrap(words, bindings) {
   let index = 0;
-  const prefix = /^(?:[A-Za-z_][A-Za-z0-9_]*=.*|if|elif|then|else|while|until|do|!)$/;
-  while (index < words.length && prefix.test(words[index])) index++;
-  const wrapper = appName(words[index] || "");
-  if (wrapper === "command" || wrapper === "env") {
+  while (index < words.length) {
+    const name = appName(resolveProgram(words[index], bindings));
+    const wrapper = WRAPPERS.get(name);
+    if (!wrapper) break;
     index++;
-    const wrapperOption = wrapper === "command" ? "-p" : "-i";
-    while (words[index] === wrapperOption || (wrapper === "env" && /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[index]))) {
+    while (index < words.length) {
+      const word = words[index];
+      if (word === "--") {
+        index++;
+        break;
+      }
+      if (wrapper.values?.includes(word)) {
+        index += 2;
+      } else if (wrapper.flags?.includes(word) || (name === "env" && ASSIGNMENT.test(word))) {
+        index++;
+      } else {
+        break;
+      }
+    }
+    if (name === "timeout") {
+      if (!/^\d+(?:\.\d+)?[smhd]?$/.test(words[index] || "")) return [];
       index++;
     }
-    if (words[index] === "--") index++;
   }
-  const [program = "", ...args] = words.slice(index);
-  if (isSlicer(program)) return args;
-  if (appName(program) !== "open") return [];
-  const delimiter = args.indexOf("--args");
-  const openArgs = delimiter < 0 ? args : args.slice(0, delimiter);
-  const target = openArgs.indexOf("-a");
-  if (target < 0 || !isSlicer(openArgs[target + 1] || "")) return [];
-  return args.filter((_, position) => position !== target && position !== target + 1 && position !== delimiter);
+  return words.slice(index);
+}
+
+function* slicerInvocations(command, inherited = new Map(), depth = 0) {
+  if (depth >= 8) return;
+  const bindings = new Map(inherited);
+  for (const words of simpleCommands(command)) {
+    let index = 0;
+    while (SHELL_KEYWORD.test(words[index] || "")) index++;
+    const local = new Map(bindings);
+    for (; index < words.length; index++) {
+      const assignment = words[index].match(ASSIGNMENT);
+      if (!assignment) break;
+      local.set(assignment[1], resolveProgram(assignment[2], local));
+    }
+    if (index === words.length) {
+      for (const [name, value] of local) bindings.set(name, value);
+      continue;
+    }
+
+    const [word = "", ...args] = unwrap(words.slice(index), local);
+    const program = resolveProgram(word, local);
+    const name = appName(program);
+    if (name === "bash" || name === "sh") {
+      if (/^-[eiluxv]*c$/.test(args[0] || "") && args[1]) {
+        yield* slicerInvocations(args[1], local, depth + 1);
+      }
+    } else if (name === "flatpak" && args[0] === "run" && isSlicerId(args[1] || "")) {
+      yield args.slice(2);
+    } else if (name === "open") {
+      const delimiter = args.indexOf("--args");
+      const openArgs = delimiter < 0 ? args : args.slice(0, delimiter);
+      const target = openArgs.findIndex((arg) => arg === "-a" || arg === "-b");
+      const app = openArgs[target + 1] || "";
+      if (target >= 0 && (openArgs[target] === "-b" ? isSlicerId(app) : isSlicer(app))) {
+        yield args.filter((_, position) => position !== target && position !== target + 1 && position !== delimiter);
+      }
+    } else if (isSlicer(program) || (VARIABLE_WORD.test(program) && args.some((arg) => /^--(?:slice(?:=|$)|export-)/.test(arg)))) {
+      yield args;
+    }
+  }
 }
 
 function sha256(file) {
@@ -347,8 +419,8 @@ function main() {
   }
 
   // Gate 2: slicing or sending needs a passing check on this exact mesh.
-  for (const words of simpleCommands(command)) {
-    const meshes = slicerArgs(words)
+  for (const args of slicerInvocations(command)) {
+    const meshes = args
       .map((arg) => arg.replace(/^--?[\w-]+=/, ""))
       .filter(
         (mesh) =>

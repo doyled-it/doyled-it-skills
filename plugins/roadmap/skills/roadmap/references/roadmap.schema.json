@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/doyled-it/claude-skills/plugins/roadmap/roadmap.schema.json",
+  "$id": "https://github.com/doyled-it/doyled-it-skills/plugins/roadmap/roadmap.schema.json",
   "title": "Roadmap",
   "description": "The agreed plan for a program, on one page. roadmap.json is the source of truth; the forge tracks the work for the team and Orca runs it. `roadmap validate` also checks what a schema cannot: dependency cycles, dangling dependencies, and the glossary.",
   "type": "object",

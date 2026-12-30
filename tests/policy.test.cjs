@@ -176,7 +176,7 @@ test('development loop fits ceremony to risk, routes programs to levels and sand
 test('changed plugins invalidate known installed caches', () => {
   for (const [name, version] of [
     ['codegraph', '1.2.4'], ['development-loop', '1.8.2'], ['cross-repo-completeness', '1.2.2'],
-    ['roadmap', '1.5.2'],
+    ['roadmap', '1.5.4'],
   ]) assert.equal(JSON.parse(read(`plugins/${name}/.claude-plugin/plugin.json`)).version, version);
 });
 
@@ -304,7 +304,7 @@ test('printable-parts: marketplace entry and plugin metadata are consistent', ()
   assert.equal(entry.source, './plugins/printable-parts');
   const plugin = ppPlugin();
   assert.equal(plugin.name, 'printable-parts');
-  assert.equal(plugin.version, '1.3.3');
+  assert.equal(plugin.version, '1.3.5');
   // Description consistent across the two manifests (AGENTS.md requirement).
   assert.equal(plugin.description, entry.description);
   assert.match(plugin.description, /text-to-cad/u);
@@ -839,7 +839,7 @@ test('skill-craft plugin is registered', () => {
   const plugin = JSON.parse(read(`${scPluginDir}/.claude-plugin/plugin.json`));
   const entry = marketplace().plugins.find(({ name }) => name === 'skill-craft');
   assert.equal(plugin.name, 'skill-craft');
-  assert.equal(plugin.version, '1.0.2');
+  assert.equal(plugin.version, '1.0.3');
   assert.equal(plugin.license, 'AGPL-3.0-only');
   assert.ok(entry, 'skill-craft missing from marketplace.json');
   assert.equal(entry.source, `./${scPluginDir}`);
