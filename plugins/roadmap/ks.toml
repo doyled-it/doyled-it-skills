@@ -11,8 +11,8 @@ description = "Coordinate from one agreed roadmap.json across three orchestratio
 fs.read = ["./", "~/.config/gh", "~/.config/glab-cli", "~/Library/Application Support/glab-cli"]
 fs.write = []
 net = ["api.github.com", "codeberg.org", "gitlab.com"]
-env = ["CI_SERVER_HOST", "CODEBERG_TOKEN", "FORGEJO_HOST", "FORGEJO_TOKEN", "GH_ENTERPRISE_TOKEN", "GH_HOST", "GH_TOKEN", "GITEA_HOST", "GITEA_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "GITHUB_TOKEN", "GITLAB_ACCESS_TOKEN", "GITLAB_CI", "GITLAB_HOST", "GITLAB_TOKEN", "OAUTH_TOKEN", "ROADMAP_FILE", "ROADMAP_HOOK_TIMEOUT"]
-exec = ["gh", "git", "glab", "grep", "python3", "tr"]
+env = ["CI_SERVER_HOST", "CODEBERG_TOKEN", "FORGEJO_HOST", "FORGEJO_TOKEN", "GH_CONFIG_DIR", "GH_ENTERPRISE_TOKEN", "GH_HOST", "GH_TOKEN", "GITEA_HOST", "GITEA_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "GITHUB_TOKEN", "GLAB_CONFIG_DIR", "GITLAB_ACCESS_TOKEN", "GITLAB_CI", "GITLAB_HOST", "GITLAB_TOKEN", "OAUTH_TOKEN", "ROADMAP_FILE", "ROADMAP_HOOK_TIMEOUT", "XDG_CONFIG_HOME"]
+exec = ["gh", "git", "glab", "grep", "python3", "security", "tr"]
 
 # Run the same read-only sync at turn end. Read the Claude transcript to find
 # the issue changes made during this turn.
@@ -20,5 +20,5 @@ exec = ["gh", "git", "glab", "grep", "python3", "tr"]
 fs.read = ["./", "~/.claude/projects", "~/.config/gh", "~/.config/glab-cli", "~/Library/Application Support/glab-cli"]
 fs.write = []
 net = ["api.github.com", "codeberg.org", "gitlab.com"]
-env = ["CI_SERVER_HOST", "CODEBERG_TOKEN", "FORGEJO_HOST", "FORGEJO_TOKEN", "GH_ENTERPRISE_TOKEN", "GH_HOST", "GH_TOKEN", "GITEA_HOST", "GITEA_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "GITHUB_TOKEN", "GITLAB_ACCESS_TOKEN", "GITLAB_CI", "GITLAB_HOST", "GITLAB_TOKEN", "OAUTH_TOKEN", "ROADMAP_FILE", "ROADMAP_HOOK_TIMEOUT"]
-exec = ["gh", "git", "glab", "grep", "python3", "tr"]
+env = ["CI_SERVER_HOST", "CODEBERG_TOKEN", "FORGEJO_HOST", "FORGEJO_TOKEN", "GH_CONFIG_DIR", "GH_ENTERPRISE_TOKEN", "GH_HOST", "GH_TOKEN", "GITEA_HOST", "GITEA_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "GITHUB_TOKEN", "GLAB_CONFIG_DIR", "GITLAB_ACCESS_TOKEN", "GITLAB_CI", "GITLAB_HOST", "GITLAB_TOKEN", "OAUTH_TOKEN", "ROADMAP_FILE", "ROADMAP_HOOK_TIMEOUT", "XDG_CONFIG_HOME"]
+exec = ["gh", "git", "glab", "grep", "python3", "security", "tr"]

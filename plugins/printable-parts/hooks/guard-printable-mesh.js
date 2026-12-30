@@ -275,9 +275,25 @@ function walkFindJson(root, suffix) {
   return found;
 }
 
-function loadJson(file) {
+function isWithin(directory, file) {
+  const relative = path.relative(directory, file);
+  return relative !== ".." && !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative);
+}
+
+function projectFile(cwd, file) {
   try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
+    const resolved = fs.realpathSync(file);
+    return isWithin(cwd, resolved) ? resolved : null;
+  } catch (_e) {
+    return null;
+  }
+}
+
+function loadJson(cwd, file) {
+  const resolved = projectFile(cwd, file);
+  if (!resolved) return null;
+  try {
+    return JSON.parse(fs.readFileSync(resolved, "utf8"));
   } catch (_e) {
     return null;
   }
@@ -289,7 +305,7 @@ function findIntentFor(cwd, meshPath) {
   const wantMesh = path.basename(meshPath).toLowerCase();
   const wantPart = baseNoExt(meshPath).toLowerCase();
   for (const f of walkFindJson(cwd, ".intent.json")) {
-    const data = loadJson(f);
+    const data = loadJson(cwd, f);
     if (!data) continue;
     if (data.mesh && path.basename(String(data.mesh)).toLowerCase() === wantMesh) {
       return data;
@@ -342,21 +358,20 @@ function recordProblem(intent) {
 }
 
 // Find a passing check record whose hash matches the mesh on disk now.
-function passingRecordFor(cwd, meshAbs) {
-  const candidates = [];
+function passingRecordFor(cwd, meshAbs, meshFile) {
   const sibling = path.join(path.dirname(meshAbs), baseNoExt(meshAbs) + ".check.json");
-  if (fs.existsSync(sibling)) candidates.push(sibling);
+  const candidates = [sibling];
   for (const f of walkFindJson(cwd, ".check.json")) {
     if (!candidates.includes(f)) candidates.push(f);
   }
   let currentHash = null;
   try {
-    currentHash = sha256(meshAbs);
+    currentHash = sha256(meshFile);
   } catch (_e) {
     return { ok: false, reason: "mesh-unreadable" };
   }
   for (const f of candidates) {
-    const rec = loadJson(f);
+    const rec = loadJson(cwd, f);
     if (!rec) continue;
     if (path.basename(String(rec.mesh || "")).toLowerCase() !== path.basename(meshAbs).toLowerCase()) {
       continue;
@@ -383,7 +398,8 @@ function main() {
   if (!payload || payload.tool_name !== "Bash") allow();
   const command = (payload.tool_input && payload.tool_input.command) || "";
   if (!command) allow();
-  const cwd = payload.cwd || process.cwd();
+  const inputCwd = path.resolve(payload.cwd || process.cwd());
+  const cwd = fs.realpathSync(inputCwd);
   const tokens = tokenize(command);
 
   // Gate 1: exporting a printable mesh needs an intent file first.
@@ -429,9 +445,11 @@ function main() {
           !mesh.toLowerCase().includes("preset")
       );
     for (const mesh of meshes) {
-      const meshAbs = path.isAbsolute(mesh) ? mesh : path.join(cwd, mesh);
-      if (!fs.existsSync(meshAbs)) continue; // the command will fail on its own
-      const res = passingRecordFor(cwd, meshAbs);
+      const meshAbs = path.resolve(inputCwd, mesh);
+      if (!isWithin(inputCwd, meshAbs) && !isWithin(cwd, meshAbs)) continue;
+      const meshFile = projectFile(cwd, meshAbs);
+      if (!meshFile) continue;
+      const res = passingRecordFor(cwd, meshAbs, meshFile);
       if (!res.ok && res.reason === "missing") {
         deny(
           "printable-parts: no passing check record for '" +

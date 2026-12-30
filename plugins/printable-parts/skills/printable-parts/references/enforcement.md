@@ -49,6 +49,10 @@ a hook must never wedge an unrelated session. It only ever emits a deny, never a
 allow, so unrelated commands pass untouched. Its decisions are tested in
 `tests/printable-parts/hook_test.sh`.
 
+The hook reads intent records, check records, and meshes inside the working
+directory. Meshes outside it, including meshes reached through symlinks, are
+left unchecked by the hook. Run the mesh checks explicitly before slicing one.
+
 Known gaps, by design: the slice gate cannot recover the source mesh from an
 already-sliced `.gcode.3mf`, so a Bambu Connect import of a sliced file is not
 gated; the earlier slice and open-model steps are, which is where the check
