@@ -5,6 +5,9 @@ description: Use when writing an essay, personal or political argument, op-ed, n
 
 # Writing essays
 
+When composing with `writing-nonfiction`, return to phase 1 after selecting this
+type. Reuse this type’s recipes during drafting and its checks during review.
+
 ## Brief questions
 
 - Is it scene-rich and personal, or concise and built on evidence?

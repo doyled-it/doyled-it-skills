@@ -39,10 +39,10 @@ tool payload and hash a mesh with no shell dependencies. Two gates:
   pre-modeling steps: a `prior_art` decision (step 0) and a `reference_tier` for
   every device in `devices` (step 1.5). You write the intent list, the prior-art
   search, and the reference-hardware tiers first.
-- **Slice / send gate.** A command that slices a mesh (`--slice`, `--export-3mf`,
-  `--export-gcode`, or a slicer invoked by name) or opens one in a slicer or Bambu
-  app is denied unless a passing check record sits beside the mesh whose SHA-256
-  matches the mesh on disk now.
+- **Slice / send gate.** A slicer invocation or `open -a` targeting a slicer or Bambu
+  app checks each mesh passed to that invocation. It denies the command unless
+  a passing check record sits beside the mesh and its SHA-256 matches the file
+  on disk.
 
 It fails open. Any error, any payload it cannot parse, and it allows the command:
 a hook must never wedge an unrelated session. It only ever emits a deny, never an

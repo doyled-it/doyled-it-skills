@@ -94,3 +94,10 @@ after a change.
 - Spending days on datasets or measurement scaffolding delays the first
   result. Start with a few cases and a small table. Grow measurement only
   around a step that proves hard.
+
+## Return to the development loop
+
+After design, return to step 2 of `development-loop` for any cross-repo mapping,
+the design challenge, and approval. Continue to step 3 to plan implementation
+after approval. After evaluation, return to the next task in the plan before
+the finishing handoff.

@@ -74,11 +74,6 @@
       "reason": "named as an example of how the loop is built, never invoked"
     },
     {
-      "plugin": "interface-craft",
-      "name": "writing-nonfiction",
-      "reason": "offered as one example of a prose skill to pair with, never required"
-    },
-    {
       "plugin": "skill-craft",
       "name": "systematic-debugging",
       "reason": "appears inside an example description string used to teach description writing"

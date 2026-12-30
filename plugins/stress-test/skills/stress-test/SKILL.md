@@ -11,17 +11,14 @@ evaluate in a few lines.
 
 ## When to run it
 
-- Run it before recommending a design for approval. In `development-loop`,
-  this follows brainstorming and design.
+- Run it before recommending a design for approval. When `development-loop` is installed, run it after brainstorming and design.
 - Run it before proposing the same kind of fix a second time after a failed
   gate, review, or spike. For a model-using feature, apply this to the current
   hypothesis about the failing step and the proposed change.
-- Run it whenever someone asks. For automatic routing, apply the
-  `development-loop` trivial-change rule: a typo or doc/config edit with no
-  behavior change may skip the design and plan loop. Skip this challenge
-  when that rule applies.
+- Run it whenever someone asks. Skip automatic challenges for trivial changes such as typos and documentation
+  or configuration edits that leave behavior unchanged.
 
-`development-loop` owns both automatic triggers. Run once per decision.
+When `development-loop` is installed, it routes both automatic triggers. Run once per decision.
 
 ## Get an independent challenge
 

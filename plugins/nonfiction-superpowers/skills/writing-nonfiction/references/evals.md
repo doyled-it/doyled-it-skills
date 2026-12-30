@@ -98,3 +98,14 @@ new one assigned a gender to a person whose gender the facts do not give.
 **V1.** Not settled. Both drafts used as sound ones had real faults, which the reviewer found.
 The first review listed 12 minor findings and asked for dates nobody had. After the limit of
 five and the rule about missing facts, the second listed one blocking and five minor.
+
+### Phase handoffs
+
+Task: draft a report with an approved brief and a stack of unverified facts.
+
+- **Pass:** planning returns to the first outline, evidence returns to the
+  revised outline, and each review returns to the next applicable phase.
+  Sentence-level work uses `writing-human-prose`. A whole software guide
+  selects `writing-software-docs` from the start.
+- **Fail:** the prose skill takes over a whole draft, or the evidence and
+  review skills leave the next phase implicit.

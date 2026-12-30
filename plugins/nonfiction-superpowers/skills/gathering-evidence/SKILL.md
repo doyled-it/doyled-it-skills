@@ -90,3 +90,11 @@ unusual way, and it treats numbers after words such as Figure, Form or Section a
 The type skill says what readers see. Whatever the style, every reference in the document was
 opened by someone, its title, author, year and link match the source, and nothing is cited for
 more than it says.
+
+## Return to the writing workflow
+
+After evidence gathering, return to `writing-nonfiction` and follow the chosen size.
+
+- Full: revise the outline in phase 4.
+- Standard: update the approved outline around the evidence, then draft in phase 6.
+- Short: draft directly, then run the single review.

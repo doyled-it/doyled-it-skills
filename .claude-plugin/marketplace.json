@@ -71,8 +71,9 @@
       "source": "./plugins/roadmap",
       "dependencies": [
         "development-loop",
-        "superpowers",
-        "interface-craft"
+        "interface-craft",
+        "stress-test",
+        "superpowers"
       ]
     },
     {
@@ -103,7 +104,10 @@
         "name": "doyled-it"
       },
       "category": "design",
-      "source": "./plugins/interface-craft"
+      "source": "./plugins/interface-craft",
+      "dependencies": [
+        "nonfiction-superpowers"
+      ]
     },
     {
       "name": "skill-craft",

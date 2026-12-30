@@ -87,15 +87,169 @@ function isCadExport(command, tokens) {
   return tokens.includes("export");
 }
 
-function looksLikeSliceOrSend(command) {
-  const c = command.toLowerCase();
-  const sliceFlags = ["--slice", "--export-3mf", "--export-gcode", "--export-slicedata"];
-  if (sliceFlags.some((f) => c.includes(f))) return true;
-  // A slicer or printer app invoked by name or path.
-  if (/orca[-_ ]?slicer/.test(c)) return true;
-  if (/bambustudio|bambu studio|bambu-studio|bambu connect|bambu-connect/.test(c)) return true;
-  if (/open\s+-a\s+(orcaslicer|bambustudio)/.test(c)) return true;
-  return false;
+function shellWord(token) {
+  return token.replace(/'([^']*)'|"((?:\\[\s\S]|[^"\\])*)"|\\([\s\S])/g,
+    (_, single, double, escaped) => single ??
+      double?.replace(/\\\n|\\(["\\$])/g, (_, character) => character ?? "") ??
+      (escaped === "\n" ? "" : escaped));
+}
+
+function afterHereDocs(command, offset, hereDocs) {
+  for (const { delimiter, stripTabs } of hereDocs) {
+    while (offset < command.length) {
+      const newline = command.indexOf("\n", offset);
+      const end = newline < 0 ? command.length : newline;
+      const line = command.slice(offset, end);
+      offset = end + 1;
+      if ((stripTabs ? line.replace(/^\t+/, "") : line) === delimiter) break;
+    }
+  }
+  return offset;
+}
+
+// Keep quoted paths intact and leave shell expansions unevaluated. Here-doc
+// bodies contain data, so skip them before looking for the next invocation.
+function simpleCommands(command) {
+  const tokens = /#[^\n]*|<<<|<<-?|\n|[;&|()]+|(?:'[^']*'|"(?:\\[\s\S]|[^"\\])*"|\\[\s\S]|[^\s;&|()<'"\\]|<(?!<))+/g;
+  const commands = [];
+  const hereDocs = [];
+  let words = [];
+  for (let next = tokens.exec(command); next; next = tokens.exec(command)) {
+    const token = next[0];
+    if (token === "<<" || token === "<<-" || token === "<<<") {
+      const operand = tokens.exec(command)?.[0];
+      if (!operand || operand === "\n") return commands;
+      if (token !== "<<<") {
+        hereDocs.push({ delimiter: shellWord(operand), stripTabs: token === "<<-" });
+      }
+    } else if (/^[;&|()\n]+$/.test(token)) {
+      if (words.length) commands.push(words);
+      words = [];
+      if (token === "\n" && hereDocs.length) {
+        tokens.lastIndex = afterHereDocs(command, tokens.lastIndex, hereDocs);
+        hereDocs.length = 0;
+      }
+    } else if (!token.startsWith("#") && token !== "\\\n") {
+      words.push(shellWord(token));
+    }
+  }
+  if (words.length) commands.push(words);
+  return commands;
+}
+
+function appName(command) {
+  return command.split(/[/\\]/).at(-1).toLowerCase().replace(/\.(app|exe)$/, "");
+}
+
+function isSlicer(command) {
+  const name = appName(command);
+  return /^(?:orca[-_ ]?slicer|bambu[-_ ]?studio|bambu[-_ ]?connect|prusa[-_ ]?slicer)$/.test(name) ||
+    /^(?:orca|prusa)[-_ ]?slicer(?:[-_][a-z0-9_.-]+)?\.appimage$/.test(name);
+}
+
+function isSlicerId(id) {
+  return /^(?:io\.github\.softfever\.orcaslicer|com\.orcaslicer\.orcaslicer|com\.bambulab\.bambu-?(?:studio|connect))$/i.test(id);
+}
+
+const VARIABLE_WORD = /^\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))$/;
+const ASSIGNMENT = /^([A-Za-z_][A-Za-z0-9_]*)=([\s\S]*)$/;
+const SHELL_KEYWORD = /^(?:if|elif|then|else|while|until|do|!)$/;
+
+// Only skip known wrapper flags, including the operand of flags like env -u.
+// Subcommands such as command -v never reach the slicer target check.
+const WRAPPERS = new Map([
+  ["command", { flags: ["-p"] }],
+  ["env", { flags: ["-i", "--ignore-environment"], values: ["-u", "--unset"] }],
+  ["exec", {}],
+  ["nice", { values: ["-n", "--adjustment"] }],
+  ["nohup", {}],
+  ["stdbuf", { values: ["-i", "-o", "-e", "--input", "--output", "--error"] }],
+  ["sudo", { flags: ["-n", "-E", "-H"], values: ["-u", "--user", "-g", "--group"] }],
+  ["time", { flags: ["-p"] }],
+  ["timeout", { flags: ["--preserve-status", "--foreground"], values: ["-s", "--signal", "-k", "--kill-after"] }],
+  ["xvfb-run", { flags: ["-a", "--auto-servernum"], values: ["-s", "--server-args"] }],
+]);
+
+function resolveProgram(word, bindings) {
+  const variable = word.match(VARIABLE_WORD);
+  return variable ? bindings.get(variable[1] || variable[2]) ?? word : word;
+}
+
+function unwrap(words, bindings) {
+  let index = 0;
+  while (index < words.length) {
+    const name = appName(resolveProgram(words[index], bindings));
+    const wrapper = WRAPPERS.get(name);
+    if (!wrapper) break;
+    index++;
+    while (index < words.length) {
+      const word = words[index];
+      if (word === "--") {
+        index++;
+        break;
+      }
+      if (wrapper.values?.includes(word)) {
+        index += 2;
+      } else if (
+        wrapper.flags?.includes(word) ||
+        (word.includes("=") && wrapper.values?.includes(word.split("=", 1)[0])) ||
+        (name === "stdbuf" && /^-[ioe].+/.test(word)) ||
+        (name === "env" && ASSIGNMENT.test(word))
+      ) {
+        index++;
+      } else {
+        break;
+      }
+    }
+    if (name === "timeout") {
+      if (!/^\d+(?:\.\d+)?[smhd]?$/.test(words[index] || "")) return [];
+      index++;
+    }
+  }
+  return words.slice(index);
+}
+
+function* slicerInvocations(command, inherited = new Map(), depth = 0) {
+  if (depth >= 8) return;
+  const bindings = new Map(inherited);
+  for (const words of simpleCommands(command)) {
+    let index = 0;
+    while (SHELL_KEYWORD.test(words[index] || "")) index++;
+    const exporting = words[index] === "export";
+    if (exporting) index++;
+    const local = new Map(bindings);
+    for (; index < words.length; index++) {
+      const assignment = words[index].match(ASSIGNMENT);
+      if (!assignment) break;
+      local.set(assignment[1], resolveProgram(assignment[2], local));
+    }
+    if (exporting || index === words.length) {
+      for (const [name, value] of local) bindings.set(name, value);
+      continue;
+    }
+
+    const [word = "", ...args] = unwrap(words.slice(index), local);
+    const program = resolveProgram(word, local);
+    const name = appName(program);
+    if (name === "bash" || name === "sh" || name === "zsh") {
+      if (/^-[eiluxv]*c$/.test(args[0] || "") && args[1]) {
+        yield* slicerInvocations(args[1], local, depth + 1);
+      }
+    } else if (name === "flatpak" && args[0] === "run") {
+      const target = args.findIndex((arg, position) => position > 0 && !arg.startsWith("-"));
+      if (target >= 0 && isSlicerId(args[target])) yield args.slice(target + 1);
+    } else if (name === "open") {
+      const delimiter = args.indexOf("--args");
+      const openArgs = delimiter < 0 ? args : args.slice(0, delimiter);
+      const target = openArgs.findIndex((arg) => arg === "-a" || arg === "-b");
+      const app = openArgs[target + 1] || "";
+      if (target >= 0 && (openArgs[target] === "-b" ? isSlicerId(app) : isSlicer(app))) {
+        yield args.filter((_, position) => position !== target && position !== target + 1 && position !== delimiter);
+      }
+    } else if (isSlicer(program) || (VARIABLE_WORD.test(program) && args.some((arg) => /^--(?:slice(?:=|$)|export-)/.test(arg)))) {
+      yield args;
+    }
+  }
 }
 
 function sha256(file) {
@@ -291,13 +445,15 @@ function main() {
   }
 
   // Gate 2: slicing or sending needs a passing check on this exact mesh.
-  if (looksLikeSliceOrSend(command)) {
-    const meshes = tokens.filter(
-      (t) =>
-        hasExt(t, MESH_EXT) &&
-        !t.toLowerCase().endsWith(".gcode.3mf") &&
-        !t.toLowerCase().includes("preset")
-    );
+  for (const args of slicerInvocations(command)) {
+    const meshes = args
+      .map((arg) => arg.replace(/^--?[\w-]+=/, ""))
+      .filter(
+        (mesh) =>
+          hasExt(mesh, MESH_EXT) &&
+          !mesh.toLowerCase().endsWith(".gcode.3mf") &&
+          !mesh.toLowerCase().includes("preset")
+      );
     for (const mesh of meshes) {
       const meshAbs = path.resolve(inputCwd, mesh);
       if (!isWithin(inputCwd, meshAbs) && !isWithin(cwd, meshAbs)) continue;
@@ -321,7 +477,6 @@ function main() {
         );
       }
     }
-    allow();
   }
 
   allow();

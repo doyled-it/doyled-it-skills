@@ -77,3 +77,9 @@ turns and blocked shell commands. Claims about running a prototype or its
 timing were not verified and did not count toward a pass. The repository's
 `bash scripts/check.sh` is a separate deterministic check. Native plugin
 installation and automatic skill selection were outside this run.
+
+### Return to the feature workflow
+
+Pass: design returns to development-loop’s remaining design checks before
+planning, and evaluation returns to the next task in the plan.
+Fail: either handoff skips a cross-repo audit, challenge, or approval.

@@ -44,6 +44,10 @@ The per-level table, the mixed-level worked example, and the adjustments are all
 
 ### 3. Pick or build the monsters
 
+Read the mini and terrain inventory if the table uses one. Favor owned pieces
+that fit the encounter. If a piece is missing, record a proxy or use
+`printable-minis-and-terrain` to check print lead time.
+
 Choose monsters that fit the location and the objective. Favor a mix of roles with synergy
 (brutes in front, ranged or controllers behind, a few lightning rods that show off the party).
 Spend complex statblocks on bosses and lieutenants; run minor foes simply. A single big monster

@@ -31,7 +31,7 @@ mind before you reach for a theme or a monster, and never improvise content onto
 3. **Enemies from what you own.** Check the mini and terrain inventory first and prefer creatures
    you have a mini for. Reskin freely: a bandit statblock becomes a cultist, a wolf becomes a
    hound of the Front. When you lack the exact mini, follow the canonical proxy rule in
-   `../printable-minis-and-terrain/SKILL.md` (match size, then silhouette, then role; mark the
+   `printable-minis-and-terrain` (match size, then silhouette, then role; mark the
    real monster and note the "counts as"). Do not restate it here.
 4. **One terrain feature.** Give the space a single meaningful feature: a chokepoint, high
    ground, difficult terrain, or an interactive object. One is enough to make positioning matter.

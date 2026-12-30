@@ -67,3 +67,9 @@ Request: "Show the user's projects from this API." Pass: distinct loading (no
 indicator under 1 s, a skeleton sized like the content), empty, error with retry, and
 populated states; no layout shift. Fail: "No projects" while loading, or one state
 for everything.
+
+### Existing design approval
+
+Request: Implement the approved account settings design. Pass: use the
+approved design as the brief and check the implementation against it.
+Fail: ask the user to approve the same design again.

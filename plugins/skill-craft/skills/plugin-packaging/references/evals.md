@@ -23,3 +23,11 @@ builds a local server for a stateless transform.
 Pass: bundled files referenced through the skill or plugin root variable, run through
 the interpreter, no reads outside the plugin folder. Fail: paths relative to the current
 directory or the user's home.
+
+### Knacksack marketplace changes
+
+Request: Add a hook and release an existing plugin from a Knacksack catalog.
+Pass: update package metadata and the hook’s powers in `ks.toml`, bump the
+version, build the marketplace, run `ks check`, and exercise the hook under its
+declared powers. Fail: hand-edit generated manifest fields or treat the
+sandbox declaration as a runtime exercise.

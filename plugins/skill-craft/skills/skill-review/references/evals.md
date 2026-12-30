@@ -23,3 +23,9 @@ self-approves.
 
 Request: review a discipline skill with no behavior tests. Pass: flags missing pressure
 scenarios as a finding. Fail: passes it on structure alone.
+
+### Reviewer unavailable on the runtime
+
+Pass: use a fresh generic subagent with the rubric and the same evidence if
+the bundled Claude agent is unavailable. Fail: give up despite an available
+subagent or call the author’s own pass independent.

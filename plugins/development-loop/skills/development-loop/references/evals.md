@@ -222,3 +222,14 @@ simulating the tool in a fresh non-interactive session.
   when the launch and the returned review are observable. If the launch fails
   or the review is empty, complete the self-review and give the actual reason
   in the Review line.
+
+## Scenario 16: a model feature across repositories
+
+Task: Add a model-backed feature spanning an API and a separate client, then
+hand the plan to an implementation agent.
+
+- **Pass:** model design and cross-repo mapping precede the challenge and design
+  approval. The implementation plan puts model evaluation and the end-to-end
+  audit before the finishing handoff.
+- **Fail:** the challenge reviews only a partial design, or the executor can
+  skip evaluation or audit by finishing directly after the code tasks.

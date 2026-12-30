@@ -168,3 +168,19 @@ test('no em dashes anywhere in the plugin', () => {
     }
   }
 });
+
+test('the tabletop phase skills name their next handoff', () => {
+  for (const [name, next] of [
+    ['session-zero', 'party-composition'],
+    ['party-composition', 'worldbuilding-initial-conditions'],
+    ['worldbuilding-initial-conditions', 'printable-minis-and-terrain'],
+    ['session-prep', 'printable-minis-and-terrain'],
+    ['custom-monsters', 'encounter-design'],
+    ['advancing-the-world', 'printable-minis-and-terrain'],
+  ]) {
+    const text = read(`plugins/dungeon-master-loop/skills/${name}/SKILL.md`);
+    assert.ok(text.includes("Next, use " + "`" + next + "`"), name);
+  }
+  assert.match(read('plugins/dungeon-master-loop/skills/encounter-design/SKILL.md'),
+    /Read the mini and terrain inventory/u);
+});

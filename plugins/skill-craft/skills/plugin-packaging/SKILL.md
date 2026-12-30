@@ -27,6 +27,12 @@ component only for a need the skill cannot meet.
 Details: [components](references/components.md). Bundling code:
 [software](references/software.md). MCP: [mcp](references/mcp.md).
 
+## Verify
+
+For a Knacksack-authored plugin, follow [Knacksack authoring](references/ks.md)
+before reporting the package ready. Run the plugin’s tests and validate the
+generated catalog and manifests for the clients that use them.
+
 ## Rules that bite
 
 - **Versions decide updates.** Installed plugins are copied into a version-keyed cache. If

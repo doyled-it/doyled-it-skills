@@ -1,6 +1,6 @@
 ---
 name: writing-human-prose
-description: Use when writing or editing prose a person will read (essays, nonfiction, articles, posts, READMEs, reports, web copy, slide text and notes). Use at the sentence level while drafting and during the edit pass.
+description: Use when writing or editing prose a person will read (essays, nonfiction, articles, posts, READMEs, reports, web copy, slide text and notes). Use at the sentence level while drafting and during the edit pass. To draft a whole piece, start with writing-nonfiction or writing-software-docs.
 ---
 
 # Writing Human Prose
@@ -13,8 +13,8 @@ sound together as well as which words they use.
 
 ## When to use
 
-- Any longform nonfiction: essays, history, explainers, articles, posts.
-- Documentation, READMEs, reports, marketing or web copy meant for people.
+- Sentence-level work in essays, history, explainers, articles, posts, documentation,
+  READMEs, reports, marketing, and web copy.
 - Editing a draft for clarity, factual support and natural sentence rhythm.
 - Not for: code, data, terse status notes, or structured reference tables.
 
@@ -107,6 +107,8 @@ These rules are lifted from writers and editors who taught the craft. Sources at
   hard"), a colon slogan ("Location: necessary, and still not sufficient"), a trailing
   qualifier ("What the tools buy, once you know what to look up"), a numbered motif ("A second
   wall: ..."). Name the thing: "Cold run: by rung", "Finding the function", "What tools add".
+  Front-load the subject of a subhead. A reader scanning the headings should
+  get the gist, and a chart or callout title should state its subject or takeaway.
 - **Formatting slop**: emoji in headings, random bold, needless headers.
 
 ## Keep the facts and the flow
@@ -134,6 +136,12 @@ to lose facts than to improve the text.
    pivot words. Read each hit in context.
 3. Check every edit against the source. Restore missing context and verify
    that every factual claim still traces to its source.
+
+## Return to the writing workflow
+
+For pieces using `writing-nonfiction`, return there to finish phase 6 after drafting
+with this skill, then take the next review for the chosen size. If you applied
+the final edit pass after the reviews, finish delivery in section 4.
 
 ## Sources (where the craft rules come from)
 

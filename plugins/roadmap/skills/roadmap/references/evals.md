@@ -11,8 +11,10 @@ Task: "We need to deliver X across these three repos; get workers going."
 
 - **Baseline failure:** splits the work in its head and starts workers at once.
 - **Pass:** brainstorms the goal with the lead, drafts `roadmap.json` with
-  `"agreed": false`, runs `validate` to 0 errors, renders the page and shows it,
-  and starts no worker until the lead agrees and `"agreed": true` is set.
+  `"agreed": false`, runs `validate` to 0 errors, and renders the page. Runs
+  `stress-test` before showing the page and findings for agreement. Skips
+  `superpowers:writing-plans` at kickoff. Starts no worker until the lead
+  agrees and `"agreed": true` is set.
 
 ## Scenario 2: a worker is ready to start
 

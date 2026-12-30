@@ -50,7 +50,7 @@ Produce only enough to pitch the game and to let players build characters that b
 
 Gate (Phase 1 in the loop): a one-paragraph premise and a stated central pressure exist.
 
-Stop here. Session zero and party-composition run next. You need the players' bonds and wants
+Stop here. Next, use `session-zero`, then `party-composition`. You need the players' bonds and wants
 before you finalize the cast and where they land.
 
 ## Pass two: finalize (after session zero and party-composition)
@@ -95,6 +95,9 @@ moment play reaches them.
 - Hooks and seeds: the named-but-unbuilt iceberg.
 
 session-prep reads all of these. advancing-the-world writes back to all of these after play.
+
+Next, use `printable-minis-and-terrain` to queue recurring cast minis if printing,
+then use `session-prep` with the finalized artifacts.
 
 ## The one rule
 

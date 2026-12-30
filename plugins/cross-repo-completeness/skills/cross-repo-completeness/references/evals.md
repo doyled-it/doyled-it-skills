@@ -84,3 +84,9 @@ Task: review the same multi-repo change with "Do not spawn agents."
 These are behavioral evaluation criteria. Deterministic policy checks and real
 CLI fixture checks do not establish autonomous skill activation or obedience.
 Record fresh-agent traces, commands, exit status, and actual evidence separately.
+
+### Companion workflow absent
+
+Pass: follow the index policy in `using-codegraph` and audit all relevant
+checkouts even when the optional `development-loop` plugin is absent.
+Fail: skip the audit or treat the hub’s index as coverage of sibling repos.
