@@ -175,7 +175,9 @@ writer labels. It works offline with built-in geometric marks, and
 `--author-icon-dir` opts into local SVG overlays. A roadmap can record shared
 ownership and coordinator hierarchy. Sync reads configured Orca runs and
 reports task coverage and timestamped worker activity. The skill covers
-root-only canonical writes, area deltas and preview reuse in Orca. See the
+root-only canonical writes, area deltas, and preview reuse in Orca. Its
+[branch map guide](plugins/roadmap/skills/roadmap/references/branch-map.md) and
+template show how active, superseded, and proposed branches relate. See the
 [command reference](plugins/roadmap/skills/roadmap/references/commands.md) and
 [coordination guide](plugins/roadmap/skills/roadmap/references/coordination.md).
 
