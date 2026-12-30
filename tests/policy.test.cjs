@@ -155,7 +155,7 @@ test('development loop fits ceremony to risk, routes programs to levels and sand
 test('changed plugins invalidate known installed caches', () => {
   for (const [name, version] of [
     ['codegraph', '1.2.3'], ['development-loop', '1.8.1'], ['cross-repo-completeness', '1.2.1'],
-    ['roadmap', '1.5.1'],
+    ['roadmap', '1.5.3'],
   ]) assert.equal(JSON.parse(read(`plugins/${name}/.claude-plugin/plugin.json`)).version, version);
 });
 
@@ -283,7 +283,7 @@ test('printable-parts: marketplace entry and plugin metadata are consistent', ()
   assert.equal(entry.source, './plugins/printable-parts');
   const plugin = ppPlugin();
   assert.equal(plugin.name, 'printable-parts');
-  assert.equal(plugin.version, '1.3.2');
+  assert.equal(plugin.version, '1.3.4');
   // Description consistent across the two manifests (AGENTS.md requirement).
   assert.equal(plugin.description, entry.description);
   assert.match(plugin.description, /text-to-cad/u);

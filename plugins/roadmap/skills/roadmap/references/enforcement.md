@@ -158,10 +158,15 @@ they fail open: a one-line warning and no block.
 When Knacksack sandboxes these hooks, the declared network destinations are
 GitHub.com, GitLab.com, and Codeberg.org. The hooks need Python 3.11 or newer on
 PATH and read the roadmap from the working directory. Stop also reads the
-Claude transcript under `~/.claude/projects`. For a self-hosted forge, a
-roadmap outside the working directory, or a login outside the declared config
-paths, run the read-only `roadmap.py sync` manually. The hooks fail open if a
-forge call fails.
+Claude transcript under `~/.claude/projects`. The hooks pass through
+`GH_CONFIG_DIR`, `GLAB_CONFIG_DIR`, and `XDG_CONFIG_HOME`. The sandbox still
+limits reads to the declared paths. On macOS, the hooks allow `security` for
+keychain access. A sandbox test with a real `gh` or `glab` login is still
+pending, including whether the keychain needs additional file access.
+
+For a self-hosted forge, a roadmap outside the working directory, or a login
+outside the declared config paths, run the read-only `roadmap.py sync` manually.
+The hooks fail open if a forge call fails.
 
 ### Codex
 

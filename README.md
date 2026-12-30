@@ -298,6 +298,16 @@ Install the workspace tools you need as individual entries. All seven come from
 PATH before using the corresponding LSP plugin. For Codex, pass the desired
 names to `scripts/plugin-set.cjs`.
 
+If you installed the former `workspace-skills` bundle, uninstall
+`workspace-skills@doyled-it-skills`. Then install each of the seven plugins you
+still want by name so it stays installed when you prune unused dependencies.
+For example, in Claude Code:
+
+```
+/plugin uninstall workspace-skills@doyled-it-skills
+/plugin install claude-md-management@doyled-it-skills
+```
+
 ## Install with native plugins
 
 For modern Claude Code and Codex, prefer

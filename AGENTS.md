@@ -121,3 +121,5 @@
   the root `ks.toml`. Update a pin by PR with regenerated catalogs and check results. A cycle fails installs, so a mention that would close one is an
   `optional` entry with a reason in `tests/fixtures/dependency-policy.json`. Keep
   `scripts/plugin-set.cjs --json` stable: the installer reads it for Codex.
+- Keep the printable-parts hook read grant scoped to the working directory. Skip mesh
+  paths outside it, including symlinks whose targets are outside it.

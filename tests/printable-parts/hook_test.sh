@@ -134,6 +134,24 @@ write_record "pass" "$HASH"
 out=$(run_hook "$TMP" 'open -a BambuStudio out/perch.stl')
 assert_allow "open model in Bambu Studio with a passing record" "$out"
 
+# The hook may hash meshes inside the working directory only.
+mkdir -p "$TMP/project" "$TMP/project-other"
+cp "$MESH" "$TMP/project/unchecked.stl"
+cp "$MESH" "$TMP/project-other/outside.stl"
+ln -s "$TMP/project-other/outside.stl" "$TMP/project/linked.stl"
+
+out=$(run_hook "$TMP/project" "orca-slicer '$TMP/project/unchecked.stl'")
+assert_deny "absolute mesh inside the project is checked" "$out"
+
+out=$(run_hook "$TMP/project" "orca-slicer '$TMP/project-other/outside.stl'")
+assert_allow "absolute mesh outside the project is ignored" "$out"
+
+out=$(run_hook "$TMP/project" 'orca-slicer ../project-other/outside.stl')
+assert_allow "parent-relative mesh outside the project is ignored" "$out"
+
+out=$(run_hook "$TMP/project" 'orca-slicer linked.stl')
+assert_allow "mesh symlink pointing outside the project is ignored" "$out"
+
 # --- Fail-open and non-target cases -----------------------------------------
 out=$(printf 'not json at all' | node "$HOOK" || true)
 assert_allow "malformed payload fails open" "$out"

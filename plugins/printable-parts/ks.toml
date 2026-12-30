@@ -1,11 +1,11 @@
 [package]
 name = "printable-parts"
-version = "1.3.2"
+version = "1.3.4"
 description = "Functional checks for 3D-printed parts, layered on text-to-cad (composed by name, never vendored): a prior-art search and a reference-model tier per device recorded before modeling, a measurable intent list per part checked on the exported mesh, a stale-file guard, cross-sections, a test-fit coupon, a print sheet, and a PreToolUse hook that gates mesh export and slicing. Start with the printable-parts skill."
 
-# The hook scans the project for intent and check records. It also hashes a
-# mesh at an absolute path when the command names one. The read grant covers
-# both locations. It has no write, network, or additional environment powers.
+# The hook reads intent records, check records, and meshes in the working
+# directory. It skips meshes outside it, including symlinks to external files.
+# It has no write, network, or additional environment powers.
 [hooks."hooks/hooks.json:pre_tool_use:0:0"]
 exec = ["node"]
-fs.read = ["/"]
+fs.read = ["./"]

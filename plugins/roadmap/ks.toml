@@ -1,6 +1,6 @@
 [package]
 name = "roadmap"
-version = "1.5.1"
+version = "1.5.3"
 description = "Coordinate from one agreed roadmap.json across three orchestration levels (program, epic lead, worker), with a kickoff question for model, effort and parallel epics, a standalone HTML timeline, epic ownership and handoffs, conditional Orca operating guidance, read-only drift reporting, and dry-run-first publishing to GitLab, GitHub or Forgejo. The tool never deletes and closes only its own drift issue. Includes a merge request check, scheduled drift reporting and Claude Code hooks, run through uv when it is installed. Start with the roadmap skill."
 
 # Run read-only sync after a merge or issue closure. The project supplies
@@ -11,8 +11,8 @@ description = "Coordinate from one agreed roadmap.json across three orchestratio
 fs.read = ["./", "~/.config/gh", "~/.config/glab-cli", "~/Library/Application Support/glab-cli"]
 fs.write = []
 net = ["api.github.com", "codeberg.org", "gitlab.com"]
-env = ["CI_SERVER_HOST", "CODEBERG_TOKEN", "FORGEJO_HOST", "FORGEJO_TOKEN", "GH_ENTERPRISE_TOKEN", "GH_HOST", "GH_TOKEN", "GITEA_HOST", "GITEA_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "GITHUB_TOKEN", "GITLAB_ACCESS_TOKEN", "GITLAB_CI", "GITLAB_HOST", "GITLAB_TOKEN", "OAUTH_TOKEN", "ROADMAP_FILE", "ROADMAP_HOOK_TIMEOUT"]
-exec = ["gh", "git", "glab", "grep", "python3", "tr"]
+env = ["CI_SERVER_HOST", "CODEBERG_TOKEN", "FORGEJO_HOST", "FORGEJO_TOKEN", "GH_CONFIG_DIR", "GH_ENTERPRISE_TOKEN", "GH_HOST", "GH_TOKEN", "GITEA_HOST", "GITEA_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "GITHUB_TOKEN", "GLAB_CONFIG_DIR", "GITLAB_ACCESS_TOKEN", "GITLAB_CI", "GITLAB_HOST", "GITLAB_TOKEN", "OAUTH_TOKEN", "ROADMAP_FILE", "ROADMAP_HOOK_TIMEOUT", "XDG_CONFIG_HOME"]
+exec = ["gh", "git", "glab", "grep", "python3", "security", "tr"]
 
 # Run the same read-only sync at turn end. Read the Claude transcript to find
 # the issue changes made during this turn.
@@ -20,5 +20,5 @@ exec = ["gh", "git", "glab", "grep", "python3", "tr"]
 fs.read = ["./", "~/.claude/projects", "~/.config/gh", "~/.config/glab-cli", "~/Library/Application Support/glab-cli"]
 fs.write = []
 net = ["api.github.com", "codeberg.org", "gitlab.com"]
-env = ["CI_SERVER_HOST", "CODEBERG_TOKEN", "FORGEJO_HOST", "FORGEJO_TOKEN", "GH_ENTERPRISE_TOKEN", "GH_HOST", "GH_TOKEN", "GITEA_HOST", "GITEA_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "GITHUB_TOKEN", "GITLAB_ACCESS_TOKEN", "GITLAB_CI", "GITLAB_HOST", "GITLAB_TOKEN", "OAUTH_TOKEN", "ROADMAP_FILE", "ROADMAP_HOOK_TIMEOUT"]
-exec = ["gh", "git", "glab", "grep", "python3", "tr"]
+env = ["CI_SERVER_HOST", "CODEBERG_TOKEN", "FORGEJO_HOST", "FORGEJO_TOKEN", "GH_CONFIG_DIR", "GH_ENTERPRISE_TOKEN", "GH_HOST", "GH_TOKEN", "GITEA_HOST", "GITEA_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "GITHUB_TOKEN", "GLAB_CONFIG_DIR", "GITLAB_ACCESS_TOKEN", "GITLAB_CI", "GITLAB_HOST", "GITLAB_TOKEN", "OAUTH_TOKEN", "ROADMAP_FILE", "ROADMAP_HOOK_TIMEOUT", "XDG_CONFIG_HOME"]
+exec = ["gh", "git", "glab", "grep", "python3", "security", "tr"]
