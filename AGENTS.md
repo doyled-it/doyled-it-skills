@@ -106,7 +106,8 @@
   evals for risky types, and a `skill-review` round. Any skill that does big things,
   drives complex software or changes external state must instruct a fresh
   review subagent to check its finished work, with a disclosed fallback.
-- Work on feature branches; use Conventional Commits and the owner identity Michael Doyle <michaeldoyle1994@gmail.com> (not a work or noreply address).
+- Work on feature branches and use Conventional Commits. Use Michael Doyle
+  <doyled-it@users.noreply.github.com> for commits in this public repository.
   Do not add coauthors. Remote writes require explicit user authorization.
 - Ignore `.codegraph/`, `.superpowers/` and `.worktrees/`. Do not commit
   generated designs, plans, transcripts, private configuration, or internal
