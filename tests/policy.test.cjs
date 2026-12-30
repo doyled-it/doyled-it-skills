@@ -951,7 +951,7 @@ test('presentation-superpowers: marketplace entry and plugin metadata are consis
   assert.equal(entry.source, './plugins/presentation-superpowers');
   const plugin = JSON.parse(read(`${presDir}/.claude-plugin/plugin.json`));
   assert.equal(plugin.name, 'presentation-superpowers');
-  assert.equal(plugin.version, '0.2.1');
+  assert.equal(plugin.version, '0.2.2');
   assert.equal(plugin.description, entry.description);
   assert.match(plugin.description, /Start with the building-presentations skill\.$/u);
 });

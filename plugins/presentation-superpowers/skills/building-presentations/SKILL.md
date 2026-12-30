@@ -1,6 +1,6 @@
 ---
 name: building-presentations
-description: "Use when building, rebuilding or restructuring a PowerPoint (.pptx) deck that a person will present, send as a read-ahead, or both: a briefing, review, report-out or leadership update, above all for an audience that is not expert in the content or when the meeting prescribes the slides. The entry point for decks; start here. Not for a one-slide tweak, a pure reformat, or output that is not .pptx (Google Slides, Marp and reveal.js are not covered yet)."
+description: "Use when building, rebuilding, or restructuring a PowerPoint (.pptx) deck that a person will present, send as a read-ahead, or both: a briefing, review, report-out, or leadership update, above all for an audience that is not expert in the content or when the meeting prescribes the slides. The entry point for decks; start here. Not for a one-slide tweak, a pure reformat, or output that is not .pptx (Google Slides, Marp, and reveal.js are not covered yet)."
 ---
 
 # Building Presentations
@@ -70,10 +70,10 @@ named, and this workflow is the one that owns the deck's thinking and checks.
 
 Ask for what is missing through the question tool your environment provides
 (in Claude Code, the question modal); a question left in plain prose may never be
-seen. For an existing deck, read its titles, text and notes first so the questions
+seen. For an existing deck, read its titles, text, and notes first so the questions
 are specific: with the pptx skill when it is installed, otherwise open the deck
 read-only with python-pptx through `uv run --with python-pptx`, read title
-placeholders and text frames, and include table cells, chart labels and any
+placeholders and text frames, and include table cells, chart labels, and any
 notes.
 Ask the presenter to flag any term they would have trouble explaining to
 someone outside the project. Replace or define it on first use. Check
@@ -121,9 +121,9 @@ installed. The approved storyboard is its input spec.
   label when possible. Inspect the layouts and masters in the staged copy for
   footer text and fields. Check the divider's layout and master too.
 - Build charts natively with the data attached, following `dataviz` when
-  available. Write titles, labels and notes with `writing-human-prose` (run its
+  available. Write titles, labels, and notes with `writing-human-prose` (run its
   second pass).
-- Put the spoken story, the source and the exact caveat in each main slide's
+- Put the spoken story, the source, and the exact caveat in each main slide's
   notes.
 
 If the pptx skill is not installed (for example under Codex), build through
@@ -157,7 +157,7 @@ dropped without the person's agreement.
    folder is private (mode 0700). It needs
    LibreOffice and poppler and names the install command if either is missing.
    LibreOffice substitutes fonts, so text fit is trustworthy only for Arial,
-   Calibri, Cambria, Times New Roman and Courier New.
+   Calibri, Cambria, Times New Roman, and Courier New.
 3. Inspect every slide image, not a sample. For each slide, by PowerPoint slide
    number, record text fit, overlap, contrast, label readability, the source line
    and agreement with the storyboard. Keep the record as a table. For a projected
@@ -176,14 +176,14 @@ storyboard and the source list, but not the builder's reasoning or verification
 record. The builder never self-reviews as a substitute; if no independent reviewer
 can be started, ask the person to arrange one.
 Gate: the verdict is PASS. On CHANGES_REQUIRED, verify proposed fixes and any
-related titles, labels and notes against the source. Bring any evidence that
+related titles, labels, and notes against the source. Bring any evidence that
 would change the approved position to its owner. Apply the agreed fixes, rerun
 Phase 4, and send the deck back for a fresh review.
 
 **Phase 6, Deliver.** Only after PASS. Copy the reviewed deck to a new versioned
 file name (v2, v3, and so on); never overwrite a delivered file and never change
 the template or source deck. Report the path, the lint summary line, the render
-folder, the reviewer's verdict and any caveats the person must know. Where the
+folder, the reviewer's verdict, and any caveats the person must know. Where the
 deck carries a consequential finding, say that it should travel with a written
 record, since a deck is not the only record of a finding that matters.
 Gate: the file exists under a new name, the report is sent, and nothing delivered
@@ -213,9 +213,3 @@ earlier was touched. Only now is it done.
 - The pptx skill's default of a visual on every slide is pulling the deck toward
   decoration.
 - The deck is called done and a warning was neither fixed nor justified.
-
-## Evaluation
-
-Scenarios, including the leadership rebuild with a mandated four-slide structure
-and the pressure case "just make the slides quickly", are in
-`references/evals.md`.

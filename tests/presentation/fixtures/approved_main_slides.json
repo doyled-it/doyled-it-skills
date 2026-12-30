@@ -1,7 +1,7 @@
 [
   {
     "label": "Mission alignment",
-    "title": "Defenders must check programs for known flaws without the source code.",
+    "title": "Visitors must reach the garden entrance without crossing the busy road.",
     "body": [
       "A folded map, with no street index (its alphabetical list)",
       "Which main road (the avenue) is closest",
@@ -14,7 +14,7 @@
   },
   {
     "label": "Technical approach",
-    "title": "Twenty AI models answered the same questions about 240 open-source programs.",
+    "title": "Six volunteers followed the same walking directions to three garden entrances.",
     "body": [
       "Several paper maps (public copies), district names and index pages removed",
       "The volunteers took the afternoon route and used a printed map. Most of them also took side streets with a marked footpath or a sign.",
@@ -26,7 +26,7 @@
   },
   {
     "label": "Findings",
-    "title": "The best model named the exact version in 35% of programs.",
+    "title": "The volunteer named the correct entrance in half the practice walks.",
     "body": [
       "Find the station",
       "Read the sign",
@@ -40,7 +40,7 @@
   },
   {
     "label": "Limitations",
-    "title": "The benchmark is ready for the shared catalog as it stands.",
+    "title": "The revised map is ready for the spring walking tour.",
     "body": [
       "Notice at the south entrance",
       "What visitors see",

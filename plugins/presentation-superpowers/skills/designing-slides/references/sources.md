@@ -4,8 +4,8 @@ Every rule in `designing-slides` traces to an entry here. Evidence strength is
 stated per entry and is not inflated:
 
 - **Study**: measured results from experiments or data (still check the sample).
-- **Guide**: a standard, regulation, investigation report or reference guide.
-- **Practitioner**: a book, essay or blog by someone who builds decks. It
+- **Guide**: a standard, regulation, investigation report, or reference guide.
+- **Practitioner**: a book, essay, or blog by someone who builds decks. It
   records experience and taste, not measured effect.
 
 "Checked" says whether the research pass read the page or only knew the work.
@@ -67,7 +67,7 @@ labelled "proposed".
   showed better comprehension, fewer misconceptions, lower reported
   cognitive load, and higher one-week delayed scores including
   higher-order questions. Checked: via search summary.
-- Weaker evidence from the same group: Wolfe, Alley and Garner (2012) found a
+- Weaker evidence from the same group: Wolfe, Alley, and Garner (2012) found a
   positive trend for complex concepts that was not statistically
   significant; a 2011 ASEE paper found topic-subtopic slides did not score
   significantly lower. No independent replication was found.
@@ -97,9 +97,9 @@ labelled "proposed".
 - Tufte, "The Cognitive Style of PowerPoint" (*Beautiful Evidence*, 2006):
   default slide style fragments reasoning; prefers dense, self-contained
   documents. Excerpt read via search. Farkas wrote a rebuttal.
-- Alley, Reynolds and Duarte favor sparse slides with one visual.
+- Alley, Reynolds, and Duarte favor sparse slides with one visual.
 - Resolution used here: choose by use. Projected uses a short claim and one
-  piece of evidence, with the full source, caveat and spoken explanation in
+  piece of evidence, with the full source, caveat, and spoken explanation in
   the notes. Read-ahead is self-contained with titles that carry the
   argument. A deck that is both gets a self-contained single claim per
   slide and the notes.
@@ -141,7 +141,7 @@ labelled "proposed".
 ### 10. Uncertainty as a plain numeric range, with one line of meaning
 
 - Evidence strength: study.
-- van der Bles, van der Linden, Freeman and Spiegelhalter, "The effects of
+- van der Bles, van der Linden, Freeman, and Spiegelhalter, "The effects of
   communicating uncertainty on public trust in facts and numbers", PNAS
   2020 (pmc.ncbi.nlm.nih.gov/articles/PMC7149229). Five experiments,
   including a preregistered national replication: a numeric range signaled
@@ -215,29 +215,21 @@ labelled "proposed".
 
 ### 17. Define or replace every term of art on a main slide
 
-- Evidence strength: a program requirement, with indirect support.
-- The requirement comes from the feedback that motivated this plugin:
-  leadership asked for slides that are "more human digestible", and a
-  review of a real deck found metric names and tool names that the
-  audience had to ask about. Indirect support: cognitive load theory
-  (Sweller, background) and Mayer coherence (above) say unexplained
-  material is extraneous load. No study tests jargon on briefing slides.
-  Treat the rule as practitioner judgment backed by direct feedback, and
-  let the cold-read review test it on each deck.
+- Practitioner judgment. No study tests this rule.
 - Plain language guidance: PlainLanguage.gov (state purpose and main point
   up front; checked via search snippet).
 
 ## Slide AI tells
 
 See `ai-tells-slides.md`. Its evidence is vendor and practitioner writing,
-plus two studies on prose (Russell, Karpinska and Iyyer, ACL 2025,
+plus two studies on prose (Russell, Karpinska, and Iyyer, ACL 2025,
 arxiv.org/abs/2501.15654; Kobak et al., *Science Advances* 2025,
 arxiv.org/abs/2406.07016) and the SlideAudit taxonomy
 (arxiv.org/abs/2508.03630, not read in full).
 
 ## Source disagreements, summarized
 
-1. Slide density: Alley, Reynolds and Duarte (sparse, one visual) against
+1. Slide density: Alley, Reynolds, and Duarte (sparse, one visual) against
    Tufte (dense, evidence-rich). Resolved by purpose, projected or read.
 2. BLUF against context first: resolved as one line of context, then the
    answer.

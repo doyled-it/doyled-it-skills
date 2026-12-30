@@ -2,5 +2,5 @@
   "description": "Build and review PowerPoint decks for non-specialists, with an approved storyboard, slide design guidance, linting, rendering, and an independent cold read. Start with the building-presentations skill.",
   "name": "presentation-superpowers",
   "skills": "./skills/",
-  "version": "0.2.1"
+  "version": "0.2.2"
 }

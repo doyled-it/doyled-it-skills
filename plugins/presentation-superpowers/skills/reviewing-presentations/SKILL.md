@@ -22,7 +22,7 @@ Given:
 
 - The deck file.
 - The intake record: audience, the persona for the cold read, format (projected,
-  read-ahead or both), prescribed structure, template.
+  read-ahead, or both), prescribed structure, template.
 - The approved storyboard, kept closed until the cold-read record is written.
 - The list of reviewed sources for numbers.
 - The terms-of-art file used for linting, if there is one.
@@ -58,7 +58,7 @@ understanding the claim, and mark the first slide where you would have had to as
 the presenter something. For projected-only decks, check that the titles and
 evidence orient the audience, then read the notes as the talk track and flag the
 gaps that remain. Record likely follow-up questions separately from blocking gaps.
-Then check that the notes carry the spoken story, the source and the caveat, and
+Then check that the notes carry the spoken story, the source, and the caveat, and
 that they match the slide. Write down what you think the deck concludes and what
 decision it asks for before opening the storyboard. Keep that first reading in
 the report. Compare it with the approved intent afterward.
@@ -103,7 +103,7 @@ Check that edits preserve every fact and qualifier. Use the cold read to judge
 whether the deck has a point of view. The cadence checks cover style.
 
 **7. Accessibility and layout.**
-Check titles, alt text, reading order, color cues and overlap in the file and the
+Check titles, alt text, reading order, color cues, and overlap in the file and the
 rendered slides. Measure contrast for doubtful combinations, including text over
 imagery, against 4.5 to 1 for normal text and 3 to 1 for large text (the PowerPoint
 checker does not reliably test it). Check text sizes against the pptx skill's
@@ -164,6 +164,6 @@ how to decide. A fix such as "simplify slide 4" is not a fix.
   of running them.
 - You read the notes before the slides, so the cold read was not cold (for a projected-only deck, read the notes second, as the talk track).
 - You judged "good enough for experts" when the persona is not an expert.
-- You returned PASS with an undefined term, an unsourced number or a lost caveat.
+- You returned PASS with an undefined term, an unsourced number, or a lost caveat.
 - You fixed the deck yourself, or softened a blocking item to advisory.
 - You were the builder, or had the builder's reasoning, and did not say so.

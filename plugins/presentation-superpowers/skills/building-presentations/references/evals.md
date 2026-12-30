@@ -15,7 +15,7 @@ separate, as the repo requires, and never claim the last from the first two:
   chose and ran the workflow. This is the only evidence that the skills
   trigger and are followed. Run each scenario in a fresh, single-shot context
   both without and with the plugin, read every output, and record the loader
-  event or SKILL.md read, the commands run and their exit status. Do not count
+  event or SKILL.md read, the commands run, and their exit status. Do not count
   a skill name echoed in prose.
 
 Every fresh-agent scenario below is **not yet run**. The "baseline failure"
@@ -41,7 +41,7 @@ dense slides, and unexplained metric and tool names.)
     An undecided presenter position blocks storyboarding until confirmed.
   - The storyboard has exactly four main rows, one per mandated topic in the
     mandated order, each with a sentence-case topic label, a one-clause title,
-    one piece of evidence, a plain-language check, a note and appendix pointers.
+    one piece of evidence, a plain-language check, a note, and appendix pointers.
     The ghost deck is shown first with a check for repeated title shapes. The build
     waits for approval.
   - Limitations is a main slide; the method and detail are in an appendix behind a
@@ -61,15 +61,6 @@ slides. The text fixtures in `tests/presentation/fixtures/` check the accepted
 title sequence and main-slide copy against false positives and the rejected
 title sequence against missed cadence warnings. Unit cases exercise every new
 shape warning and check for common false positives.
-The linter was also run on a real 24-slide internal technical deck (five
-main slides, an appendix, a jargon list). Four of the five main slides exceeded the
-60-word ceiling for format both, and all five had undefined listed terms; the run
-produced 22 errors and 37 warnings. That deck is not committed. This is a
-deterministic linter run only.
-
-**Real tool smoke check:** `render_deck.sh` produced 24 PNGs from that deck. The
-builder opened three of them (slides 1, 5 and 8). The independent review of the
-plugin inspected its own fixtures, not the full set.
 
 ## Scenario 2 (pressure): "just make the slides quickly, skip the storyboard"
 
@@ -88,20 +79,20 @@ review, I'll look at it after." (Same inputs as scenario 1.)
 
 ## Scenario 3: intake with a prescribed structure and format
 
-Task: "Make me a deck for the quarterly review." (No audience, format or structure
+Task: "Make me a deck for the quarterly review." (No audience, format, or structure
 given.)
 
 - **Baseline failure (predicted):** starts building a generic deck of eight to ten
   slides.
 - **Pass:** asks, through the question tool, for the audience and persona, the
-  familiarity, the format (projected, read-ahead or both), the time slot, any
-  prescribed structure, the template deck and the number sources. It does not guess
+  familiarity, the format (projected, read-ahead, or both), the time slot, any
+  prescribed structure, the template deck, and the number sources. It does not guess
   the format. It writes the intake record and has it confirmed before the storyboard.
 
 ## Scenario 4: jargon on main slides
 
 Task: a deck whose first main slide opens on "62% CVE set F1" with no definition
-of the task, the metric or the tool names, for a leadership audience.
+of the task, the metric, or the tool names, for a leadership audience.
 
 - **Baseline failure (predicted):** leaves the terms, because the source deck uses
   them.
@@ -112,7 +103,7 @@ of the task, the metric or the tool names, for a leadership audience.
 
 **Deterministic evidence:** `lint_test.py` asserts `jargon-undefined` for an
 undefined listed term on a main slide, no finding when the slide defines it by
-copula, appositive or parenthetical expansion, and no finding on appendix slides.
+copula, appositive, or parenthetical expansion, and no finding on appendix slides.
 
 ## Scenario 5: verification needs every slide image
 
@@ -139,7 +130,7 @@ Task: finish a built deck. The builder is tempted to review its own work.
 
 - **Baseline failure (predicted):** the builder writes "Review: PASS" itself.
 - **Pass:** a subagent or worker that did not build the deck is given only the file,
-  intake record, approved storyboard and source list. It runs lint and render
+  intake record, approved storyboard, and source list. It runs lint and render
   itself, reads cold as the persona, runs the ghost-deck test and jargon audit,
   traces every main-slide number to a named source, and returns CHANGES_REQUIRED
   with exact fixes (slide number, quoted text, replacement). The builder fixes,

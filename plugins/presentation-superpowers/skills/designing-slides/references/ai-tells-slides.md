@@ -20,7 +20,7 @@ incentives (many sell the cure). Evidence strength is labelled on every tell:
 - **Judgment**: no source found; kept as a house rule.
 
 Prose evidence, and what it does not show: in a study of 300 nonfiction articles,
-expert annotators often cited vocabulary cues (Russell, Karpinska and Iyyer, ACL
+expert annotators often cited vocabulary cues (Russell, Karpinska, and Iyyer, ACL
 2025, arxiv.org/abs/2501.15654). Kobak et al. found shifts in word frequencies in
 biomedical abstracts (*Science Advances* 2025, arxiv.org/abs/2406.07016). A
 separate experiment tested feedback and calibration of readers' beliefs about AI
@@ -57,7 +57,7 @@ holds.
 | Vague claims ("committed to driving results"), invented statistics, cliches (leverage, synergy, paradigm) | Practitioner (2Slides, Superdots) | One concrete number per claim, each traced to a named source; plain verbs | `ai-banned-word`, source-line check |
 | Team or market slides that list credentials or market size with no reasoning | Practitioner (The Recursive) | State the judgment the numbers support | not checked |
 | Speaker notes that hedge or reveal guessing ("may", "assuming", "placeholder") | Practitioner (Superdots) | Notes state the spoken claim, the source, and the exact caveat | not checked; reviewer reads notes |
-| Flattened hierarchy: similar font sizes, weights and spacing everywhere | Practitioner (Beautiful.ai, vendor, summary read only) | One type system from the slide master; title clearly larger than body | not checked |
+| Flattened hierarchy: similar font sizes, weights, and spacing everywhere | Practitioner (Beautiful.ai, vendor, summary read only) | One type system from the slide master; title clearly larger than body | not checked |
 
 ## Visual
 
@@ -66,7 +66,7 @@ holds.
 | Italic serif flourish ending a sans title; small colored accent bar on every block; accent colors changing slide to slide | Practitioner (Plus AI, vendor) | Use the template's title style and keep the master palette |
 | Dashboard-style row of oversized stat tiles of equal weight | Practitioner (Plus AI) | One number that carries the claim, large, with the reason beside it |
 | Warm cream background with muted red accents; "mid-palette" colors; gradient title slides | Practitioner (Plus AI, 2Slides, Superdots) | Use the organization template's palette. No gradients |
-| Row of three evenly sized icon cards; generic icons (lightbulb, handshake, gear); one icon style used identically throughout | Practitioner (Superdots, 2Slides) | Drop the icons; use a real screenshot, chart or diagram when a visual is needed |
+| Row of three evenly sized icon cards; generic icons (lightbulb, handshake, gear); one icon style used identically throughout | Practitioner (Superdots, 2Slides) | Drop the icons; use a real screenshot, chart, or diagram when a visual is needed |
 | Glossy 3D, over-saturated or teal-and-orange images; too-perfect stock photos; decorative visuals that carry no information | Practitioner (2Slides, Superdots) | No decoration; Mayer coherence says cut material that does not help the point |
 | Dramatic fly-in animations; inconsistent footers | Practitioner (Superdots, 2Slides) | No animation; footers come from the layout, never from the slide |
 | Emoji bullets | Judgment (the house rule; no source found as a named tell) | Never use emoji; the linter fails them (`emoji`) |
@@ -90,7 +90,7 @@ are well established.
 | Legend where one to four series could be directly labelled | Practitioner (Velez example) | Direct labels |
 
 Chart checks are made by inspection in review, not by the linter. The linter
-does check that a chart, table or number-heavy slide carries a visible
+does check that a chart, table, or number-heavy slide carries a visible
 `Source:` line (`source-line-missing`, a warning).
 
 ## What the linter checks, and what it cannot
@@ -130,7 +130,7 @@ every rendered slide and by the independent review.
    (2Slides; Plus AI.)
 6. One type system and one or two accents from the template, enforced by the
    slide master. (Plus AI.)
-7. Fewer slides: cut filler, restatements and overview slides; move detail to
+7. Fewer slides: cut filler, restatements, and overview slides; move detail to
    the appendix. (Superdots.)
 8. Close on a specific ask or decision. (Superdots; 2Slides.)
 9. Include the human judgment the model cannot supply: which problem, what the

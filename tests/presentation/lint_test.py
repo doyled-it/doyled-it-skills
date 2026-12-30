@@ -318,7 +318,7 @@ class TestSentenceShape(LintCase):
         return self.lint(prs, "--format", "read-ahead")
 
     def test_approved_main_slide_copy_passes_cadence_checks(self):
-        # The source deck's density exception is separate from this check.
+        # This fixture checks cadence and sentence shape.
         _rc, report, _ = self.lint_fixture("approved_main_slides")
         self.assertFalse(
             {

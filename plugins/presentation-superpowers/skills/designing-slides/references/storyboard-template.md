@@ -13,7 +13,7 @@ Audience: <who, in one line>
 Persona for the cold read: <one named reader: role, what they know, what they
   do not know, what they will be asked to decide>
 Familiarity with the topic: <none | some | expert>
-Purpose or decision: <what the audience must decide, approve or remember>
+Purpose or decision: <what the audience must decide, approve, or remember>
 Presenter's position: <confirmed position, or a blocking question with options>
 Presenter's decision rule: <criteria in their own words>
 One-sentence answer: <the sentence the deck exists to deliver>
@@ -50,7 +50,7 @@ Column rules:
 - **Single piece of evidence**: one chart, one number with its comparison, one
   diagram, or one table. Within a prescribed structure, move secondary evidence
   to the appendix; otherwise a slide that needs two pieces becomes two slides.
-- **Plain-language check**: every term of art, acronym, metric name and tool
+- **Plain-language check**: every term of art, acronym, metric name, and tool
   name on the slide, and for each the plain words that define or replace it.
 - **Speaker note** covers what is said, where each number comes from, the exact
   caveat and any next step the presenter intends to state.

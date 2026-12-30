@@ -138,31 +138,19 @@ CONFIG = {
     },
     "page_number_min_left_fraction": {
         "value": 0.85,
-        "source": (
-            "proposed: a static page-number box starts at least this far right "
-            "(measured on one real deck: 91.5 percent)"
-        ),
+        "source": "proposed: a static page-number box starts at least this far right",
     },
     "page_number_min_top_fraction": {
         "value": 0.90,
-        "source": (
-            "proposed: a static page-number box starts at least this far down "
-            "(measured on one real deck: 93.3 percent)"
-        ),
+        "source": "proposed: a static page-number box starts at least this far down",
     },
     "page_number_max_width_fraction": {
         "value": 0.08,
-        "source": (
-            "proposed: a static page-number box is at most this wide "
-            "(measured on one real deck: 3.7 percent)"
-        ),
+        "source": "proposed: a static page-number box is at most this wide",
     },
     "page_number_max_height_fraction": {
         "value": 0.06,
-        "source": (
-            "proposed: a static page-number box is at most this tall "
-            "(measured on one real deck: 2.7 percent at most)"
-        ),
+        "source": "proposed: a static page-number box is at most this tall",
     },
     "title_colon_prefix_min": {
         "value": 3,

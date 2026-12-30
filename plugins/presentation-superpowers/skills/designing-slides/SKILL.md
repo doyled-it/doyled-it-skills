@@ -15,7 +15,7 @@ Each rule below says how strong its evidence is: **study** (measured, though
 usually on students or survey samples), **guide** (a standard or an official
 report), **practitioner** (a book or essay by someone who builds decks, which
 records experience and not measured effect), or **inference** (derived from
-those, not itself a finding). The citations, caveats and disagreements are in
+those, not itself a finding). The citations, caveats, and disagreements are in
 `references/sources.md`. No study tests briefing decks for decision makers, and
 no evidence-backed words-per-slide number exists. Treat the numeric limits in
 this skill and in the linter as proposed.
@@ -30,7 +30,7 @@ Scope split, so nothing is done twice:
 - `dataviz` builds charts when it is available. This skill says what a chart on
   a slide must do; it does not say how to draw one.
 - `writing-human-prose` owns sentence-level rules and its banned-word list. Run
-  its second pass on every title, label, bullet and speaker note. This skill adds
+  its second pass on every title, label, bullet, and speaker note. This skill adds
   only the slide-specific tells.
 
 ## The rules
@@ -49,7 +49,7 @@ resolution. Never save the answer for the last slide.
 Set a small topic label above the main-slide title. Use sentence case for the
 label and the title. Put the meeting's prescribed topic in the label when there
 is one. Write the title as one clause with one main verb, about 12 words or fewer
-and at most one number. Give reasons, comparisons and lists in the body. Use a
+and at most one number. Give reasons, comparisons, and lists in the body. Use a
 chart, a diagram, a number with a comparison, or a small table to support the
 claim. If the meeting fixes the slide count, keep one slide per prescribed
 topic and move secondary claims to the appendix. Otherwise split distinct
@@ -58,7 +58,7 @@ the target. Avoid questions and colon subtitles.
 
 Read the titles aloud in order before building slides (the ghost-deck test).
 The sequence should make the conclusion and any decision or ask clear. Check
-for repeated openings, matching sentence shapes and unfamiliar workflow terms
+for repeated openings, matching sentence shapes, and unfamiliar workflow terms
 such as internal stage names. Put the context for an isolated figure in the chart
 and the opening of the notes. If the last prescribed topic is limitations, its
 label can introduce a slide with the verdict in its title and limits in its body.
@@ -95,11 +95,11 @@ anyone knows, before any score.
   the slide in the same sentence or the line beneath, then keep using it the
   same way.
 - Terms that only the appendix needs stay in the appendix and are defined there.
-- Keep the scope, size and denominator of a caveat when you simplify it. Check
+- Keep the scope, size, and denominator of a caveat when you simplify it. Check
   the title against the source and keep any qualifier that changes the claim.
 
-Evidence: a program requirement from direct leadership feedback, with indirect
-support from cognitive load theory; no study tests jargon on briefing slides
+Evidence: practitioner judgment with indirect support from cognitive load
+theory. No study tests jargon on briefing slides
 (see `references/sources.md`, entry 17). The cold-read review is how each deck
 is tested. Put the deck's terms of art in a file (one per line) and pass it to
 the linter with `--jargon`; the linter flags a listed term on a main slide that
@@ -111,7 +111,7 @@ the slide does not define.
   minimal; annotate the key point on the chart; gray everything else and
   highlight one thing (Knaflic; practitioner).
 - One color means one thing across the whole deck; one chart type per
-  comparison; the same positions for title, evidence and takeaway (practitioner).
+  comparison; the same positions for title, evidence, and takeaway (practitioner).
 - When showing a maximum, give a typical comparison if the data support one.
   Define which cases qualify for each series. Use a common unit where possible.
   If bars use different denominators, mark the affected bars and state their
@@ -120,7 +120,7 @@ the slide does not define.
   fit. The one-to-four-series cutoff is a proposed convention drawn from a
   practitioner example. Keep charts native and editable, with the data attached;
   never a picture of a chart with made-up numbers (practitioner).
-- Every chart, table and number-heavy slide has a visible `Source:` line
+- Every chart, table, and number-heavy slide has a visible `Source:` line
   naming the dataset or run. Every number traces to a named source. Anything
   without one is dropped or shown as an estimate with its basis. Label measured
   against estimated against projected.
@@ -146,8 +146,8 @@ skill sets what the chart must say, `dataviz` sets how it is drawn.
 Decide this at intake and write it down; it sets the density.
 
 - **Projected**: use a short claim and one piece of evidence. Keep a visible
-  source line for charts, tables and numeric claims, and put any caveat essential
-  to interpreting the claim beside it. Put the full source, caveat and spoken
+  source line for charts, tables, and numeric claims, and put any caveat essential
+  to interpreting the claim beside it. Put the full source, caveat, and spoken
   explanation in the notes. Do not read the slide aloud.
 - **Read-ahead**: self-contained. The slide must make sense with no presenter,
   so the title carries the argument, the evidence is labelled, and the caveat
@@ -158,7 +158,7 @@ Decide this at intake and write it down; it sets the density.
   the notes and the appendix. Expect interruptions: the appendix is the answer
   sheet.
 
-Evidence: practitioner, with a real disagreement (Alley, Reynolds and Duarte
+Evidence: practitioner, with a real disagreement (Alley, Reynolds, and Duarte
 favor sparse slides; Tufte favors dense, self-contained documents). The
 linter's per-format word ceilings are proposed values, labelled as such in its
 config, and are to be tuned on real decks.
@@ -205,7 +205,7 @@ Use the template deck's masters and layouts and its typography. The pptx skill
 suggests 14 pt for body text and 10 pt for captions. The linter warns on some
 small main-slide runs and fails explicit sizes under 10 pt; it cannot see
 inherited sizes or chart text, so check those in the rendered deck. No
-gradients, accent bars, icon rows, stock imagery or animation.
+gradients, accent bars, icon rows, stock imagery, or animation.
 Footers and slide numbers come from the layout, as fields, never typed on a
 slide.
 
@@ -225,7 +225,7 @@ each title as the sentence you would actually say.
 - During the storyboard, fill in `references/storyboard-template.md`: claim
   titles, single evidence, plain-language check, notes, appendix pointers, and
   run the ghost-deck test.
-- During the build, apply rules 3, 5, 8, 9 and 10 to each slide, then run the
+- During the build, apply rules 3, 5, 8, 9, and 10 to each slide, then run the
   linter and look at every rendered slide (see `building-presentations`).
 - When reviewing, `reviewing-presentations` tests these rules cold.
 
@@ -233,7 +233,7 @@ each title as the sentence you would actually say.
 
 - A title is a label, a question, or "Title: Subtitle".
 - A slide carries two claims or two pieces of evidence.
-- A term of art, acronym or metric name appears with no plain definition.
+- A term of art, acronym, or metric name appears with no plain definition.
 - A number with no named source, or an estimate shown as a measurement.
 - A caveat was dropped to make a slide shorter.
 - The first slide opens on a score before the audience knows the task.
