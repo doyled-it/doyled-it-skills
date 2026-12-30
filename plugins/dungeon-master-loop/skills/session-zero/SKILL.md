@@ -62,6 +62,8 @@ In Obsidian (the default binding), the player-facing handout is marked with the 
 - Table expectations and tone.
 - Per-character bonds and wants, feeding the party roster, the world finalize pass, and hooks.
 
+Next, use `party-composition` to turn the agreed roster, bonds, and wants into party drivers.
+
 ## Common mistakes
 
 - Treating session zero as optional for a one-shot. Even a one-shot needs safety tools and one

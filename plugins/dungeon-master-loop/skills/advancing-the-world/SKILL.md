@@ -68,7 +68,7 @@ plausibly achieved given the players' action or inaction. Note why for each. A f
 players left untouched may still advance if the fiction says its plan moved on its own, or hold
 at zero when nothing changed its situation. Do not tick a clock just because a session happened.
 
-- Advance a Front portent here, not mid-scene.
+- Record consequences for the Front here and apply them in step 7.
 - A filled clock is a consequence: the faction achieves its goal. That is a new hook, a changed
   region, or a campaign turn. Record it.
 - A clock can also tick down; see Ticking a clock down below.
@@ -85,7 +85,7 @@ Following Blades in the Dark practice (clocks: https://roll20.net/compendium/BIT
 the source story-model.md already cites), players can set back any faction clock through action,
 such as bribing a guard captain, covering their tracks, or sabotaging a ritual. This is the one
 place between-session faction clock reduction is defined. In-scene danger and racing clocks follow
-`session-prep/references/non-combat-challenges.md` instead.
+`../session-prep/references/non-combat-challenges.md` instead.
 
 - When: tick down only when the players did something in the fiction that plausibly sets the
   faction's plan back. Time passing, or a bare wish, does not tick a clock down. Name the action
@@ -127,6 +127,9 @@ now unless you are prepping that fight.
 
 ## Step 7: Grow the Front
 
+Read the table’s lines and veils before adding or revising a portent or promoting a hook.
+Keep material covered by a line out and keep veiled content off screen.
+
 Given the recap, update the Front: did the players slow it, speed it, or redirect it? Add or
 revise a portent. If a Front is fully resolved, retire it and promote a hook into a new one, up
 to three active Fronts.
@@ -139,8 +142,11 @@ as a bestiary-indexed statblock (`statblock: inline`), per
 noncombatant NPC is a plain canon NPC note with no statblock.
 
 Updated setting canon, ticked faction clocks, a rolled-forward secrets list, new hooks and
-seeds, a re-stat flag on recurring villains, and an updated Front. session-prep reads all of
-these for the next session. The loop closes.
+seeds, a re-stat flag on recurring villains, and an updated Front.
+
+Next, use `printable-minis-and-terrain` if printing to refresh the lookahead from
+near-full clocks, new portents, and flagged returning villains. Then use `session-prep`
+for the next session with the updated world artifacts.
 
 ## Common mistakes
 

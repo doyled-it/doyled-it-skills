@@ -144,6 +144,60 @@ assert_allow "non-Bash tool is ignored" "$out"
 out=$(run_hook "$TMP" 'ls out/perch.stl')
 assert_allow "unrelated command mentioning a mesh is ignored" "$out"
 
+cp "$MESH" "$TMP/part.stl"
+out=$(run_hook "$TMP" 'cat docs/bambustudio-notes.md part.stl')
+assert_allow "slicer name in a documentation argument is ignored" "$out"
+
+out=$(run_hook "$TMP" 'cat part.stl --slice')
+assert_allow "slice flag on an unrelated executable is ignored" "$out"
+
+out=$(run_hook "$TMP" 'open -a "Bambu Studio" part.stl')
+assert_deny "quoted slicer app target without a passing record" "$out"
+
+out=$(run_hook "$TMP" '/usr/bin/open -a "/Applications/Bambu Studio.app" part.stl')
+assert_deny "absolute slicer app target without a passing record" "$out"
+
+out=$(run_hook "$TMP" 'orca-slicer --input=part.stl')
+assert_deny "mesh passed as an option value is checked" "$out"
+
+
+out=$(run_hook "$TMP" 'echo "open -a BambuStudio part.stl"')
+assert_allow "quoted shell text is ignored" "$out"
+
+out=$(run_hook "$TMP" 'echo ready && orca-slicer part.stl')
+assert_deny "slicer in a later shell command is checked" "$out"
+
+out=$(run_hook "$TMP" 'cat part.stl && orca-slicer out/perch.stl')
+assert_allow "mesh from another simple command is ignored" "$out"
+
+
+out=$(run_hook "$TMP" $'cat <<\'NOTE\'\norca-slicer part.stl\nNOTE')
+assert_allow "slicer text in a here-document is ignored" "$out"
+
+out=$(run_hook "$TMP" $'cat <<-NOTE\n\torca-slicer part.stl\n\tNOTE\norca-slicer part.stl')
+assert_deny "slicer command after a here-document is checked" "$out"
+
+out=$(run_hook "$TMP" 'env ORCA_LOG=1 orca-slicer part.stl')
+assert_deny "slicer launched by env is checked" "$out"
+
+out=$(run_hook "$TMP" 'command orca-slicer part.stl')
+assert_deny "slicer launched by the command builtin is checked" "$out"
+
+out=$(run_hook "$TMP" 'if orca-slicer part.stl; then echo ready; fi')
+assert_deny "slicer in a conditional is checked" "$out"
+
+out=$(run_hook "$TMP" './OrcaSlicer_Linux.AppImage --slice 0 part.stl')
+assert_deny "OrcaSlicer AppImage invocation is checked" "$out"
+
+out=$(run_hook "$TMP" 'open --args -a BambuStudio part.stl')
+assert_allow "application arguments after open --args are ignored" "$out"
+
+out=$(run_hook "$TMP" 'open -a OrcaSlicer --args --slice 0 part.stl')
+assert_deny "mesh passed to a selected slicer after open --args is checked" "$out"
+
+out=$(run_hook "$TMP" $'orca-slicer \\\n part.stl')
+assert_deny "mesh on a continued shell line is checked" "$out"
+
 echo
 if [ "$fail" -ne 0 ]; then
   echo "HOOK TEST FAILED: $fail failed, $pass passed"

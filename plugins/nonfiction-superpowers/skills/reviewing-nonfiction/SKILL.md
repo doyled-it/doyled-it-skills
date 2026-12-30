@@ -45,3 +45,9 @@ their own text. Record which model reviewed.
 
 If no second agent is available, do the review yourself as a separate pass with the same brief,
 and tell the person it was not independent.
+
+## Return to the writing workflow
+
+For pieces using `writing-nonfiction`, return there after the review. After phase 5,
+continue to phase 6 once the outline is approved. After phase 7, continue to
+phase 8. After the final review, proceed to delivery in section 4.

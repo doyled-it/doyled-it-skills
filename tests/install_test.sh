@@ -32,7 +32,7 @@ test ! -e "$TEST_HOME/.agents/skills" || fail 'default installed shared skills'
 test ! -s "$CALLS" || fail 'default touched CLIs or indexes'
 # shellcheck disable=SC2016
 grep -qF '`using-codegraph`' "$TEST_HOME/.claude/CLAUDE.md" || fail 'wrong skill routed'
-grep -qF 'codegraph init .' "$TEST_HOME/.claude/CLAUDE.md" || fail 'missing cold index guidance'
+grep -qF 'index policy in' "$TEST_HOME/.claude/CLAUDE.md" || fail 'missing CodeGraph policy handoff'
 cp "$TEST_HOME/.claude/CLAUDE.md" "$WORK/first"
 run_install > "$WORK/repeat.log"
 cmp "$WORK/first" "$TEST_HOME/.claude/CLAUDE.md" || fail 'reinstall is not idempotent'

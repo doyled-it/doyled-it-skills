@@ -24,3 +24,9 @@ it is being tested or sees the expected answer.
 Request: tests for a discipline skill. Pass: pressure scenarios with three or more
 combined pressures and forced choices; rationalizations captured. Fail: a quiz about
 what the skill says.
+
+### Handoff after validation
+
+Pass: after recording evidence, send a plugin-bound skill to
+`plugin-packaging` and then `skill-review`. Send a standalone skill directly
+to `skill-review`. Fail: end the workflow after the deterministic checks.

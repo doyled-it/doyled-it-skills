@@ -15,7 +15,7 @@ const block = execFileSync('bash', [path.join(root,
   'plugins/development-loop/skills/development-loop/scripts/install.sh'), '--print-only'],
 { encoding: 'utf8' });
 
-for (const file of [...skillPaths, 'README.md']) {
+for (const file of [skillPaths[0]]) {
   test(`${file}: closes cold indexes while honoring user restrictions`, () => {
     const text = read(file);
     assert.match(text, /codegraph init \./u);
@@ -31,10 +31,7 @@ for (const file of [...skillPaths, 'README.md']) {
   });
 }
 
-for (const [file, load] of [
-  ...[...skillPaths, 'README.md', 'AGENTS.md'].map((f) => [f, () => read(f)]),
-  ['install.sh managed block', () => block],
-]) {
+for (const [file, load] of [[skillPaths[0], () => read(skillPaths[0])]]) {
   test(`${file}: creating and syncing the index is mandatory, not a default`, () => {
     const text = load();
     assert.match(text, /\bsync(?:ing)?\b[^.]{0,40}\bmandatory\b|\bmandatory\b[^.]{0,40}\bsync\b/iu);
@@ -53,6 +50,22 @@ for (const [file, load] of [
   });
 }
 
+for (const [file, text] of [
+  ...[...skillPaths.slice(1), 'README.md', 'AGENTS.md'].map((file) => [file, read(file)]),
+  ['install.sh managed block', block],
+]) {
+  test(`${file} delegates index policy to using-codegraph`, () => {
+    assert.match(text, /using-codegraph/u);
+    assert.match(text, /index policy/u);
+    assert.doesNotMatch(text, /codegraph init \./u);
+  });
+}
+
+test('CodeGraph asks before installing a pinned CLI release', () => {
+  const text = read(skillPaths[0]);
+  assert.match(text, /ask for approval before installing\s+the pinned release with `npm install -g @colbymchenry\/codegraph@\d+\.\d+\.\d+`/u);
+});
+
 test('cold-repo skill is discoverable before an index exists', () => {
   const description = read(skillPaths[0]).split('\n').find((line) => line.startsWith('description:'));
   assert.match(description, /missing|absent|unindexed/u);
@@ -66,10 +79,7 @@ test('managed block names skills and the complete execution chain', () => {
     'superpowers:executing-plans', 'superpowers:requesting-code-review',
     'superpowers:verification-before-completion', 'superpowers:finishing-a-development-branch',
   ]) assert.ok(block.includes('`' + name + '`'), `missing exact skill ${name}`);
-  assert.match(block, /codegraph init \./u);
-  assert.match(block, /codegraph sync \./u);
-  assert.match(block, /explicit user (?:no-index|indexing) restriction/iu);
-  assert.match(block, /unsupported/iu);
+  assert.match(block, /index policy in `using-codegraph`/u);
 });
 
 test('development loop explicitly routes bug diagnosis, reviews and inline execution', () => {
@@ -99,9 +109,20 @@ test('development loop routes model-using features', () => {
   assert.match(read('AGENTS.md'), /`llm-feature-loop`/u);
 });
 
+test('design inputs and final plan tasks survive the development handoffs', () => {
+  const text = read(skillPaths[1]);
+  const design = text.split('## 2. Brainstorm and design')[1].split('## 3. Plan')[0];
+  assert.match(text, /^description: "?Use first, before superpowers:brainstorming, when /mu);
+  assert.match(design, /superpowers:brainstorming[\s\S]*llm-feature-loop[\s\S]*cross-repo-completeness[\s\S]*stress-test[\s\S]*design approval request/u);
+  const plan = text.split('## 3. Plan')[1].split('## 4.')[0];
+  assert.match(plan, /final tasks to the plan[\s\S]*llm-feature-loop[\s\S]*cross-repo-completeness[\s\S]*superpowers:finishing-a-development-branch/u);
+  const roadmap = rmSkill().split('### 1. Program kickoff')[1].split('### 2.')[0];
+  assert.match(roadmap, /Write `roadmap.json`[\s\S]*`stress-test`[\s\S]*asking for agreement[\s\S]*Skip `superpowers:writing-plans`/u);
+});
+
 test('development loop owns stress-test routing before approval and repeat fixes', () => {
   const text = read(skillPaths[1]);
-  assert.match(text, /invoke `superpowers:brainstorming`[^\n]*\n[\s\S]{0,400}immediately before sending\s+brainstorming's design approval request[\s\S]{0,250}same response/iu);
+  assert.match(text, /immediately before sending\s+brainstorming's design approval request[\s\S]{0,250}same response/iu);
   const designFallback = text.split('If `stress-test` is unavailable')[1]?.split('## 3.')[0] ?? '';
   for (const requirement of [/failure modes and assumptions/iu, /evidence and the opposing case/iu,
     /strongest.form/iu, /3 to 5 concrete challenges/iu, /concessions/iu,
@@ -154,8 +175,8 @@ test('development loop fits ceremony to risk, routes programs to levels and sand
 
 test('changed plugins invalidate known installed caches', () => {
   for (const [name, version] of [
-    ['codegraph', '1.2.3'], ['development-loop', '1.8.1'], ['cross-repo-completeness', '1.2.1'],
-    ['roadmap', '1.5.1'],
+    ['codegraph', '1.2.4'], ['development-loop', '1.8.2'], ['cross-repo-completeness', '1.2.2'],
+    ['roadmap', '1.5.2'],
   ]) assert.equal(JSON.parse(read(`plugins/${name}/.claude-plugin/plugin.json`)).version, version);
 });
 
@@ -186,7 +207,7 @@ test('llm-feature-loop is a skill of the development-loop plugin, not a plugin',
   assert.ok(!marketplace().plugins.some(({ name }) => name === 'llm-feature-loop'));
   const entry = marketplace().plugins.find(({ name }) => name === 'development-loop');
   const plugin = JSON.parse(read('plugins/development-loop/.claude-plugin/plugin.json'));
-  assert.equal(plugin.version, '1.8.1');
+  assert.equal(plugin.version, '1.8.2');
   assert.equal(entry.description, plugin.description);
   assert.ok(!(plugin.dependencies ?? []).includes('llm-feature-loop'));
   assert.match(read('plugins/development-loop/skills/development-loop/SKILL.md'),
@@ -227,7 +248,7 @@ test('stress-test plugin is registered', () => {
   const plugin = JSON.parse(read(`${stressPluginDir}/.claude-plugin/plugin.json`));
   const entry = marketplace().plugins.find(({ name }) => name === 'stress-test');
   assert.equal(plugin.name, 'stress-test');
-  assert.equal(plugin.version, '1.0.0');
+  assert.equal(plugin.version, '1.0.1');
   assert.equal(plugin.license, 'AGPL-3.0-only');
   assert.ok(entry, 'stress-test missing from marketplace.json');
   assert.equal(entry.source, `./${stressPluginDir}`);
@@ -283,7 +304,7 @@ test('printable-parts: marketplace entry and plugin metadata are consistent', ()
   assert.equal(entry.source, './plugins/printable-parts');
   const plugin = ppPlugin();
   assert.equal(plugin.name, 'printable-parts');
-  assert.equal(plugin.version, '1.3.2');
+  assert.equal(plugin.version, '1.3.3');
   // Description consistent across the two manifests (AGENTS.md requirement).
   assert.equal(plugin.description, entry.description);
   assert.match(plugin.description, /text-to-cad/u);
@@ -578,7 +599,7 @@ test('nonfiction-superpowers: manifests agree and the version is bumped', () => 
   const entry = marketplace().plugins.find((p) => p.name === 'nonfiction-superpowers');
   assert.ok(entry, 'nonfiction-superpowers missing from marketplace.json');
   const plugin = nfPlugin();
-  assert.equal(plugin.version, '2.0.1');
+  assert.equal(plugin.version, '2.0.2');
   assert.equal(plugin.description, entry.description);
   assert.match(plugin.description, /writing-software-docs/u);
 });
@@ -673,7 +694,7 @@ test('interface-craft plugin is registered', () => {
   const plugin = JSON.parse(read(`${icPluginDir}/.claude-plugin/plugin.json`));
   const entry = marketplace().plugins.find(({ name }) => name === 'interface-craft');
   assert.equal(plugin.name, 'interface-craft');
-  assert.equal(plugin.version, '1.0.0');
+  assert.equal(plugin.version, '1.0.1');
   assert.equal(plugin.license, 'AGPL-3.0-only');
   assert.ok(entry, 'interface-craft missing from marketplace.json');
   assert.equal(entry.source, `./${icPluginDir}`);
@@ -818,7 +839,7 @@ test('skill-craft plugin is registered', () => {
   const plugin = JSON.parse(read(`${scPluginDir}/.claude-plugin/plugin.json`));
   const entry = marketplace().plugins.find(({ name }) => name === 'skill-craft');
   assert.equal(plugin.name, 'skill-craft');
-  assert.equal(plugin.version, '1.0.1');
+  assert.equal(plugin.version, '1.0.2');
   assert.equal(plugin.license, 'AGPL-3.0-only');
   assert.ok(entry, 'skill-craft missing from marketplace.json');
   assert.equal(entry.source, `./${scPluginDir}`);

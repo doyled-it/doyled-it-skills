@@ -5,6 +5,9 @@ description: Use when writing or structuring a blog post, web article, explainer
 
 # Writing web articles
 
+When composing with `writing-nonfiction`, return to phase 1 after selecting this
+type. Reuse this type’s recipes during drafting and its checks during review.
+
 ## Brief questions
 
 - Which form is it: explainer, science explainer, data story, topic page or practical guide?
@@ -43,7 +46,7 @@ Then follow the form:
 
 **Practical or reference guide** (for example, an itinerary or a how-to)
 - Front-load the actionable answer; order by the reader's task, not your narrative.
-- Maximum scannability: tables, lists, clear headings. Cut everything that is not actionable.
+- Maximum scannability: tables and lists. Cut everything that is not actionable.
 
 ## Evidence bar
 
@@ -57,15 +60,7 @@ compare it with. Link the source where the claim is made.
   Web").
 - **One idea per paragraph, the idea in the first sentence.** Scanners read only the opening
   sentence of a paragraph.
-- **Descriptive subheads, not clever ones.** Reading only the headings should convey the gist
-  (NN/g layer-cake). A heading is a label, not a slogan: name the section for what it contains.
-  Kill the clever-title patterns, a balanced clause ("Naming the library is easy; everything
-  after it is hard"), a colon slogan ("Location: necessary, and still not sufficient"), a
-  trailing qualifier ("What the tools buy, once you know what to look up"), or a numbered motif
-  ("A second wall: ..."). The fixes are plain: "Cold run: by rung", "Finding the function",
-  "What tools add". The same ban applies to chart and callout titles that editorialize instead
-  of stating the takeaway.
-- **Front-load lines and subheads with the key word.** The first two words carry the scan
+- **Front-load lines with the key word.** The first two words carry the scan
   (NN/g F-pattern).
 - **Use bullets, short paragraphs, white space; line length about 50 to 75 characters**
   (NN/g chunking). When a paragraph is really a list (conditions, causes, steps, results),
@@ -120,7 +115,7 @@ compare it with. Link the source where the claim is made.
 ## Review checks for this type
 
 - Does the first paragraph give the point to someone who reads nothing else?
-- Do the headings alone convey the gist?
+- Apply the heading check in `writing-human-prose`.
 - Does every chart have an honest axis, a takeaway title and a source?
 - Is one study presented as proof, or an estimate drawn as a certain line?
 

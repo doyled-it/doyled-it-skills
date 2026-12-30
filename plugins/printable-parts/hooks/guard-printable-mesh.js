@@ -87,15 +87,87 @@ function isCadExport(command, tokens) {
   return tokens.includes("export");
 }
 
-function looksLikeSliceOrSend(command) {
-  const c = command.toLowerCase();
-  const sliceFlags = ["--slice", "--export-3mf", "--export-gcode", "--export-slicedata"];
-  if (sliceFlags.some((f) => c.includes(f))) return true;
-  // A slicer or printer app invoked by name or path.
-  if (/orca[-_ ]?slicer/.test(c)) return true;
-  if (/bambustudio|bambu studio|bambu-studio|bambu connect|bambu-connect/.test(c)) return true;
-  if (/open\s+-a\s+(orcaslicer|bambustudio)/.test(c)) return true;
-  return false;
+function shellWord(token) {
+  return token.replace(/'([^']*)'|"((?:\\[\s\S]|[^"\\])*)"|\\([\s\S])/g,
+    (_, single, double, escaped) => single ??
+      double?.replace(/\\\n|\\(["\\$])/g, (_, character) => character ?? "") ??
+      (escaped === "\n" ? "" : escaped));
+}
+
+function afterHereDocs(command, offset, hereDocs) {
+  for (const { delimiter, stripTabs } of hereDocs) {
+    while (offset < command.length) {
+      const newline = command.indexOf("\n", offset);
+      const end = newline < 0 ? command.length : newline;
+      const line = command.slice(offset, end);
+      offset = end + 1;
+      if ((stripTabs ? line.replace(/^\t+/, "") : line) === delimiter) break;
+    }
+  }
+  return offset;
+}
+
+// Keep quoted paths intact and leave shell expansions unevaluated. Here-doc
+// bodies contain data, so skip them before looking for the next invocation.
+function simpleCommands(command) {
+  const tokens = /#[^\n]*|<<<|<<-?|\n|[;&|()]+|(?:'[^']*'|"(?:\\[\s\S]|[^"\\])*"|\\[\s\S]|[^\s;&|()<'"\\]|<(?!<))+/g;
+  const commands = [];
+  const hereDocs = [];
+  let words = [];
+  for (let next = tokens.exec(command); next; next = tokens.exec(command)) {
+    const token = next[0];
+    if (token === "<<" || token === "<<-" || token === "<<<") {
+      const operand = tokens.exec(command)?.[0];
+      if (!operand || operand === "\n") return commands;
+      if (token !== "<<<") {
+        hereDocs.push({ delimiter: shellWord(operand), stripTabs: token === "<<-" });
+      }
+    } else if (/^[;&|()\n]+$/.test(token)) {
+      if (words.length) commands.push(words);
+      words = [];
+      if (token === "\n" && hereDocs.length) {
+        tokens.lastIndex = afterHereDocs(command, tokens.lastIndex, hereDocs);
+        hereDocs.length = 0;
+      }
+    } else if (!token.startsWith("#") && token !== "\\\n") {
+      words.push(shellWord(token));
+    }
+  }
+  if (words.length) commands.push(words);
+  return commands;
+}
+
+function appName(command) {
+  return command.split(/[/\\]/).at(-1).toLowerCase().replace(/\.(app|exe)$/, "");
+}
+
+function isSlicer(command) {
+  const name = appName(command);
+  return /^(?:orca[-_ ]?slicer|bambu[-_ ]?studio|bambu[-_ ]?connect)$/.test(name) ||
+    /^orca[-_ ]?slicer(?:[-_][a-z0-9_.-]+)?\.appimage$/.test(name);
+}
+
+function slicerArgs(words) {
+  let index = 0;
+  const prefix = /^(?:[A-Za-z_][A-Za-z0-9_]*=.*|if|elif|then|else|while|until|do|!)$/;
+  while (index < words.length && prefix.test(words[index])) index++;
+  const wrapper = appName(words[index] || "");
+  if (wrapper === "command" || wrapper === "env") {
+    index++;
+    const wrapperOption = wrapper === "command" ? "-p" : "-i";
+    while (words[index] === wrapperOption || (wrapper === "env" && /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[index]))) {
+      index++;
+    }
+    if (words[index] === "--") index++;
+  }
+  const [program = "", ...args] = words.slice(index);
+  if (isSlicer(program)) return args;
+  if (appName(program) !== "open") return [];
+  const delimiter = args.indexOf("--args");
+  const openArgs = delimiter < 0 ? args : args.slice(0, delimiter);
+  const target = openArgs.indexOf("-a");
+  if (target < 0 || !isSlicer(openArgs[target + 1] || "")) return [];
+  return args.filter((_, position) => position !== target && position !== target + 1 && position !== delimiter);
 }
 
 function sha256(file) {
@@ -275,13 +347,15 @@ function main() {
   }
 
   // Gate 2: slicing or sending needs a passing check on this exact mesh.
-  if (looksLikeSliceOrSend(command)) {
-    const meshes = tokens.filter(
-      (t) =>
-        hasExt(t, MESH_EXT) &&
-        !t.toLowerCase().endsWith(".gcode.3mf") &&
-        !t.toLowerCase().includes("preset")
-    );
+  for (const words of simpleCommands(command)) {
+    const meshes = slicerArgs(words)
+      .map((arg) => arg.replace(/^--?[\w-]+=/, ""))
+      .filter(
+        (mesh) =>
+          hasExt(mesh, MESH_EXT) &&
+          !mesh.toLowerCase().endsWith(".gcode.3mf") &&
+          !mesh.toLowerCase().includes("preset")
+      );
     for (const mesh of meshes) {
       const meshAbs = path.isAbsolute(mesh) ? mesh : path.join(cwd, mesh);
       if (!fs.existsSync(meshAbs)) continue; // the command will fail on its own
@@ -303,7 +377,6 @@ function main() {
         );
       }
     }
-    allow();
   }
 
   allow();

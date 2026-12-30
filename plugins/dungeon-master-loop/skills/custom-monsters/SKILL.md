@@ -77,6 +77,11 @@ A statblock with its CR and XP, the base statblock if it is a reskin, the source
 built numbers, the signature move, and any villain or legendary actions. encounter-design and
 improvised-combat reference it by name; printable-minis-and-terrain maps it to a mini.
 
+Next, use `encounter-design` to place and budget the creature for a prepared fight.
+When building during play, return to `improvised-combat` and log the invention
+for write-back. If the monster changes during a recap, return to
+`advancing-the-world` with the change.
+
 ## Common mistakes
 
 - Building from numbers when a reskin would have been faster and already balanced.

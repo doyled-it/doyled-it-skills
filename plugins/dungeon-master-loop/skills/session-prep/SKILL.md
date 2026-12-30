@@ -87,6 +87,9 @@ encounter-design and improvised-combat consume its fights; printable-minis-and-t
 its enemies and terrain; advancing-the-world consumes its Prep inventions list and recap after
 play.
 
+Next, use `printable-minis-and-terrain` if physical prep is planned. After play,
+use `advancing-the-world` with the recap and any prep-time inventions.
+
 ## Common mistakes
 
 - Writing a scene sequence (a plot) instead of a scene menu (a situation).

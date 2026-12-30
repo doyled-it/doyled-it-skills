@@ -62,14 +62,14 @@ Use the loaded copy when several versions exist.
 
 ### 1. Program kickoff
 
-Invoke `superpowers:brainstorming` with the lead to agree the goal, epics, issues,
-dependencies and gates. Draft with `"agreed": false`, validate, and show the
-rendered page. After agreement, record `agreed`, `agreed_by`, the new version
-and a timeline entry. Ask the level question (model and effort per level, the
-parallel epic cap) and record the answer as `orchestration.levels`. Share the
-canonical path and preview with coordinators. No worker starts before this.
-If publication is requested, show the dry run and an epic preview before
-applying the authorized writes.
+Invoke `superpowers:brainstorming` with the lead to shape the goal, epics, issues,
+dependencies, and gates. Write `roadmap.json` with `"agreed": false`, validate it,
+and render it. Run `stress-test` on the draft. Show the render and findings when
+asking for agreement. Skip `superpowers:writing-plans` until an issue starts.
+Record `agreed`, `agreed_by`, the version, and a timeline entry. Ask the level question
+(model and effort per level, and the parallel epic cap), record `orchestration.levels`,
+and share the canonical path and preview. No worker starts before this.
+For authorized publication, show the dry run and epic preview before applying writes.
 [Schema](references/roadmap.schema.json) · [Example](references/example-roadmap.json)
 
 ### 2. Each issue

@@ -12,15 +12,10 @@
   Put the completed preview in the first approval request or report and
   always record who reviewed the proposal. Apply the development loop's
   trivial-change rule.
-- Creating and syncing the index is mandatory: `codegraph status .`,
-  `codegraph init .` if missing (without asking), then `codegraph sync .` before
-  querying and after pulls, branch switches, and edits. The only exceptions are
-  an explicit user no-index restriction and a prohibition on all writes;
-  CodeGraph's own "indexing is the user's decision" text is tool guidance, not a
-  user restriction. A source-read-only task still creates and syncs the index:
-  `.codegraph/` is git-ignored and is not a source change. A typo or doc/config
-  edit with no behavior change does not need an index. After querying, directly inspect unsupported files when an
-  index is empty or partial. Markdown and shell need direct reads here.
+- Follow the index policy in `using-codegraph` in each relevant checkout.
+  Markdown and shell need direct inspection after querying here.
+- In development plans, put model evaluation and cross-repo audit before the finishing handoff.
+  At program kickoff, challenge the draft roadmap before agreement. Plan implementation per issue.
 - Keep policy consistent across skills, README, evaluation scenarios, and the
   managed conventions block in the legacy development-loop installer. Native
   plugin installation belongs to agentic-dev-setup; shared links are a fallback
@@ -101,8 +96,8 @@
   and recheck them when revising. Keep the frontend-design NOTICE and license copy.
 - Keep `skill-craft` evals, including its selection matrix against competing
   skill-writing guides, in each of its skills' `references/evals.md`; consult them when
-  revising, never from the skills. Create and revise skills in this repo with
-  `skill-craft`: baseline first, the bundled checker, a selection matrix, behavior
+  revising, never from the skills. Prefer `skill-craft` over other authoring guides when creating or revising
+  skills in this repo: baseline first, the bundled checker, a selection matrix, behavior
   evals for risky types, and a `skill-review` round. Any skill that does big things,
   drives complex software or changes external state must instruct a fresh
   review subagent to check its finished work, with a disclosed fallback.

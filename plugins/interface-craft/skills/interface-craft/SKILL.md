@@ -22,7 +22,8 @@ Load the surface skill as well as this one. Both apply.
 | Building | Also load |
 | --- | --- |
 | App screens, internal tools, admin panels, dashboards, forms, tables, settings | `web-app-ui` |
-| Marketing, landing, product, project or launch pages, explainers | `landing-page-ui` |
+| Marketing, landing, product, project, or launch pages with a call to action | `landing-page-ui` |
+| Articles and explainers whose job is to inform | `writing-nonfiction` with the `writing-web-articles` type for the content |
 | Streamlit, NiceGUI, Gradio, Dash, Panel or Reflex apps | `streamlit-ui` |
 | Command-line tools, installers, setup wizards, prompts, TUIs | `cli-ux` |
 
@@ -41,6 +42,9 @@ any convention, including a request for one of the generic looks listed in
 
 ## Ground it in the subject and the job
 
+If a design was already approved, treat it as the brief and carry its decisions
+into the plan. Ask only about gaps that affect the approved work.
+
 If the brief does not say what the product is, who uses it and what their main task
 is, propose one concrete answer and confirm it; if no one can answer (a background or
 non-interactive session), state the assumption and continue. Also settle how often people use it
@@ -51,7 +55,8 @@ choices come from.
 
 ## Process: plan, review, build, critique
 
-1. **Plan.** Write a compact plan before code: 4 to 6 named colors, typefaces and
+1. **Plan.** For an approved design, map its decisions to implementation and
+   checks. For new design work, plan 4 to 6 named colors, typefaces and
    roles, a type and spacing scale, radius and elevation levels, the layout as
    one-sentence descriptions plus ASCII wireframes with alignment (left, centered or
    justified), the states each component needs, the two or three key flows step by
@@ -59,18 +64,19 @@ choices come from.
    characteristic thing in the subject's world, in the form that suits it.
    Typography carries the personality: choose faces for this subject, not the ones
    you would use anywhere, and use type treatment as an active part of the design.
-2. **Review against the brief.** Compare the plan with the generic defaults in
-   [generic-tells](references/generic-tells.md). Anything you would produce for any
-   similar brief gets revised; say what changed and why. Check the flows against the
-   UX rules below before building.
+2. **Review against the brief.** Check the flows against the UX rules before
+   building. When designing, compare the plan with
+   [generic-tells](references/generic-tells.md) and revise generic choices.
+   Raise conflicts with approved design decisions before changing them.
 3. **Build.** Prefer the platform: native elements first (button, dialog, popover,
    details, form controls), tokens as CSS custom properties, real states for every
    component. Watch selector specificity so section and component rules do not
    cancel each other.
 4. **Critique.** Take screenshots and look at them: phone and desktop widths, light
    and dark, every state including empty, loading and error. Walk the main flow with
-   the keyboard only. Turn on reduced motion. Fix what you find, then remove one
-   accessory.
+   the keyboard only. Turn on reduced motion. Fix implementation issues and
+   check against approved decisions. For new design work, look for one accessory
+   you can remove.
 5. **Independent review.** For anything beyond a small change, dispatch a fresh review
    subagent with only the brief, the plan, the screenshots and the quality floor, never
    your own reasoning, and fix what it finds before calling the work done. Without a

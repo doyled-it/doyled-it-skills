@@ -11,6 +11,9 @@ page and conclusions to decide whether to read the rest. Write each section so t
 who opens the report there still gets a correct picture. [sources](references/sources.md) gives
 the support behind these rules and how strong it is. Read it when someone questions a rule.
 
+When composing with `writing-nonfiction`, return to phase 1 after selecting this
+type. Reuse this type’s recipes during drafting and its checks during review.
+
 ## Brief questions
 
 Beyond the usual brief, settle:

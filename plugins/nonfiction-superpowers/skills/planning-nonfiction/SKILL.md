@@ -70,3 +70,10 @@ Rebuild it after the evidence phase. Do this as a fresh arrangement; do not patc
 
 List what changed from the first outline in a few lines at the end, so the person approving it
 can see it.
+
+## Return to the writing workflow
+
+After the brief, return to `writing-nonfiction`. For a short piece, gather
+evidence next. For full and standard pieces, build the first outline in phase 2,
+then gather evidence in phase 3. After revising the outline, a full piece goes
+to phase 5 for review, and a standard piece goes to phase 6 to draft.

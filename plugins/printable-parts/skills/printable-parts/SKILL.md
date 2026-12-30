@@ -3,7 +3,7 @@ name: printable-parts
 description: Use when designing or printing any part that will be printed and then fitted, fastened, or loaded, such as a mount, bracket, stand, cover, enclosure, case, clip, perch, holder, adapter, jig, fixture, Gridfinity bin, or Raspberry Pi mount, or whenever a screw hole, countersink, slot, bore, snap, or press fit has to come out to a real dimension on a Bambu Lab X2D. Start here before the cad or print3d skills (text-to-cad, composed by name, never vendored) so the checks and the ordering hold. Every functional feature becomes a measured check on the exported STL or 3MF, with an intent list written before modeling.
 license: SEE LICENSE IN LICENSE
 metadata:
-  repository: doyled-it/claude-skills
+  repository: doyled-it/doyled-it-skills
 ---
 
 # Printable parts

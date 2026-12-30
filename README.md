@@ -72,17 +72,9 @@ accepted.
 
 ### codegraph
 
-Creating and syncing the CodeGraph index is mandatory: run `codegraph status .`,
-`codegraph init .` if missing (without asking), then `codegraph sync .` before querying.
-The only exceptions are an explicit user no-index restriction and a prohibition on all
-writes; CodeGraph's own "indexing is the user's decision" text is tool guidance, not a
-user restriction. A source-read-only task still creates and syncs the index: `.codegraph/`
-is git-ignored and is not a source change. A typo or doc/config edit with no behavior
-change does not need an index. Prepare each relevant sibling repo and worktree separately, verify the
-project binding, and re-sync after pulls, branch switches, and edits. An index can be
-empty or partial for unsupported file types; after querying, use direct inspection of
-unsupported source and report the coverage limit. Never invent graph results.
-Invoke **using-codegraph** for this sequence, including code-understanding questions.
+Invoke **using-codegraph** for repository code understanding. It owns the
+index policy, checkout binding, and fallback for unsupported files, and
+specifies when to ask before installing the pinned CLI.
 
 ### llm-feature-loop
 
@@ -102,7 +94,7 @@ approval or a failed attempt leads to the same kind of fix again. The
 challenger returns the strongest concrete challenges and a recommendation
 for the approval dialog or report. Use it on request for other proposals.
 The preview names the reviewer and gives the reason when the proposer self-reviews.
-The automatic triggers follow the development loop's trivial-change rule.
+Skip automatic challenges for typos or documentation and configuration edits that leave behavior unchanged.
 
 ### skill-craft
 
@@ -322,8 +314,9 @@ them with it:
 ```
 
 `development-loop` also brings `superpowers`, `codegraph`, `cross-repo-completeness`
-and `stress-test`; `roadmap` brings `development-loop` and `interface-craft`;
-`printable-parts` brings `text-to-cad`. The marketplace re-exports each upstream plugin at a pinned commit. To update a
+and `stress-test`. `roadmap` requires `development-loop`, `interface-craft`,
+`stress-test`, and `superpowers`. `interface-craft` brings `nonfiction-superpowers`,
+and `printable-parts` brings `text-to-cad`. The marketplace re-exports each upstream plugin at a pinned commit. To update a
 pin, use `git ls-remote <upstream-url> HEAD`, review the upstream changes, update
 `rev` in the root `ks.toml`, and regenerate the catalogs with `ks marketplace build`.
 Run `ks check` and `bash scripts/check.sh`, then open a PR with the new commit and
@@ -383,8 +376,8 @@ The development-loop legacy entry point updates only its managed conventions blo
 by default. It no longer installs native plugins, shared links, or the CodeGraph
 CLI automatically, and it does not upgrade CodeGraph or register every detected
 agent. Use the native setup for CLI installation and targeted registration.
-For a shared-only runtime, install `@colbymchenry/codegraph` with npm and follow
-`using-codegraph` for telemetry and registration. The former wrapper's
+For a shared-only runtime, follow `using-codegraph` for approval to install the
+pinned CLI, telemetry settings, and registration. The former wrapper's
 `--skip-codegraph` and `--keep-codegraph-telemetry` flags are retired; the native
 setup has its own `--skip-codegraph` option and disables telemetry by default.
 

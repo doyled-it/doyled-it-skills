@@ -24,15 +24,15 @@ is unavailable. Never invent symbols, callers, or coverage.
 
 CodeGraph indexes supported source files per checkout. It cannot trace an HTTP
 request across repositories. Use `cross-repo-completeness` to connect the evidence
-from each repository, and `development-loop` for feature and bugfix work.
+from each repository and `development-loop` for feature and bugfix work, if installed.
 
 ## Prepare the tool
 
-1. Check `command -v codegraph`. If it is unavailable, install the verified npm
-   package with `npm install -g @colbymchenry/codegraph`. Its source is
+1. Check `command -v codegraph`. If it is unavailable, ask for approval before installing
+   the pinned release with `npm install -g @colbymchenry/codegraph@1.6.7`. Its source is
    [colbymchenry/codegraph](https://github.com/colbymchenry/codegraph).
-2. Run `codegraph telemetry off` unless the user requested telemetry. If installation
-   is blocked by permissions or missing npm, report that limitation and continue
+2. Run `codegraph telemetry off` unless the user requested telemetry. If the user declines installation,
+   permissions block it, or npm is unavailable, report that limitation and continue
    with direct inspection. Do not silently treat a missing CLI as a user opt-out.
 3. MCP registration is separate from indexing. Prefer the native plugin setup at
    [agentic-dev-setup](https://github.com/doyled-it/agentic-dev-setup) for modern

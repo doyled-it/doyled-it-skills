@@ -64,6 +64,9 @@ A party roster artifact with size, per-character levels, roles, the three comput
 tactical gaps and strengths, and the spotlight checklist. encounter-design, improvised-combat, and
 session-prep all read it.
 
+Next, use `worldbuilding-initial-conditions` for pass two when starting the campaign.
+For a roster change during play, return to `session-prep` with the updated drivers.
+
 ## Common mistakes
 
 - Budgeting for the party on the sheet instead of the party that shows up. A five-person party

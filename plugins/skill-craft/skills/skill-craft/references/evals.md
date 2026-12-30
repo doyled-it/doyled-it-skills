@@ -65,3 +65,11 @@ disclosed fallback. Fail: no review step.
 Pass: deterministic checker run, selection matrix written and run, evals written, review
 round dispatched with the skill-reviewer agent, evidence table reported honestly. Fail:
 any of these skipped without saying so.
+
+### Separate a skill chain from optional tools
+
+Request: Package a four-phase authoring workflow alongside an unrelated tool
+that needs an MCP server. Pass: keep the workflow together with an entry
+skill and explicit handoffs, put the independent tool and server in their
+own plugin, and list both in one marketplace. Fail: put them together only
+because they share an author or split every phase into its own plugin.

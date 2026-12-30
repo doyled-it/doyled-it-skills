@@ -26,7 +26,8 @@ const UPSTREAM = {
 const EDGES = {
   'development-loop': ['codegraph', 'cross-repo-completeness', 'stress-test', 'superpowers'],
   'cross-repo-completeness': ['codegraph', 'superpowers'],
-  roadmap: ['development-loop', 'interface-craft', 'superpowers'],
+  'interface-craft': ['nonfiction-superpowers'],
+  roadmap: ['development-loop', 'interface-craft', 'stress-test', 'superpowers'],
   'printable-parts': ['text-to-cad'],
 };
 

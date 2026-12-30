@@ -29,6 +29,17 @@ Pick the lightest vehicle that holds:
 Details and trade-offs: load `plugin-packaging`. Do not write a skill for a one-off, for
 practice the agent already follows, or to restate documentation it already knows.
 
+### Pick the skill, plugin, and marketplace boundaries
+
+- Give each skill one job. Its description says when to load it.
+- A plugin is what installs together. Keep a chain in one plugin when its skills
+  serve the same workflow. Choose an entry skill and end each phase with an
+  explicit “Next, use X” handoff where another skill takes over.
+- Use a marketplace as one catalog of separately installable plugins. Keep hooks
+  and MCP servers with the features that need them.
+- Declare a dependency when directing the agent to use another plugin’s skill.
+  If that would create a cycle, make the handoff conditional with “if installed.”
+
 ## 2. Classify the skill by the failure it prevents
 
 Ask: what goes wrong without this skill? The answer picks the type, and the type decides

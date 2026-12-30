@@ -18,10 +18,11 @@ skill to a reviewer with no authoring history and a fixed rubric.
 2. **Dispatch a fresh reviewer.** Use the bundled `skill-reviewer` agent
    (`skill-craft:skill-reviewer` in Claude Code). Give it only the inputs above and the
    [rubric](references/rubric.md). Never give it the author's reasoning, your own verdict
-   or "I think this is fine"; a reviewer handed a hypothesis tends to confirm it. Without
-   a subagent tool, start a separate fresh session with the same inputs; if that is not
-   possible either, do a separate self-review pass and say plainly that it was a
-   self-review and why.
+   or "I think this is fine"; a reviewer handed a hypothesis tends to confirm it.
+   When the bundled reviewer is unavailable, including on Codex, dispatch a
+   fresh generic subagent with the same inputs and rubric. If no subagent tool
+   is available, try a separate fresh session. If neither can run, do a separate
+   self-review pass and disclose why.
 3. **The reviewer works in two passes.**
    - Cold read: from each description alone, when would it load the skill and what would
      it expect to happen? Then read the body and list what is unclear, missing or

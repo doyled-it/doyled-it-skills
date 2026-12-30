@@ -79,3 +79,7 @@ Record a row per check and keep "not run" rows:
 
 Never claim fresh-agent behavior from deterministic or description-only checks, and never
 claim a skill was invoked because its name appears in a plan.
+
+Next, use `plugin-packaging` if the skill ships in a plugin, then use
+`skill-review` with the verification evidence. For a standalone skill, go
+straight to `skill-review`.

@@ -130,3 +130,10 @@ They tested handling of those outcomes without inducing a live tool failure.
 All three previews made the case for another sort, raised four challenges,
 and recommended measuring delay at each stage before choosing the next fix.
 Transcripts are under `/tmp/stress-test-evals/repeat-fallback/`.
+
+### Standalone challenge
+
+Pass: without `development-loop`, still challenge a material design or repeat
+fix, skip automatic routing for a behavior-preserving typo, and honor an
+explicit request for a challenge. Fail: depend on the companion skill to
+decide whether to run.

@@ -1,6 +1,6 @@
 ---
 name: landing-page-ui
-description: Use when building or redesigning a landing page, marketing page, product or project homepage, launch page, README-style project site or explainer page whose job is to tell people what something is and get them to act. Load together with interface-craft, and with a prose-writing skill such as writing-nonfiction when the page is mostly long-form explanation. For app screens and dashboards use web-app-ui instead.
+description: Use when building or redesigning a landing page, marketing page, product or project homepage, launch page, README-style project site or campaign page whose job is to get people to act. Load together with interface-craft. For an informational article or explainer, start with writing-nonfiction and select writing-web-articles. For app screens and dashboards use web-app-ui instead.
 ---
 
 # Landing page UI

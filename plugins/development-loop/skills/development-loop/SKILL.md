@@ -1,6 +1,6 @@
 ---
 name: development-loop
-description: Use when starting a feature, enhancement, or bugfix before writing code; when tempted to edit before understanding the repository; or when a change crosses backend, frontend, service, and deploy repositories.
+description: "Use first, before superpowers:brainstorming, when starting a feature, enhancement, or bugfix before writing code; when tempted to edit before understanding the repository; or when a change crosses backend, frontend, service, and deploy repositories."
 compatibility: Composes upstream Superpowers plus using-codegraph, cross-repo-completeness, and roadmap for program work. Invoke namespaced plugin names when the runtime exposes them, or the bare skill names for a shared-skills fallback.
 ---
 
@@ -25,37 +25,21 @@ the approved stage instead of asking for the same approval again.
 
 ## 0. Program check
 
-If this work is part of a program (several issues, workers or sessions toward
-one goal), invoke `roadmap` (native name `roadmap:roadmap`) first. The roadmap
-must exist and be agreed with the program lead before any worker starts, and
-this work must be an issue on it whose dependencies are Done. If it is not on
-the roadmap, propose the change, show it rendered, and wait for agreement.
-Orchestrate the program through the roadmap's levels reference (the roadmap
-skill's `references/levels.md`): root, one epic lead per active epic, and workers, with
-the model and effort per level recorded at kickoff. Work that is not part of a
-program skips this step.
+For a program spanning several issues, workers, or sessions, invoke `roadmap`
+(native name `roadmap:roadmap`) first, if installed. The roadmap must be agreed
+with the lead before any worker starts. Follow the levels reference in the
+roadmap skill's `references/levels.md` for root, epic leads, and workers,
+with the model and effort per level recorded at kickoff. When the skill is
+unavailable, follow the lead’s agreed program process.
+
+Work from an issue whose dependencies are Done. If the work has no issue on the roadmap, propose
+the change, show the rendered update, and wait for agreement.
 
 ## 1. Understand
 
 **REQUIRED SUB-SKILL:** invoke `using-codegraph` (native name
-`codegraph:using-codegraph`) before locating or changing code. Creating and
-syncing the index is mandatory: `codegraph status .`, `codegraph init .` when
-missing (without asking), then `codegraph sync .` before querying. Confirm the
-project path matches the current checkout. Sync again after pulls, branch
-switches, and edits, and before handing exploration to another reader.
-
-The only exceptions are an explicit user no-index restriction and a prohibition
-on all writes. CodeGraph's own "indexing is the user's decision" text is tool
-guidance, not a user restriction. A source-read-only task still creates and
-syncs the index: `.codegraph/` is git-ignored and is not a source change. A typo
-or doc/config edit with no behavior change does not need an index. If index
-writes are prohibited, inspect source directly and report the unavailable graph
-evidence.
-An index may be empty or partial for unsupported file types. After querying,
-use direct inspection for unsupported source and state the limitation; do not
-invent graph results. Initialization covers the relevant checkout, not a crawl
-of unrelated workspaces. Keep `.codegraph/` untracked through existing ignores or
-an allowed local exclude; do not edit product files in source-read-only work.
+`codegraph:using-codegraph`) before locating or changing code. Follow its index policy
+in each relevant checkout and report any limit on graph evidence.
 
 For a multi-repo system, start from its hub (integration/deploy repo) with the
 required sibling checkouts. Read the hub's `docs/cross-repo-features.md`, when
@@ -70,7 +54,16 @@ before proposing a fix. Trace the cause and reproduce the behavior.
 ## 2. Brainstorm and design
 
 **REQUIRED SUB-SKILL:** invoke `superpowers:brainstorming` for new work to refine
-requirements and settle the design before implementation. Run `stress-test`
+requirements and draft the design.
+
+When a model does part of the feature's work, load `llm-feature-loop` (native name `development-loop:llm-feature-loop`).
+If unavailable, write the viability bar, run a baseline, assign each step to code, a model, or a person, score each step, and improve the weakest step one change at a time.
+
+For multi-repo work, use `cross-repo-completeness` at design time. List the real
+surface per repo: producer and contract, consuming client and types, UI and docs,
+configuration, deployment, and tests. Mark inapplicable slices N/A with reasons.
+
+Run `stress-test`
 (native name `stress-test:stress-test`) immediately before sending
 brainstorming's design approval request. This includes bounded work where
 the short design and the request share the same response. Put the completed
@@ -92,19 +85,26 @@ Scale the design to the task. A bounded change can have a short in-chat design.
 Architectural work needs a written specification. Follow user restrictions on saving or
 committing generated planning documents.
 
-When a model does part of the feature's work, load `llm-feature-loop` (native name `development-loop:llm-feature-loop`).
-If unavailable, write the viability bar, run a baseline, assign each step to code, a model, or a person, score each step, and improve the weakest step one change at a time.
-
-For multi-repo work, use `cross-repo-completeness` at design time. List the real
-surface per repo: producer and contract, consuming client and types, UI and docs,
-configuration, deployment, and tests. Mark inapplicable slices N/A with reasons.
-
 ## 3. Plan
 
 **REQUIRED SUB-SKILL:** invoke `superpowers:writing-plans`. Break the approved
 design into independently testable tasks. Include every affected cross-repo slice
 and give each touched repo its own branch. Link dependent PRs or MRs when remote
-publication is authorized; track deferred slices explicitly.
+publication is authorized, and track deferred slices explicitly.
+
+Before implementation, use `superpowers:using-git-worktrees` when this work
+requires isolation. Reuse the isolated checkout when one already exists.
+
+Add applicable final tasks to the plan, before the finishing skill:
+
+1. Evaluate the model feature with `llm-feature-loop` against the agreed
+   viability bar. Save the scores and revised results.
+2. Audit the implemented cross-repo surface with `cross-repo-completeness` in
+   audit mode. Record evidence from each affected repo.
+
+Mark either task inapplicable with the reason when its trigger is absent.
+Keep both applicable tasks in the implementation handoff so the executor
+finishes them before it hands off to `superpowers:finishing-a-development-branch`.
 
 ## 4. Implement and review
 

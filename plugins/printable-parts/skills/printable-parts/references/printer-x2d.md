@@ -56,8 +56,8 @@ From the owner's own tolerance test print. These override the rules in
   back. Bambu Studio stores print settings in the 3MF's Metadata folder
   (`project_settings.config`).
 - If a Bambu printer MCP server is connected, read live status and the AMS's loaded
-  filaments before suggesting materials. Never start, cancel or change a print
-  without the owner's explicit go-ahead in the same turn, and confirm the bed is
-  clear before any start.
+  filaments before suggesting materials. Never start or send a print. The owner
+  checks the bed and starts the print from the handoff. Ask for the owner’s
+  explicit approval in the same turn before canceling or changing an active print.
 - Slicing and the handoff still go through the `print3d` skill, after the checks
   pass. See [print-sheet.md](print-sheet.md).
