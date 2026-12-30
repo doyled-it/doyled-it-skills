@@ -1,6 +1,6 @@
 ---
 name: orca-orchestrator-handoff
-description: "Use when a long-running Orca orchestrator or coordinator needs a fresh Claude Code session, or when configuring, inspecting, or pausing the orchestrator context monitor."
+description: "Use when a long-running Orca orchestrator or coordinator needs a fresh Claude Code session because its context is large or its token spend is high, when checking its context size, or when configuring, inspecting, or pausing the orchestrator context monitor."
 ---
 
 # Orca orchestrator handoff
