@@ -299,6 +299,14 @@ claude plugin install dungeon-master-loop@doyled-it-skills --scope project
 
 ## Workspace tools
 
+### model-guard
+
+An opt-in PreToolUse hook for Claude Code's `Agent` tool. It blocks `opus`,
+`fable`, and matching model IDs by default. Set
+`BUDGET_GUARD_BLOCKED_MODELS` to a space-separated list to replace the defaults.
+Use `*` at the end of an entry to match a prefix. The hook requires Node.js,
+works only in Claude Code, and fails open.
+
 ### workspace-skills
 
 A plugin with no skills of its own. It depends on seven upstream plugins that no other
