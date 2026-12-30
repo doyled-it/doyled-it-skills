@@ -30,8 +30,7 @@ why the hard and repo layers exist.
 ## Hard layer: the PreToolUse hook
 
 `hooks/guard-printable-mesh.js` is a Claude Code PreToolUse hook on the Bash
-tool, following this repo's hooks precedent in
-`plugins/nonfiction-superpowers/hooks`. It is written in Node so it can parse the
+tool. It is written in Node so it can parse the
 tool payload and hash a mesh with no shell dependencies. Two gates:
 
 - **Export gate.** A command that exports a printable mesh (`cad <type> export`

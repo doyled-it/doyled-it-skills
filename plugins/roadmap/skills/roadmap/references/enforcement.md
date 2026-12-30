@@ -155,7 +155,20 @@ twice in a row, skip Orca, and stop after `ROADMAP_HOOK_TIMEOUT` seconds
 (default 20). When the forge is slow or unreachable, or anything else fails,
 they fail open: a one-line warning and no block.
 
+When Knacksack sandboxes these hooks, the declared network destinations are
+GitHub.com, GitLab.com, and Codeberg.org. The hooks need Python 3.11 or newer on
+PATH and read the roadmap from the working directory. Stop also reads the
+Claude transcript under `~/.claude/projects`. For a self-hosted forge, a
+roadmap outside the working directory, or a login outside the declared config
+paths, run the read-only `roadmap.py sync` manually. The hooks fail open if a
+forge call fails.
+
 ### Codex
+
+Knacksack generates the Codex manifest with the shared `hooks/hooks.json`. The
+post-tool matcher expects Claude's Bash tool, and Stop looks for Claude Bash
+tool entries in its transcript. For Codex sessions, configure the notifier
+below and rely on the forge checks for enforcement.
 
 Codex's `notify` program runs after each turn and cannot block it or reach the
 agent, so for Codex the forge layer is the enforcement. The same script has a

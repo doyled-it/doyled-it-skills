@@ -26,23 +26,43 @@ const UPSTREAM = {
 const EDGES = {
   'development-loop': ['codegraph', 'cross-repo-completeness', 'stress-test', 'superpowers'],
   'cross-repo-completeness': ['codegraph', 'superpowers'],
-  'nonfiction-superpowers': ['superpowers'],
   roadmap: ['development-loop', 'interface-craft', 'superpowers'],
   'printable-parts': ['text-to-cad'],
-  'workspace-skills': ['claude-md-management', 'claude-security', 'code-review',
-    'code-simplifier', 'mcp-server-dev', 'pyright-lsp', 'typescript-lsp'],
 };
 
-test('upstream entries are exactly the expected re-exports, live and unpinned', () => {
-  const got = Object.fromEntries(upstreamEntries().map((e) => [e.name, e.source]));
-  assert.deepEqual(got, UPSTREAM);
-  for (const e of upstreamEntries()) {
-    for (const key of ['ref', 'sha', 'version']) {
-      assert.equal(e[key] ?? e.source[key], undefined, `${e.name} must not set ${key}`);
-    }
-  }
+test('both catalogs pin the same nine upstream entries by full commit', () => {
+  const codex = json('.agents/plugins/marketplace.json');
+  const sources = upstreamEntries().map(({name, source: {sha, ...source}}) => {
+    assert.match(sha, /^[0-9a-f]{40}$/u, name);
+    assert.deepEqual(codex.plugins.find((p) => p.name === name)?.source, {...source, sha});
+    return [name, source];
+  });
+  assert.deepEqual(Object.fromEntries(sources), UPSTREAM);
+  const official = upstreamEntries().filter((p) => p.source.source === 'git-subdir');
+  assert.equal(new Set(official.map((p) => p.source.sha)).size, 1);
+  assert.ok(!marketplace().plugins.some((p) => p.name === 'workspace-skills'));
+  assert.ok(!codex.plugins.some((p) => p.name === 'workspace-skills'));
   assert.ok(!marketplace().plugins.some((p) => p.name === 'frontend-design'));
   assert.ok(!marketplace().plugins.some((p) => p.name === 'huggingface-skills'));
+});
+
+test('local plugin license references resolve in standalone copies', () => {
+  for (const {name} of ownEntries()) {
+    if (manifest(name).license === 'SEE LICENSE IN LICENSE') {
+      assert.equal(read(`plugins/${name}/LICENSE`).trimEnd(), read('LICENSE').trimEnd(), name);
+    }
+  }
+});
+
+test('upstream tools can be selected individually and retired integrations stay absent', () => {
+  const names = Object.keys(UPSTREAM).filter((name) => !['superpowers', 'text-to-cad'].includes(name));
+  const selected = planSet(...names).plugins;
+  assert.deepEqual(selected.map((plugin) => plugin.name).sort(), names.sort());
+  assert.ok(selected.every((plugin) => plugin.kind === 'upstream'));
+  for (const name of ['context7', 'playwright']) {
+    assert.ok(!marketplace().plugins.some((p) => p.name === name ||
+      (p.dependencies ?? []).includes(name)), name);
+  }
 });
 
 test('entry names are unique and each upstream source appears once', () => {
