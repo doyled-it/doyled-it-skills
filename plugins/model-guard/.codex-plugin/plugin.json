@@ -1,0 +1,6 @@
+{
+  "description": "An opt-in Agent tool hook that blocks configured subagent models and suggests allowed choices.",
+  "hooks": "./hooks/hooks.json",
+  "name": "model-guard",
+  "version": "1.0.0"
+}

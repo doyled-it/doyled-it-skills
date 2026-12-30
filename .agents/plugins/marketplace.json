@@ -134,6 +134,18 @@
       }
     },
     {
+      "category": "Productivity",
+      "name": "model-guard",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/model-guard",
+        "source": "local"
+      }
+    },
+    {
       "category": "development",
       "name": "superpowers",
       "policy": {

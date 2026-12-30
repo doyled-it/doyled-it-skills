@@ -1,0 +1,8 @@
+{
+  "author": {
+    "name": "doyled-it"
+  },
+  "description": "An opt-in Agent tool hook that blocks configured subagent models and suggests allowed choices.",
+  "name": "model-guard",
+  "version": "1.0.0"
+}
