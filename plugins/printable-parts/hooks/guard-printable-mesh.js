@@ -148,7 +148,7 @@ function isSlicer(command) {
 }
 
 function isSlicerId(id) {
-  return /^(?:io\.github\.softfever\.orcaslicer|com\.bambulab\.bambu-?(?:studio|connect))$/i.test(id);
+  return /^(?:io\.github\.softfever\.orcaslicer|com\.orcaslicer\.orcaslicer|com\.bambulab\.bambu-?(?:studio|connect))$/i.test(id);
 }
 
 const VARIABLE_WORD = /^\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))$/;
@@ -160,12 +160,14 @@ const SHELL_KEYWORD = /^(?:if|elif|then|else|while|until|do|!)$/;
 const WRAPPERS = new Map([
   ["command", { flags: ["-p"] }],
   ["env", { flags: ["-i", "--ignore-environment"], values: ["-u", "--unset"] }],
+  ["exec", {}],
   ["nice", { values: ["-n", "--adjustment"] }],
   ["nohup", {}],
+  ["stdbuf", { values: ["-i", "-o", "-e", "--input", "--output", "--error"] }],
   ["sudo", { flags: ["-n", "-E", "-H"], values: ["-u", "--user", "-g", "--group"] }],
   ["time", { flags: ["-p"] }],
   ["timeout", { flags: ["--preserve-status", "--foreground"], values: ["-s", "--signal", "-k", "--kill-after"] }],
-  ["xvfb-run", { flags: ["-a", "--auto-servernum"] }],
+  ["xvfb-run", { flags: ["-a", "--auto-servernum"], values: ["-s", "--server-args"] }],
 ]);
 
 function resolveProgram(word, bindings) {
@@ -188,7 +190,12 @@ function unwrap(words, bindings) {
       }
       if (wrapper.values?.includes(word)) {
         index += 2;
-      } else if (wrapper.flags?.includes(word) || (name === "env" && ASSIGNMENT.test(word))) {
+      } else if (
+        wrapper.flags?.includes(word) ||
+        (word.includes("=") && wrapper.values?.includes(word.split("=", 1)[0])) ||
+        (name === "stdbuf" && /^-[ioe].+/.test(word)) ||
+        (name === "env" && ASSIGNMENT.test(word))
+      ) {
         index++;
       } else {
         break;
@@ -208,13 +215,15 @@ function* slicerInvocations(command, inherited = new Map(), depth = 0) {
   for (const words of simpleCommands(command)) {
     let index = 0;
     while (SHELL_KEYWORD.test(words[index] || "")) index++;
+    const exporting = words[index] === "export";
+    if (exporting) index++;
     const local = new Map(bindings);
     for (; index < words.length; index++) {
       const assignment = words[index].match(ASSIGNMENT);
       if (!assignment) break;
       local.set(assignment[1], resolveProgram(assignment[2], local));
     }
-    if (index === words.length) {
+    if (exporting || index === words.length) {
       for (const [name, value] of local) bindings.set(name, value);
       continue;
     }
@@ -222,12 +231,13 @@ function* slicerInvocations(command, inherited = new Map(), depth = 0) {
     const [word = "", ...args] = unwrap(words.slice(index), local);
     const program = resolveProgram(word, local);
     const name = appName(program);
-    if (name === "bash" || name === "sh") {
+    if (name === "bash" || name === "sh" || name === "zsh") {
       if (/^-[eiluxv]*c$/.test(args[0] || "") && args[1]) {
         yield* slicerInvocations(args[1], local, depth + 1);
       }
-    } else if (name === "flatpak" && args[0] === "run" && isSlicerId(args[1] || "")) {
-      yield args.slice(2);
+    } else if (name === "flatpak" && args[0] === "run") {
+      const target = args.findIndex((arg, position) => position > 0 && !arg.startsWith("-"));
+      if (target >= 0 && isSlicerId(args[target])) yield args.slice(target + 1);
     } else if (name === "open") {
       const delimiter = args.indexOf("--args");
       const openArgs = delimiter < 0 ? args : args.slice(0, delimiter);

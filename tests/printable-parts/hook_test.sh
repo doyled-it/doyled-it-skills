@@ -246,6 +246,31 @@ assert_deny "sh command string checks its mesh" "$out"
 out=$(run_hook "$TMP" 'sh -c "echo orca-slicer part.stl"')
 assert_allow "shell command string that only mentions the slicer is ignored" "$out"
 
+out=$(run_hook "$TMP" 'flatpak run com.orcaslicer.OrcaSlicer part.stl')
+assert_deny "OrcaSlicer Flatpak ID from print3d checks its mesh" "$out"
+
+out=$(run_hook "$TMP" 'flatpak run --filesystem=home io.github.softfever.OrcaSlicer part.stl')
+assert_deny "slicer Flatpak with options before the ID checks its mesh" "$out"
+
+out=$(run_hook "$TMP" 'flatpak run --filesystem=home org.example.Viewer io.github.softfever.OrcaSlicer part.stl')
+assert_allow "slicer name in another Flatpak app argument is ignored" "$out"
+
+out=$(run_hook "$TMP" 'export ORCA=/Applications/OrcaSlicer.app/Contents/MacOS/OrcaSlicer; "$ORCA" part.stl')
+assert_deny "slicer assigned with export is checked" "$out"
+
+out=$(run_hook "$TMP" 'export ORCA=cat; "$ORCA" --slice part.stl')
+assert_allow "exported nonslicer assignment is ignored" "$out"
+
+for command in 'exec orca-slicer' 'stdbuf -oL orca-slicer' \
+  'timeout --kill-after=5 600 orca-slicer' \
+  'xvfb-run --server-args="-screen 0 1024x768x24" orca-slicer'; do
+  out=$(run_hook "$TMP" "$command part.stl")
+  assert_deny "$command checks its mesh" "$out"
+done
+
+out=$(run_hook "$TMP" 'zsh -c "orca-slicer part.stl"')
+assert_deny "zsh command string checks its mesh" "$out"
+
 echo
 if [ "$fail" -ne 0 ]; then
   echo "HOOK TEST FAILED: $fail failed, $pass passed"
