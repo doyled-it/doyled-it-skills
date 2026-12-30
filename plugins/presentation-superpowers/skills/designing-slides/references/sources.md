@@ -192,7 +192,7 @@ labelled "proposed".
 ### 15. Consistent visual grammar
 
 - Evidence strength: practitioner. One color means one thing across the deck,
-  one chart type per comparison, fixed positions for title, evidence and
+  one chart type per comparison, fixed positions for title, evidence, and
   takeaway. Knaflic and Tufte small multiples (background, not
   re-verified).
 

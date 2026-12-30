@@ -1,4 +1,4 @@
 [package]
 name = "presentation-superpowers"
-version = "0.2.2"
+version = "0.2.3"
 description = "Build and review PowerPoint decks for non-specialists, with an approved storyboard, slide design guidance, linting, rendering, and an independent cold read. Start with the building-presentations skill."

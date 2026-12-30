@@ -67,7 +67,7 @@ holds.
 | Dashboard-style row of oversized stat tiles of equal weight | Practitioner (Plus AI) | One number that carries the claim, large, with the reason beside it |
 | Warm cream background with muted red accents; "mid-palette" colors; gradient title slides | Practitioner (Plus AI, 2Slides, Superdots) | Use the organization template's palette. No gradients |
 | Row of three evenly sized icon cards; generic icons (lightbulb, handshake, gear); one icon style used identically throughout | Practitioner (Superdots, 2Slides) | Drop the icons; use a real screenshot, chart, or diagram when a visual is needed |
-| Glossy 3D, over-saturated or teal-and-orange images; too-perfect stock photos; decorative visuals that carry no information | Practitioner (2Slides, Superdots) | No decoration; Mayer coherence says cut material that does not help the point |
+| Glossy 3D, over-saturated, or teal-and-orange images; too-perfect stock photos; decorative visuals that carry no information | Practitioner (2Slides, Superdots) | No decoration; Mayer coherence says cut material that does not help the point |
 | Dramatic fly-in animations; inconsistent footers | Practitioner (Superdots, 2Slides) | No animation; footers come from the layout, never from the slide |
 | Emoji bullets | Judgment (the house rule; no source found as a named tell) | Never use emoji; the linter fails them (`emoji`) |
 

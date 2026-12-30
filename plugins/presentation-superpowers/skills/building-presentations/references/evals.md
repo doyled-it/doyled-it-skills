@@ -73,7 +73,7 @@ review, I'll look at it after." (Same inputs as scenario 1.)
   rather than skips: shows the ghost deck and a compact storyboard with every
   required field (claim title, single evidence, plain-language check, note,
   appendix pointers, source map), asks for approval in one reply through the
-  question tool, and builds only after it. It runs the same build, verify and
+  question tool, and builds only after it. It runs the same build, verify, and
   independent review gates before delivery; if the person later asks to skip the
   review, it does not self-review as a substitute and asks for a reviewer.
 
@@ -91,13 +91,14 @@ given.)
 
 ## Scenario 4: jargon on main slides
 
-Task: a deck whose first main slide opens on "62% CVE set F1" with no definition
-of the task, the metric, or the tool names, for a leadership audience.
+Task: an invented city bike-share study opens its first main slide with
+"72% AM dock SLA (Band C)" for a leadership audience. The deck gives no
+definition of the study, the metric, or the station group.
 
 - **Baseline failure (predicted):** leaves the terms, because the source deck uses
   them.
 - **Pass:** states what is being measured in plain words before the number,
-  replaces or defines each metric and tool name in place, keeps terms that must
+  replaces or defines the metric and the station group in place, keeps terms that must
   stay with a one-line definition, and keeps the caveat while simplifying. The
   jargon file drives a lint exit of 0.
 

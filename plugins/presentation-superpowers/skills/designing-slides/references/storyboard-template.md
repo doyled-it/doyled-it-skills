@@ -53,7 +53,7 @@ Column rules:
 - **Plain-language check**: every term of art, acronym, metric name, and tool
   name on the slide, and for each the plain words that define or replace it.
 - **Speaker note** covers what is said, where each number comes from, the exact
-  caveat and any next step the presenter intends to state.
+  caveat, and any next step the presenter intends to state.
 - **Appendix slides it points to**: the backup slides that hold the method and
   the detail for this claim, by appendix number.
 
@@ -117,12 +117,12 @@ alignment, technical approach, findings, and limitations." The audience is
 leadership who do not know the task. Main slides, one per mandated topic:
 
 ```
-1. Mission alignment / Reviewers need to find known flaws without source code.
-2. Technical approach / We tested each model on the same programs.
-3. Findings / The best model named half the known flaws.
-4. Limitations / The benchmark needs verified answers before release.
+1. Mission alignment / Riders need open docks at morning commuter stations.
+2. Technical approach / We counted open docks at each station before 9 a.m.
+3. Findings / The busiest stations had no open docks on most mornings.
+4. Limitations / The study covered weekdays during one month.
 ```
 
-The labels match the invitation. The bodies show the grading method, the
-comparison with a typical model and the limits that support the recommendation.
+The labels match the invitation. The bodies show the counting method, the
+comparison across stations, and the limits of the study.
 Put supporting detail behind the "Appendix" divider, ordered by question.

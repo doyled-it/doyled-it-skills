@@ -62,7 +62,7 @@ named, and this workflow is the one that owns the deck's thinking and checks.
 - The time slot and whether interruptions are expected (they make the appendix
   the answer sheet).
 - Any prescribed structure: the exact slides or topics the meeting mandates,
-  their order and their count. A mandated structure fixes the number of main
+  their order, and their count. A mandated structure fixes the number of main
   slides.
 - The template deck whose masters and layouts to reuse (a path), or none.
 - The source for every number (reviewed files or runs), and the list of terms of
@@ -159,7 +159,7 @@ dropped without the person's agreement.
    LibreOffice substitutes fonts, so text fit is trustworthy only for Arial,
    Calibri, Cambria, Times New Roman, and Courier New.
 3. Inspect every slide image, not a sample. For each slide, by PowerPoint slide
-   number, record text fit, overlap, contrast, label readability, the source line
+   number, record text fit, overlap, contrast, label readability, the source line,
    and agreement with the storyboard. Keep the record as a table. For a projected
    deck, a timed glance from a distance is an optional extra check.
 4. If rendering is not possible, say so, name what was not inspected, and do not
@@ -172,7 +172,7 @@ number.
 **Phase 5, Review.** Use `reviewing-presentations`. An independent reviewer reads
 the deck cold as the stated audience persona. The reviewer is a subagent or worker
 that did not build the deck and is given the file, the intake record, the approved
-storyboard and the source list, but not the builder's reasoning or verification
+storyboard, and the source list, but not the builder's reasoning or verification
 record. The builder never self-reviews as a substitute; if no independent reviewer
 can be started, ask the person to arrange one.
 Gate: the verdict is PASS. On CHANGES_REQUIRED, verify proposed fixes and any
