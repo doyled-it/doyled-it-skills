@@ -1,0 +1,9 @@
+[package]
+name = "model-guard"
+version = "1.0.1"
+description = "An opt-in Agent tool hook that blocks configured subagent models and suggests allowed choices."
+
+# The hook checks stdin and writes its decision to stdout.
+[hooks."hooks/hooks.json:pre_tool_use:0:0"]
+exec = ["sh", "cat", "node"]
+env = ["BUDGET_GUARD_BLOCKED_MODELS"]

@@ -136,6 +136,16 @@
       ]
     },
     {
+      "description": "An opt-in Agent tool hook that blocks configured subagent models and suggests allowed choices.",
+      "name": "model-guard",
+      "source": "./plugins/model-guard"
+    },
+    {
+      "description": "Preview and confirm cleanup of finished Orca worktrees, or move long-running Orca orchestrators to fresh sessions.",
+      "name": "orca-housekeeping",
+      "source": "./plugins/orca-housekeeping"
+    },
+    {
       "name": "presentation-superpowers",
       "dependencies": [
         "nonfiction-superpowers"

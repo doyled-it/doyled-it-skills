@@ -37,6 +37,12 @@ path = "plugins/skill-craft"
 path = "plugins/workspace-skills"
 
 [[marketplace.plugin]]
+path = "plugins/model-guard"
+
+[[marketplace.plugin]]
+path = "plugins/orca-housekeeping"
+
+[[marketplace.plugin]]
 path = "plugins/presentation-superpowers"
 
 [[marketplace.plugin]]

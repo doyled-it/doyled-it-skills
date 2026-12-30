@@ -135,6 +135,30 @@
     },
     {
       "category": "Productivity",
+      "name": "model-guard",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/model-guard",
+        "source": "local"
+      }
+    },
+    {
+      "category": "Productivity",
+      "name": "orca-housekeeping",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/orca-housekeeping",
+        "source": "local"
+      }
+    },
+    {
+      "category": "Productivity",
       "name": "presentation-superpowers",
       "policy": {
         "authentication": "ON_INSTALL",

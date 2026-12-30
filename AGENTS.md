@@ -121,6 +121,11 @@
   no ref, sha or version. A cycle fails installs, so a mention that would close one is an
   `optional` entry with a reason in `tests/fixtures/dependency-policy.json`. Keep
   `scripts/plugin-set.cjs --json` stable: the installer reads it for Codex.
+- Keep `model-guard` opt-in and hook-only. Its Agent model check fails open
+  and uses only stdin, stdout, and `BUDGET_GUARD_BLOCKED_MODELS`.
+- In `orca-worktree-cleanup`, present a dry run and obtain explicit approval
+  before applying worktree cleanup. Keep both `orca-housekeeping` skills' tests
+  on mocked Orca calls, and store evals under each skill's `references/`.
 - Keep `presentation-superpowers` fixtures synthetic and run its checks with uv
   through `tests/presentation_test.sh`. The linter tracks the prose
   skill's banned-word list. Use the optional pptx skill by name when installed.
