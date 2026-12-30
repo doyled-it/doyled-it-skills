@@ -43,6 +43,9 @@ path = "plugins/model-guard"
 path = "plugins/orca-housekeeping"
 
 [[marketplace.plugin]]
+path = "plugins/presentation-superpowers"
+
+[[marketplace.plugin]]
 name = "superpowers"
 git = "https://github.com/obra/superpowers.git"
 unpinned = true
