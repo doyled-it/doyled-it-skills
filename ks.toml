@@ -34,6 +34,15 @@ path = "plugins/interface-craft"
 path = "plugins/skill-craft"
 
 [[marketplace.plugin]]
+path = "plugins/model-guard"
+
+[[marketplace.plugin]]
+path = "plugins/orca-housekeeping"
+
+[[marketplace.plugin]]
+path = "plugins/presentation-superpowers"
+
+[[marketplace.plugin]]
 name = "superpowers"
 git = "https://github.com/obra/superpowers.git"
 rev = "522986dabe61efd8bee711a6ffe30df679cf6195"

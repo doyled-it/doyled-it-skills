@@ -119,6 +119,24 @@
       "source": "./plugins/skill-craft"
     },
     {
+      "description": "An opt-in Agent tool hook that blocks configured subagent models and suggests allowed choices.",
+      "name": "model-guard",
+      "source": "./plugins/model-guard"
+    },
+    {
+      "description": "Preview and confirm cleanup of finished Orca worktrees, or move long-running Orca orchestrators to fresh sessions.",
+      "name": "orca-housekeeping",
+      "source": "./plugins/orca-housekeeping"
+    },
+    {
+      "name": "presentation-superpowers",
+      "dependencies": [
+        "nonfiction-superpowers"
+      ],
+      "description": "Build and review PowerPoint decks for non-specialists, with an approved storyboard, slide design guidance, linting, rendering, and an independent cold read. Start with the building-presentations skill.",
+      "source": "./plugins/presentation-superpowers"
+    },
+    {
       "name": "superpowers",
       "description": "An agentic skills framework and software development methodology: planning, TDD, debugging and collaboration workflows. Pinned to a commit from upstream (obra/superpowers) so doyled-it plugins can depend on it.",
       "category": "development",

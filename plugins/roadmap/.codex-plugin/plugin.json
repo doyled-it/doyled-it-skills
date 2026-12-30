@@ -3,5 +3,5 @@
   "hooks": "./hooks/hooks.json",
   "name": "roadmap",
   "skills": "./skills/",
-  "version": "1.5.4"
+  "version": "1.6.3"
 }

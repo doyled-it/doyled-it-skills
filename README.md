@@ -41,6 +41,18 @@ Type skills:
 For an interactive data-story site, run `writing-nonfiction` for the research and words and
 `superpowers` for the build if installed, with one brief.
 
+### presentation-superpowers
+
+Build PowerPoint decks for non-specialists. Start with **building-presentations**
+to capture the audience and decision, get storyboard approval, and verify the
+finished deck. Use **designing-slides** to shape the evidence, claim titles, and
+speaker notes. **reviewing-presentations** checks what a cold reader takes away
+and traces slide numbers to their sources.
+
+The workflow uses the pptx skill if installed and falls back to python-pptx.
+The linter checks titles, density, notes, sources, and repeated phrasing.
+LibreOffice and Poppler render the deck for slide-by-slide inspection.
+
 ## Development
 
 The **development-loop** skill coordinates feature work with the upstream
@@ -155,7 +167,9 @@ writer labels. It works offline with built-in geometric marks, and
 `--author-icon-dir` opts into local SVG overlays. A roadmap can record shared
 ownership and coordinator hierarchy. Sync reads configured Orca runs and
 reports task coverage and timestamped worker activity. The skill covers
-root-only canonical writes, area deltas and preview reuse in Orca. See the
+root-only canonical writes, area deltas, and preview reuse in Orca. Its
+[branch map guide](plugins/roadmap/skills/roadmap/references/branch-map.md) and
+template show how active, superseded, and proposed branches relate. See the
 [command reference](plugins/roadmap/skills/roadmap/references/commands.md) and
 [coordination guide](plugins/roadmap/skills/roadmap/references/coordination.md).
 
@@ -237,6 +251,14 @@ the checks in the host repo's CI. The hook is Claude Code only; the hard per-com
 gate is unavailable on Codex, opencode, and other runtimes, which get the soft layer
 and the CI layer. The hook fails open on any error, never wedging an unrelated session.
 
+## Orca maintenance
+
+The opt-in **orca-housekeeping** plugin provides two skills.
+**orca-worktree-cleanup** previews finished worktrees and asks for confirmation
+before removing them. **orca-orchestrator-handoff** moves long-running Orca
+orchestrators to fresh sessions and checks when a handoff is due. The handoff
+requires Claude Code.
+
 ## Tabletop
 
 ### dungeon-master-loop
@@ -300,6 +322,14 @@ For example, in Claude Code:
 /plugin install claude-md-management@doyled-it-skills
 ```
 
+### model-guard
+
+An opt-in PreToolUse hook for Claude Code's `Agent` tool. It blocks `opus`,
+`fable`, and matching model IDs by default. Set
+`BUDGET_GUARD_BLOCKED_MODELS` to a space-separated list to replace the defaults.
+Use `*` at the end of an entry to match a prefix. The hook requires Node.js,
+works only in Claude Code, and fails open.
+
 ## Install with native plugins
 
 For modern Claude Code and Codex, prefer
@@ -317,6 +347,7 @@ them with it:
 /plugin install development-loop@doyled-it-skills
 /plugin install roadmap@doyled-it-skills
 /plugin install nonfiction-superpowers@doyled-it-skills
+/plugin install presentation-superpowers@doyled-it-skills
 /plugin install printable-parts@doyled-it-skills
 /plugin install interface-craft@doyled-it-skills
 /plugin install skill-craft@doyled-it-skills
