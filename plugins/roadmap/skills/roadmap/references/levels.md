@@ -208,6 +208,7 @@ the user raises it. When one epic finishes, level 1 starts the next ready one.
 ## Hand off
 
 A long context hands off to a fresh session at its own level through
-`orca-housekeeping`. The canonical roadmap pointer, the pending records and the
-recorded `orchestration.levels` travel with the handoff. The new session reuses
-them, keeps the same level's duties, and does not ask the level question again.
+`orca-orchestrator-handoff` when installed. The canonical roadmap pointer, the
+pending records, and the recorded `orchestration.levels` travel with the
+handoff. The new session reuses them, keeps the same level's duties, and
+does not ask the level question again.

@@ -122,7 +122,7 @@ the agreed version.
 Start with the canonical path and preview, the latest drift report, active and
 ready issues, blockers and open gates. Include source and evidence identities
 such as issue link, reviewed revision, Run and task, and artifact paths. Keep
-the original failures and regression evidence accessible.
+the original failures and regression evidence accessible. When branches and merge requests are hard to follow, [draw a branch map](references/branch-map.md).
 
 ## Write the timeline
 

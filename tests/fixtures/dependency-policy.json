@@ -102,6 +102,11 @@
       "plugin": "nonfiction-superpowers",
       "name": "superpowers:brainstorming",
       "reason": "An optional writing workflow integration, used only if installed"
+    },
+    {
+      "plugin": "roadmap",
+      "name": "orca-orchestrator-handoff",
+      "reason": "the Orca handoff reference points to an independently installed maintenance skill outside the roadmap workflow"
     }
   ]
 }

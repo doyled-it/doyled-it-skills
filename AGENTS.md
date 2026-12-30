@@ -124,3 +124,19 @@
   `scripts/plugin-set.cjs --json` stable: the installer reads it for Codex.
 - Keep the printable-parts hook read grant scoped to the working directory. Skip mesh
   paths outside it, including symlinks whose targets are outside it.
+- Keep `model-guard` opt-in and hook-only. Its Agent model check fails open
+  and uses only stdin, stdout, and `BUDGET_GUARD_BLOCKED_MODELS`.
+- In `orca-worktree-cleanup`, present a dry run and obtain explicit approval
+  before applying worktree cleanup. Keep both `orca-housekeeping` skills' tests
+  on mocked Orca calls, and store evals under each skill's `references/`.
+- Keep `presentation-superpowers` fixtures synthetic and run its checks with uv
+  through `tests/presentation_test.sh`. The linter tracks the prose
+  skill's banned-word list. Use the optional pptx skill by name when installed.
+- Keep PowerPoint linter thresholds labeled with a source or "proposed". Refer
+  to the pptx skill by name and never copy its text or code. Keep one-clause
+  titles and separate topic labels consistent across the presentation skills
+  and storyboard template. The cold reader records the conclusion before
+  opening the storyboard.
+- Consult presentation evals at
+  `plugins/presentation-superpowers/skills/building-presentations/references/evals.md`
+  when revising the plugin. Keep the eval link out of the skill body.
