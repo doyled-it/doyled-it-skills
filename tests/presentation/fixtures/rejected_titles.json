@@ -1,0 +1,14 @@
+[
+  {
+    "title": "Defenders need to find security flaws hidden in programs without source code, so we tested whether AI can."
+  },
+  {
+    "title": "We gave twenty AI models the same 240 open-source programs and graded every answer against known facts."
+  },
+  {
+    "title": "AI usually names the software in a program, but far less often its exact version, flaws or location."
+  },
+  {
+    "title": "The benchmark is ready for the shared catalog because it is sound, shows a real gap and runs easily."
+  }
+]

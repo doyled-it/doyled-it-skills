@@ -1,0 +1,22 @@
+{
+  "author": {
+    "name": "doyled-it"
+  },
+  "keywords": [
+    "presentations",
+    "powerpoint",
+    "pptx",
+    "slides",
+    "storyboard",
+    "briefing",
+    "review",
+    "plain-language",
+    "workflow"
+  ],
+  "dependencies": [
+    "nonfiction-superpowers"
+  ],
+  "description": "Build and review PowerPoint decks for non-specialists, with an approved storyboard, slide design guidance, linting, rendering, and an independent cold read. Start with the building-presentations skill.",
+  "name": "presentation-superpowers",
+  "version": "0.2.1"
+}

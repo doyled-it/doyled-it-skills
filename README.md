@@ -41,6 +41,18 @@ Type skills:
 For an interactive data-story site, run `writing-nonfiction` for the research and words and
 `superpowers` for the build, with one brief.
 
+### presentation-superpowers
+
+Build PowerPoint decks for non-specialists. Start with **building-presentations**
+to capture the audience and decision, get storyboard approval, and verify the
+finished deck. Use **designing-slides** to shape the evidence, claim titles, and
+speaker notes. **reviewing-presentations** checks what a cold reader takes away
+and traces slide numbers to their sources.
+
+The workflow uses the pptx skill if installed and falls back to python-pptx.
+The linter checks titles, density, notes, sources, and repeated phrasing.
+LibreOffice and Poppler render the deck for slide-by-slide inspection.
+
 ## Development
 
 The **development-loop** skill coordinates feature work with the upstream
@@ -321,6 +333,7 @@ them with it:
 /plugin install development-loop@doyled-it-skills
 /plugin install roadmap@doyled-it-skills
 /plugin install nonfiction-superpowers@doyled-it-skills
+/plugin install presentation-superpowers@doyled-it-skills
 /plugin install printable-parts@doyled-it-skills
 /plugin install interface-craft@doyled-it-skills
 /plugin install skill-craft@doyled-it-skills

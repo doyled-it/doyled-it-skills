@@ -134,6 +134,18 @@
       }
     },
     {
+      "category": "Productivity",
+      "name": "presentation-superpowers",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/presentation-superpowers",
+        "source": "local"
+      }
+    },
+    {
       "category": "development",
       "name": "superpowers",
       "policy": {
