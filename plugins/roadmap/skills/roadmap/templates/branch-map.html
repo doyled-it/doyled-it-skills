@@ -31,6 +31,7 @@ h1{font-size:22px;margin:0 0 4px}
 .legend span{display:inline-flex;align-items:center;gap:8px}
 .legend svg{flex:none}
 .wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:8px 4px}
+.wrap:focus,.wrap:focus-visible{outline:2px solid var(--main);outline-offset:2px}
 .wrap svg{display:block;min-width:980px;width:100%;height:auto}
 text{fill:var(--fg);font-family:inherit}
 .name{font-size:14px;font-weight:650}
@@ -63,8 +64,8 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace}
   <span><svg width="40" height="12"><line x1="2" y1="6" x2="32" y2="6" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M32 1 L40 6 L32 11 Z" fill="currentColor"/></svg>Merge request (!12 or #12)</span>
 </div>
 
-<div class="wrap">
-<svg viewBox="0 0 1100 600" role="img" aria-label="Git branch diagram of main, an integration branch, three merge requests, a local branch and a proposed branch">
+<div class="wrap" role="region" aria-label="Branch diagram" tabindex="0">
+<svg viewBox="0 0 1100 600" role="img" aria-label="Git branch diagram of main, an integration branch, three merge requests, a local branch, and a proposed branch">
 <defs>
   <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--fg)"/></marker>
   <marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--proposed)"/></marker>
@@ -125,7 +126,7 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace}
 <text x="470" y="168" class="note">19 commits, clean history</text>
 <text x="770" y="168" class="note">9f8e7d6 · today</text>
 <line x1="920" y1="180" x2="958" y2="121" stroke="var(--fg)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)"/>
-<text x="936" y="160" class="tag">!17</text>
+<text x="950" y="160" class="tag">!17</text>
 <text x="936" y="174" class="note">CI running</text>
 
 <!-- ===== proposed branch ===== -->

@@ -22,7 +22,7 @@ git branch --list --format='%(refname:short) %(upstream)'  # local-only work
 ```
 
 From the forge, take each merge request's number, source, target, draft flag,
-and latest pipeline status (`glab mr view`, `gh pr view` or the API). Check
+and latest pipeline status (`glab mr view`, `gh pr view`, or the API). Check
 ancestry between every pair of branches that appear together: whether one
 branch contains another decides where its lane forks.
 
