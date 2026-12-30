@@ -26,7 +26,8 @@
       "print3d",
       "render",
       "robot-simulation",
-      "sendcutsend"
+      "sendcutsend",
+      "implicits"
     ]
   },
   "ambiguousNames": {
@@ -73,11 +74,6 @@
       "reason": "named as an example of how the loop is built, never invoked"
     },
     {
-      "plugin": "printable-parts",
-      "name": "nonfiction-superpowers",
-      "reason": "a path to a hook file used as a design pattern, not a skill invocation"
-    },
-    {
       "plugin": "interface-craft",
       "name": "writing-nonfiction",
       "reason": "offered as one example of a prose skill to pair with, never required"
@@ -96,6 +92,16 @@
       "plugin": "skill-craft",
       "name": "stress-test",
       "reason": "the generic phrase 'stress-test step' in a skill type description, not the plugin"
+    },
+    {
+      "plugin": "nonfiction-superpowers",
+      "name": "superpowers",
+      "reason": "An optional writing workflow integration, used only if installed"
+    },
+    {
+      "plugin": "nonfiction-superpowers",
+      "name": "superpowers:brainstorming",
+      "reason": "An optional writing workflow integration, used only if installed"
     },
     {
       "plugin": "roadmap",

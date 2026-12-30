@@ -13,10 +13,7 @@
         "name": "doyled-it"
       },
       "category": "writing",
-      "source": "./plugins/nonfiction-superpowers",
-      "dependencies": [
-        "superpowers"
-      ]
+      "source": "./plugins/nonfiction-superpowers"
     },
     {
       "name": "codegraph",
@@ -118,24 +115,6 @@
       "source": "./plugins/skill-craft"
     },
     {
-      "name": "workspace-skills",
-      "description": "Development tools that no other doyled-it plugin needs, pulled in as live dependencies: CLAUDE.md management, Claude Security, code review, code simplifier, MCP server development, and Pyright and TypeScript language servers. Holds no skills of its own.",
-      "author": {
-        "name": "doyled-it"
-      },
-      "category": "development",
-      "source": "./plugins/workspace-skills",
-      "dependencies": [
-        "claude-md-management",
-        "claude-security",
-        "code-review",
-        "code-simplifier",
-        "mcp-server-dev",
-        "pyright-lsp",
-        "typescript-lsp"
-      ]
-    },
-    {
       "description": "An opt-in Agent tool hook that blocks configured subagent models and suggests allowed choices.",
       "name": "model-guard",
       "source": "./plugins/model-guard"
@@ -155,90 +134,99 @@
     },
     {
       "name": "superpowers",
-      "description": "An agentic skills framework and software development methodology: planning, TDD, debugging and collaboration workflows. Re-exported live from upstream (obra/superpowers) so doyled-it plugins can depend on it.",
+      "description": "An agentic skills framework and software development methodology: planning, TDD, debugging and collaboration workflows. Pinned to a commit from upstream (obra/superpowers) so doyled-it plugins can depend on it.",
       "category": "development",
       "source": {
         "source": "url",
-        "url": "https://github.com/obra/superpowers.git"
+        "url": "https://github.com/obra/superpowers.git",
+        "sha": "522986dabe61efd8bee711a6ffe30df679cf6195"
       }
     },
     {
       "name": "text-to-cad",
-      "description": "Local workflows for generating 3D models as STEP, GLB, STL or 3MF, drawings and fabrication checks. Re-exported live from upstream (earthtojake/text-to-cad) for printable-parts.",
+      "description": "Local workflows for generating 3D models as STEP, GLB, STL or 3MF, drawings and fabrication checks. Pinned to a commit from upstream (earthtojake/text-to-cad) for printable-parts.",
       "category": "fabrication",
       "source": {
         "source": "url",
-        "url": "https://github.com/earthtojake/text-to-cad.git"
+        "url": "https://github.com/earthtojake/text-to-cad.git",
+        "sha": "411d5af5c48457e369dba503c312a119998e929f"
       }
     },
     {
       "name": "claude-md-management",
-      "description": "Audit and improve CLAUDE.md files and capture session learnings. Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
+      "description": "Audit and improve CLAUDE.md files and capture session learnings. Pinned to a commit from anthropics/claude-plugins-official.",
       "category": "productivity",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/anthropics/claude-plugins-official.git",
-        "path": "plugins/claude-md-management"
+        "path": "plugins/claude-md-management",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
       }
     },
     {
       "name": "claude-security",
-      "description": "Scan code for vulnerabilities, triage findings and suggest patches. Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
+      "description": "Scan code for vulnerabilities, triage findings and suggest patches. Pinned to a commit from anthropics/claude-plugins-official.",
       "category": "security",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/anthropics/claude-plugins-official.git",
-        "path": "plugins/claude-security"
+        "path": "plugins/claude-security",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
       }
     },
     {
       "name": "code-review",
-      "description": "Automated pull request review with multiple agents. Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
+      "description": "Automated pull request review with multiple agents. Pinned to a commit from anthropics/claude-plugins-official.",
       "category": "productivity",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/anthropics/claude-plugins-official.git",
-        "path": "plugins/code-review"
+        "path": "plugins/code-review",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
       }
     },
     {
       "name": "code-simplifier",
-      "description": "An agent that simplifies and refines code while preserving behavior. Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
+      "description": "An agent that simplifies and refines code while preserving behavior. Pinned to a commit from anthropics/claude-plugins-official.",
       "category": "productivity",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/anthropics/claude-plugins-official.git",
-        "path": "plugins/code-simplifier"
+        "path": "plugins/code-simplifier",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
       }
     },
     {
       "name": "mcp-server-dev",
-      "description": "Skills for designing and building MCP servers and MCP apps. Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
+      "description": "Skills for designing and building MCP servers and MCP apps. Pinned to a commit from anthropics/claude-plugins-official.",
       "category": "development",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/anthropics/claude-plugins-official.git",
-        "path": "plugins/mcp-server-dev"
+        "path": "plugins/mcp-server-dev",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
       }
     },
     {
       "name": "pyright-lsp",
-      "description": "Python language server (Pyright) for type checking and code intelligence. Needs pyright-langserver on PATH. Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
+      "description": "Python language server (Pyright) for type checking and code intelligence. Needs pyright-langserver on PATH. Pinned to a commit from anthropics/claude-plugins-official.",
       "category": "development",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/anthropics/claude-plugins-official.git",
-        "path": "plugins/pyright-lsp"
+        "path": "plugins/pyright-lsp",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
       }
     },
     {
       "name": "typescript-lsp",
-      "description": "TypeScript and JavaScript language server. Needs typescript-language-server on PATH. Re-exported live from anthropics/claude-plugins-official for workspace-skills.",
+      "description": "TypeScript and JavaScript language server. Needs typescript-language-server on PATH. Pinned to a commit from anthropics/claude-plugins-official.",
       "category": "development",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/anthropics/claude-plugins-official.git",
-        "path": "plugins/typescript-lsp"
+        "path": "plugins/typescript-lsp",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
       }
     }
   ]

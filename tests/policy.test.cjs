@@ -154,8 +154,8 @@ test('development loop fits ceremony to risk, routes programs to levels and sand
 
 test('changed plugins invalidate known installed caches', () => {
   for (const [name, version] of [
-    ['codegraph', '1.2.2'], ['development-loop', '1.8.0'], ['cross-repo-completeness', '1.2.0'],
-    ['roadmap', '1.6.1'],
+    ['codegraph', '1.2.3'], ['development-loop', '1.8.1'], ['cross-repo-completeness', '1.2.1'],
+    ['roadmap', '1.6.2'],
   ]) assert.equal(JSON.parse(read(`plugins/${name}/.claude-plugin/plugin.json`)).version, version);
 });
 
@@ -186,7 +186,7 @@ test('llm-feature-loop is a skill of the development-loop plugin, not a plugin',
   assert.ok(!marketplace().plugins.some(({ name }) => name === 'llm-feature-loop'));
   const entry = marketplace().plugins.find(({ name }) => name === 'development-loop');
   const plugin = JSON.parse(read('plugins/development-loop/.claude-plugin/plugin.json'));
-  assert.equal(plugin.version, '1.8.0');
+  assert.equal(plugin.version, '1.8.1');
   assert.equal(entry.description, plugin.description);
   assert.ok(!(plugin.dependencies ?? []).includes('llm-feature-loop'));
   assert.match(read('plugins/development-loop/skills/development-loop/SKILL.md'),
@@ -283,7 +283,7 @@ test('printable-parts: marketplace entry and plugin metadata are consistent', ()
   assert.equal(entry.source, './plugins/printable-parts');
   const plugin = ppPlugin();
   assert.equal(plugin.name, 'printable-parts');
-  assert.equal(plugin.version, '1.3.1');
+  assert.equal(plugin.version, '1.3.4');
   // Description consistent across the two manifests (AGENTS.md requirement).
   assert.equal(plugin.description, entry.description);
   assert.match(plugin.description, /text-to-cad/u);
@@ -453,6 +453,7 @@ test('roadmap: references are linked one level deep and exist', () => {
 test('roadmap: the skill is generic, with no project specifics', () => {
   for (const file of walkFiles('plugins/roadmap')) {
     if (/__pycache__/u.test(file)) continue;
+    if (path.basename(file) === 'LICENSE') continue;
     assert.doesNotMatch(read(file), /\b(?:ep2p|irmbpmn|mdoyle|CDP|gemma|Gantry|Michael)\b/u, `project specific text in ${file}`);
   }
 });
@@ -577,7 +578,7 @@ test('nonfiction-superpowers: manifests agree and the version is bumped', () => 
   const entry = marketplace().plugins.find((p) => p.name === 'nonfiction-superpowers');
   assert.ok(entry, 'nonfiction-superpowers missing from marketplace.json');
   const plugin = nfPlugin();
-  assert.equal(plugin.version, '2.0.0');
+  assert.equal(plugin.version, '2.0.1');
   assert.equal(plugin.description, entry.description);
   assert.match(plugin.description, /writing-software-docs/u);
 });
@@ -643,9 +644,10 @@ test('nonfiction-superpowers: reviewers stay independent and may find nothing', 
   assert.match(text, /not independent/u);
 });
 
-test('nonfiction-superpowers: hook, README and writing-nonfiction route software docs', () => {
-  const hook = read('plugins/nonfiction-superpowers/hooks/session-start');
-  assert.match(hook, /software documentation[^.]*changelogs[^.]*writing-software-docs/u);
+test('nonfiction-superpowers: routing works without a startup hook', () => {
+  const codex = JSON.parse(read('plugins/nonfiction-superpowers/.codex-plugin/plugin.json'));
+  assert.equal(codex.hooks, undefined);
+  assert.doesNotMatch(read('plugins/nonfiction-superpowers/ks.toml'), /^\[hooks\./mu);
   const readme = read('README.md');
   assert.match(readme, /software documentation[^.]*start\s+with\s+\*\*writing-software-docs\*\*/iu);
   const wn = read('plugins/nonfiction-superpowers/skills/writing-nonfiction/SKILL.md');
@@ -816,7 +818,7 @@ test('skill-craft plugin is registered', () => {
   const plugin = JSON.parse(read(`${scPluginDir}/.claude-plugin/plugin.json`));
   const entry = marketplace().plugins.find(({ name }) => name === 'skill-craft');
   assert.equal(plugin.name, 'skill-craft');
-  assert.equal(plugin.version, '1.0.0');
+  assert.equal(plugin.version, '1.0.1');
   assert.equal(plugin.license, 'AGPL-3.0-only');
   assert.ok(entry, 'skill-craft missing from marketplace.json');
   assert.equal(entry.source, `./${scPluginDir}`);

@@ -39,7 +39,7 @@ Type skills:
   honest charts.
 
 For an interactive data-story site, run `writing-nonfiction` for the research and words and
-`superpowers` for the build, with one brief.
+`superpowers` for the build if installed, with one brief.
 
 ### presentation-superpowers
 
@@ -313,6 +313,23 @@ claude plugin install dungeon-master-loop@doyled-it-skills --scope project
 
 ## Workspace tools
 
+Install the workspace tools you need as individual entries. All seven come from
+`anthropics/claude-plugins-official`: `claude-md-management`, `claude-security`,
+`code-review`, `code-simplifier`, `mcp-server-dev`, `pyright-lsp`, and
+`typescript-lsp`. Put `pyright-langserver` or `typescript-language-server` on
+PATH before using the corresponding LSP plugin. For Codex, pass the desired
+names to `scripts/plugin-set.cjs`.
+
+If you installed the former `workspace-skills` bundle, uninstall
+`workspace-skills@doyled-it-skills`. Then install each of the seven plugins you
+still want by name so it stays installed when you prune unused dependencies.
+For example, in Claude Code:
+
+```
+/plugin uninstall workspace-skills@doyled-it-skills
+/plugin install claude-md-management@doyled-it-skills
+```
+
 ### model-guard
 
 An opt-in PreToolUse hook for Claude Code's `Agent` tool. It blocks `opus`,
@@ -320,19 +337,6 @@ An opt-in PreToolUse hook for Claude Code's `Agent` tool. It blocks `opus`,
 `BUDGET_GUARD_BLOCKED_MODELS` to a space-separated list to replace the defaults.
 Use `*` at the end of an entry to match a prefix. The hook requires Node.js,
 works only in Claude Code, and fails open.
-
-### workspace-skills
-
-A plugin with no skills of its own. It depends on seven upstream plugins that no other
-plugin here needs: `claude-md-management`, `claude-security`, `code-review`,
-`code-simplifier`, `mcp-server-dev`, `pyright-lsp` and `typescript-lsp`. Context7 and
-Playwright are left out on purpose (see the plugin's README). Each is a marketplace entry pointing at its upstream repository, so they
-follow upstream and install once from this marketplace (copies from `claude-plugins-official` stay separate; see the plugin's README). See the plugin's README for what each needs and for
-the Codex caveat (Codex ignores dependencies; use `scripts/plugin-set.cjs`).
-
-```
-claude plugin install workspace-skills@doyled-it-skills
-```
 
 ## Install with native plugins
 
@@ -355,16 +359,17 @@ them with it:
 /plugin install printable-parts@doyled-it-skills
 /plugin install interface-craft@doyled-it-skills
 /plugin install skill-craft@doyled-it-skills
-/plugin install workspace-skills@doyled-it-skills
+/plugin install claude-md-management@doyled-it-skills
 ```
 
 `development-loop` also brings `superpowers`, `codegraph`, `cross-repo-completeness`
 and `stress-test`; `roadmap` brings `development-loop` and `interface-craft`;
-`printable-parts` brings `text-to-cad`. Superpowers and text-to-cad are not copied: the
-marketplace lists each upstream repository as its own entry (a git source with no ref
-and no sha), so they follow upstream with no review: a broken or renamed upstream change reaches you on the next update. Claude Code updates a dependency through its own
-marketplace entry, not when its parent updates, so turn on auto-update for this
-marketplace (last reviewed 2026-12-07; the research behind this did not run auto-update). Because the same plugin reached through two marketplaces installs twice,
+`printable-parts` brings `text-to-cad`. The marketplace re-exports each upstream plugin at a pinned commit. To update a
+pin, use `git ls-remote <upstream-url> HEAD`, review the upstream changes, update
+`rev` in the root `ks.toml`, and regenerate the catalogs with `ks marketplace build`.
+Run `ks check` and `bash scripts/check.sh`, then open a PR with the new commit and
+check results. Claude Code updates a dependency through its own marketplace entry,
+so enable marketplace auto-update to receive pins after they land. Because the same plugin reached through two marketplaces installs twice,
 remove `superpowers@superpowers-marketplace` and other copies from other marketplaces
 when you switch.
 
@@ -487,5 +492,4 @@ Clause condition prepended (see the `LICENSE` file). It is non-commercial, copyl
 source-available: you may read, run, modify, and share it, and any derivative you distribute must
 stay under the same terms, but you may not sell it or offer it as a paid hosted service. The
 Commons Clause makes it deliberately not OSI open source, because an OSI license cannot forbid
-commercial use. Each plugin's `plugin.json` sets `"license": "SEE LICENSE IN LICENSE"` to point at
-these terms.
+commercial use. Where a plugin's `plugin.json` sets `"license": "SEE LICENSE IN LICENSE"` it points to a copy of these terms in that plugin.

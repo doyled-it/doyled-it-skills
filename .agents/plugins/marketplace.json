@@ -122,18 +122,6 @@
       }
     },
     {
-      "category": "development",
-      "name": "workspace-skills",
-      "policy": {
-        "authentication": "ON_INSTALL",
-        "installation": "AVAILABLE"
-      },
-      "source": {
-        "path": "./plugins/workspace-skills",
-        "source": "local"
-      }
-    },
-    {
       "category": "Productivity",
       "name": "model-guard",
       "policy": {
@@ -178,7 +166,8 @@
       },
       "source": {
         "source": "url",
-        "url": "https://github.com/obra/superpowers.git"
+        "url": "https://github.com/obra/superpowers.git",
+        "sha": "522986dabe61efd8bee711a6ffe30df679cf6195"
       }
     },
     {
@@ -190,7 +179,8 @@
       },
       "source": {
         "source": "url",
-        "url": "https://github.com/earthtojake/text-to-cad.git"
+        "url": "https://github.com/earthtojake/text-to-cad.git",
+        "sha": "411d5af5c48457e369dba503c312a119998e929f"
       }
     },
     {
@@ -203,7 +193,8 @@
       "source": {
         "path": "plugins/claude-md-management",
         "source": "git-subdir",
-        "url": "https://github.com/anthropics/claude-plugins-official.git"
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
       }
     },
     {
@@ -216,7 +207,8 @@
       "source": {
         "path": "plugins/claude-security",
         "source": "git-subdir",
-        "url": "https://github.com/anthropics/claude-plugins-official.git"
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
       }
     },
     {
@@ -229,7 +221,8 @@
       "source": {
         "path": "plugins/code-review",
         "source": "git-subdir",
-        "url": "https://github.com/anthropics/claude-plugins-official.git"
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
       }
     },
     {
@@ -242,7 +235,8 @@
       "source": {
         "path": "plugins/code-simplifier",
         "source": "git-subdir",
-        "url": "https://github.com/anthropics/claude-plugins-official.git"
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
       }
     },
     {
@@ -255,7 +249,8 @@
       "source": {
         "path": "plugins/mcp-server-dev",
         "source": "git-subdir",
-        "url": "https://github.com/anthropics/claude-plugins-official.git"
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
       }
     },
     {
@@ -268,7 +263,8 @@
       "source": {
         "path": "plugins/pyright-lsp",
         "source": "git-subdir",
-        "url": "https://github.com/anthropics/claude-plugins-official.git"
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
       }
     },
     {
@@ -281,7 +277,8 @@
       "source": {
         "path": "plugins/typescript-lsp",
         "source": "git-subdir",
-        "url": "https://github.com/anthropics/claude-plugins-official.git"
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "sha": "c9308d8f85c0dd11919e9c9620743e5246980241"
       }
     }
   ]

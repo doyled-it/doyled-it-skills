@@ -106,21 +106,24 @@
   evals for risky types, and a `skill-review` round. Any skill that does big things,
   drives complex software or changes external state must instruct a fresh
   review subagent to check its finished work, with a disclosed fallback.
-- Work on feature branches; use Conventional Commits and the owner identity Michael Doyle <michaeldoyle1994@gmail.com> (not a work or noreply address).
+- Work on feature branches and use Conventional Commits. Use Michael Doyle
+  <doyled-it@users.noreply.github.com> for commits in this public repository.
   Do not add coauthors. Remote writes require explicit user authorization.
 - Ignore `.codegraph/`, `.superpowers/` and `.worktrees/`. Do not commit
   generated designs, plans, transcripts, private configuration, or internal
   source. Keep prose free of em dashes and emoji. Update these instructions with
   new repo conventions.
-- workspace-skills does not depend on context7 or playwright: context7 needs OAuth at every
+- Keep context7 and playwright out of the marketplace and dependency graph. context7 needs OAuth at every
   startup and agentic-dev-setup replaces the thin playwright plugin with a pinned MCP server
   and retires it. Do not re-add either as an entry or dependency.
 - Plugin dependencies: a plugin that names another plugin's skill declares it in
   `dependencies` in both its plugin.json and its marketplace entry. Upstream plugins
-  are re-exported as marketplace entries named exactly as upstream's plugin.json, with
-  no ref, sha or version. A cycle fails installs, so a mention that would close one is an
+  are re-exported under their upstream manifest names and pinned by full commit in
+  the root `ks.toml`. Update a pin by PR with regenerated catalogs and check results. A cycle fails installs, so a mention that would close one is an
   `optional` entry with a reason in `tests/fixtures/dependency-policy.json`. Keep
   `scripts/plugin-set.cjs --json` stable: the installer reads it for Codex.
+- Keep the printable-parts hook read grant scoped to the working directory. Skip mesh
+  paths outside it, including symlinks whose targets are outside it.
 - Keep `model-guard` opt-in and hook-only. Its Agent model check fails open
   and uses only stdin, stdout, and `BUDGET_GUARD_BLOCKED_MODELS`.
 - In `orca-worktree-cleanup`, present a dry run and obtain explicit approval

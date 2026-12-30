@@ -96,7 +96,7 @@ brief, and say in the hand-off that the review was not independent.
 ## Pieces that are also software
 
 For an interactive page, this process owns the words, the evidence and how honestly the charts
-present the data. `superpowers` owns the build. Share one brief.
+present the data. Use `superpowers` for the build if installed. Share one brief.
 
 ## Stop if
 
